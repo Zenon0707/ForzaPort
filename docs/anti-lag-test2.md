@@ -1,0 +1,18 @@
+# Yaris anti-lag test2 and steering cache synchronization
+
+Installed with user-authorized game-closed confirmation and real host process check. Four backed-up files: root winmm.dll, live mediapc database, active EN/GB archives. Existing tyre compounds, saves, body remaps, original executable and vendor TLS untouched. deployment.json/verification.json preserve hashes and backup. Runtime results pending.
+
+## Anti-lag selection
+New isolated target part12000015, engine3759 only, level104/type8 menu Race Turbo with Anti-Lag. Clone of Race3759003: all physical fields identical. Only identity, menu level and price7200 differ. Existing Race/stock rows unchanged. New ID avoids old3759004-to-Race remap. Current support Yaris stock engine only; engine swaps require own mappings later.
+
+Test1 captured240samples across Stock3759000, Sport3759002 and Race3759003, effective throttle0..1, native off-throttle mode and decaying spool. That confirms selected-part to physics-object bridge locally. Names/units remain native candidates; do not label boost output as pressure without calibration.
+
+Test2 keeps native on-throttle update. For mapped new part, effective throttle0..0.05, native off-throttle flag1, positive finite state and normal timestep, it temporarily multiplies THIS object's inertia denominator by4, invokes original updater exactly once, then restores normal inertia. Race75*0.01=0.75 versus proposed off-throttle300*0.01=3.0. All native targets/clamps remain. Guard skips other parts/engines, spool-up, invalid fields and large timesteps. It changes turbo-state decay; FH2's native off-throttle mode independently drives boost output toward its idle value, so a boost gauge can still fall on lift. Primary A/B measurement is retained spool and recovery on reapply, not frozen boost output. No off-throttle torque injection, pops/flames or exact FH6 parity claimed. Temporary per-object denominator assumes native engine update ownership; no shared/global inertia edited. Runtime concurrency/lifecycle testing still required.
+
+Eight compiled C policy checks passed (valid part, Race exclusion, other engine, full throttle, native mode, zero state, large timestep, NaN),46strict objects compiled. Root log now FORZAPORT TURBO TEST2, retention=1 when eligible, native inertia restored before logging. Cap240samples. Inactive Race retains normal behavior.
+
+## Steering candidate
+Definition selection42/29 restoration was observed in Test1 logs despite user-perceived persistence. Native driving limit fields physics+0x385c/+0x3860 are filled by0x12e3a90 from source steering+0x5c; actual control consumers at0x12d2fba/0x12d304a and0x12e4a71/0x12e4b96 use them. Added per-definition suspension record: ordinal3629 parts2501005..2501008 ->42/29; drift2501009 ->50/50. Unknown owner/selection clears record. Physical update consults matching mapped definition, and ONLY exact known live value pairs (42or50,29or50) are eligible for synchronization. Nonstandard tuned/unknown values are skipped. Logs corrections up to16. This is a test fix for live limits, not yet user-confirmed; deeper steering caches or preview/equipped identity may still need tracing. Applies all mapped Yaris engines where native update is called, not other cars. Profile-rate transfer remains separate.
+
+## User test
+Stock Yaris engine: compare existing Race and new Race Turbo with Anti-Lag, same gear/speed, build boost then lift1-2seconds/reapply. Check on-throttle output remains ordinary Race. Then switch back to Race and confirm ordinary response. Fit/remove drift suspension and compare low-speed turning circle plus driving control. Close game so logs can be reviewed. Preserve native assist/tuning settings across A/B. FH6 telemetry can refine desired decay later.

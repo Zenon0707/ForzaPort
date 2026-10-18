@@ -1,0 +1,3 @@
+# ForzaPort runtime modifications
+
+Based on ForzaHorizon2_ExtraOptions tag Azimuth_v0.9.10 (0.2.88), retained under its included GPLv3 license. Existing project modifications include media dependency routing, body/engine part mappings and camera refresh; new modules forzaport_drift.c and forzaport_turbo_probe.c/policy implement the current Yaris test adapter. Original source/license/readme retained. Build with Zig0.15.2 and build.py --azimuth; output is root winmm.dll. Do not replace vendor data/bin/azimuth-tls.dll. Not cross-version compatible; guarded executable addresses apply to local tested image only. No game binary/data included. See ../../docs/anti-lag-test2.md (repository docs) for limits and runtime verification status.

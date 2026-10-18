@@ -1,0 +1,6 @@
+using System.IO.Compression;
+using System.Text.Json;
+using ForzaTools.Bundles;
+using ForzaTools.Bundles.Blobs;
+public static class LampAudit {
+public static void Run(string zip,string output){using var z=ZipFile.OpenRead(zip);var rows=new List<object>();foreach(var e in z.Entries.Where(e=>e.FullName.EndsWith(".modelbin",StringComparison.OrdinalIgnoreCase))){var b=new Bundle();using(var f=e.Open()){using var s=new MemoryStream();f.CopyTo(s);s.Position=0;b.Load(s);}foreach(var m in b.Blobs.OfType<MaterialBlob>()){var sh=m.Bundle?.Blobs.OfType<MaterialResourceBlob>().FirstOrDefault()?.Path??"";if(!sh.Contains("lamp",StringComparison.OrdinalIgnoreCase)&&!sh.Contains("light",StringComparison.OrdinalIgnoreCase)&&!e.FullName.Contains("dash",StringComparison.OrdinalIgnoreCase))continue;rows.Add(new{file=e.FullName,id=MaterialBindings.Id(m),shader=sh,parameters=m.Bundle?.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Select(p=>new{hash=p.NameHash.ToString("X8"),type=p.Type.ToString(),value=p.Value?.ToString()}),meshes=b.Blobs.OfType<MeshBlob>().Where(x=>x.MaterialId==MaterialBindings.Id(m)).Select(x=>new{x.NameSuffix,x.RigidBoneIndex,x.SkinningElementsCount,x.IndexCount,x.LODFlags})});}}File.WriteAllText(output,JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));}}

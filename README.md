@@ -14,6 +14,6 @@ Native FH2 sound approximations are the default. Remote audio decryption researc
 - Normalized livery masks user-confirmed.
 - Drift steering with explicit stock restoration user-confirmed. See docs/steering-converter.md.
 - Rally/offroad adaptation user-confirmed improved; exact terrain physics parity remains incomplete.
-- Anti-lag remains research; no implementation is claimed. See docs/anti-lag.md.
+- Anti-lag has a Yaris stock-engine experimental spool-retention test; source fidelity and native effects remain unverified. See docs/anti-lag.md.
 
-GitHub upload pending repository connection access.
+GitHub CLI authenticated; source updates can now be committed.
