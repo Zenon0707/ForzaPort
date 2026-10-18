@@ -1,0 +1,85 @@
+"""ForzaPort 0.7: source-aware donor test vehicles. Not a complete source-car translation."""
+from pathlib import Path
+import argparse,json,sqlite3,subprocess,sys,hashlib
+import shutil
+from contextlib import closing
+from universal_port import plan
+from audio_adapter import choose_sound
+from import_registry import assert_new_source
+
+VERSION='0.8.2'
+
+def choose_donor(source,target,car,override=None):
+ config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
+ electric=config is not None and config[0]=='E'
+ if override is not None:
+  row=target.execute('select Id,MediaName,EngineConfigID from Data_Car where Id=?',(override,)).fetchone()
+  if row is None:raise ValueError('Requested donor absent')
+ else:
+  row=target.execute('select Id,MediaName,EngineConfigID from Data_Car where lower(MediaName)=lower(?)',('TES_ModelS_14' if electric else 'TOY_GT86_13',)).fetchone()
+ if row is None:raise ValueError('Required native baseline absent')
+ if electric:
+  cfg=target.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(row[2],)).fetchone()
+  if cfg is None or cfg[0]!='E':raise ValueError('Electric source requires an electric donor; combustion fallback refused')
+ return dict(id=row[0],media=row[1],electric=electric,reason='Tesla Model S electric baseline' if electric else 'Explicit donor' if override else 'GT86 combustion test baseline')
+
+def build(a):
+ if a.source_cabin and not a.rigid_shell:raise ValueError('source-cabin requires rigid-shell')
+ if a.rigid_shell and a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
+ root=a.test_root.resolve();mount=root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount';db=mount/'mediapc/stripped/gamedbRC.slt';out=a.output.resolve()
+ if out.exists():raise FileExistsError('Use a fresh output directory')
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)) as target:
+  source.row_factory=sqlite3.Row;car=source.execute('select * from Data_Car where lower(MediaName)=lower(?)',(a.source_zip.stem,)).fetchall()
+  if len(car)!=1:raise ValueError('Archive basename must identify exactly one source Data_Car.MediaName')
+  car=dict(car[0]);assert_new_source(root,target,car['MediaName'],a.allow_duplicate_prototype);donor=choose_donor(source,target,car,a.donor_id)
+  source_make=source.execute('select ManufacturerCode from List_CarMake where ID=?',(car['MakeID'],)).fetchone()
+  native_make=target.execute('select ID,DisplayName from List_CarMake where lower(ManufacturerCode)=lower(?)',(source_make[0],)).fetchone() if source_make else None
+ profile=plan(a.source_database,db,a.source_zip);native=mount/'media/cars'/(donor['media']+'.zip')
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as target:
+  source.row_factory=target.row_factory=sqlite3.Row;audio=[]
+  for eid in profile['owners']['Engine']:
+   engine=dict(source.execute('select * from Data_Engine where EngineID=?',(eid,)).fetchone())
+   try:audio.append(choose_sound(engine,target))
+   except NotImplementedError as e:audio.append(dict(sourceEngine=eid,status='UNSUPPORTED',reason=str(e)))
+  profile['audioApproximations']=audio
+ if not native.is_file():raise FileNotFoundError('Native donor archive missing: '+str(native))
+ part=a.part or profile['parts']['recommendedFirstPiece'];out.mkdir(parents=True);package=out/'package'
+ command=[sys.executable,str(Path(__file__).with_name('native_clone.py')),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
+ if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
+ subprocess.run(command,check=True)
+ staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
+ if a.rigid_shell:
+  if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
+  batch=out/'rigid-parts'
+  subprocess.run([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--database',str(db),'--donor-id',str(donor['id']),'--media-name',a.media_name[:48]+'_Audit','--source-zip',str(a.source_zip.resolve()),'--donor-zip',str(native),'--output',str(batch),'--all-parts','--max-parts','512','--no-output-zip'],check=False)
+  manifest=batch/'manifest.json'
+  if not manifest.is_file():raise RuntimeError('Rigid inventory failed before producing a manifest')
+  own=package/'files/mediapc/cars'/a.media_name.lower();shell=out/'rigid-shell'
+  subprocess.run(['dotnet',str(Path(__file__).parent/'tool/ModelProbe.dll'),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(own/(a.media_name+'.carbin')),str(a.source_zip.resolve()),str(manifest),str(shell)],check=True)
+  shutil.copytree(shell/'source_shell',own/'source_shell');shutil.copy2(shell/(a.media_name+'.carbin'),own/(a.media_name+'.carbin'))
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
+  meta['limitations']=[x for x in meta['limitations'] if not x.startswith('Only one rigid source hood')]
+  meta['limitations']+=['EXPERIMENTAL static stock source shell; source wheels/interior/lamps/animation not integrated; unverified parts withheld']
+  profile['rigidShell']=json.loads((shell/'shell-report.json').read_text())
+ with closing(sqlite3.connect(staged)) as c,c:
+  c.execute('update Data_Car set Year=?,BaseCost=? where Id=?',(car['Year'],car['BaseCost'],meta['newCarId']))
+  if native_make:c.execute('update Data_Car set MakeID=?,MakeName=? where Id=?',(native_make[0],native_make[1],meta['newCarId']))
+  assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
+ profile.update(status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN',version=VERSION,baseline=donor,sourceIdentity=dict(mediaName=car['MediaName'],year=car['Year'],price=car['BaseCost']),sourcePart=part if part and not a.baseline_only else None)
+ profile['brand']=dict(status='EXISTING_NATIVE_BRAND_MATCHED' if native_make else 'SOURCE_BRAND_ASSETS_REQUIRED_DONOR_RETAINED',sourceCode=source_make[0] if source_make else None,nativeMakeId=native_make[0] if native_make else None)
+ (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
+ rows=[]
+ for p in sorted((package/'files').rglob('*')):
+  if p.is_file():rows.append(dict(path=p.relative_to(package/'files').as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),size=p.stat().st_size))
+ (package/'payload.json').write_text(json.dumps(rows,indent=2))
+ subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
+ print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=['Donor physics/audio/interior/cameras/upgrades retained','Experimental static source exterior shell; wheel/interior/animation integration unfinished' if a.rigid_shell else 'Only optional first rigid source part; full source model loading is unfinished','Hybrids and unusual powertrains need dedicated adapters','Source year/price imported; donor make/stats remain prototype metadata','Nothing installed or launched by build']),indent=2))
+
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
+ for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--source-cabin',action='store_true',help='Experimental nonanimated source rigid cabin instead of donor interior')
+ p.add_argument('--media-name',required=True);p.add_argument('--name');p.add_argument('--donor-id',type=int);p.add_argument('--part');p.add_argument('--baseline-only',action='store_true',help='Keep all donor visuals; skip the source hood probe');p.add_argument('--rigid-shell',action='store_true',help='Experimental source stock exterior; retains donor running gear/interior and withholds unverified parts');p.add_argument('--allow-duplicate-prototype',action='store_true',help='Explicitly opt into another experimental identity for an installed source car')
+ build(p.parse_args())
