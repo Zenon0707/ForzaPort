@@ -17,7 +17,7 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 | Yaris factory colours, carbon and vinyl masks | Confirmed in game |
 | Drift steering and stock restoration | Confirmed in Yaris tests; generic runtime integration pending |
 | Rally/offroad tyres | Adapted and tested; exact newer-game terrain parity unproven |
-| Anti-lag | Experimental spool retention; shift boost loss unresolved |
+| Anti-lag | Coming soon — excluded from the initial release scope; shift boost loss unresolved |
 | Electric cars | e-tron GT prototype staged on Model S; motor and two-speed gearbox imported, runtime untested |
 | Championships | Category/campaign audit available; no career expansion installed |
 | Whole roster | Planning UI; individual conversion coverage remains incomplete |
@@ -28,12 +28,13 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 - [Converter integration](docs/INTEGRATION.md)
 - [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
 - [Electric conversion](docs/ELECTRIC.md)
+- [Initial release scope and current tests](docs/RELEASE_SCOPE.md)
 - [Credits](CREDITS.md)
-- `app/` — Python converter, desktop, profiles and regression tests
-- `ModelProbe/` — C# model/material helper sources
-- `runtime/` — native experimental runtime source and its license
-- `research/` — executable investigation tools
-- `scripts/` — Windows app build instructions
+- `app/` â€” Python converter, desktop, profiles and regression tests
+- `ModelProbe/` â€” C# model/material helper sources
+- `runtime/` â€” native experimental runtime source and its license
+- `research/` â€” executable investigation tools
+- `scripts/` â€” Windows app build instructions
 
 ## Developers
 
