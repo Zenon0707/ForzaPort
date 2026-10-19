@@ -10,6 +10,8 @@ The desktop currently scans source databases, previews Add / Merge / Replace ros
 
 Use a dedicated test copy. Installation records backups and undo receipts; later file changes block undo. [Desktop guide](docs/DESKTOP.md).
 
+Current development test: **2023 Porsche 911 GT3 RS**, with e-tron/GR GT stock calibration updates. [What to test and known limits](docs/CURRENT_TESTS.md). These changes are not included in the older desktop preview release.
+
 ## Project status
 
 | Area | Current state |
@@ -26,17 +28,19 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 
 - [Desktop and undo](docs/DESKTOP.md)
 - [Converter integration](docs/INTEGRATION.md)
+- [Stock physics mass and centre of mass](docs/PHYSICS_MASS.md)
+- [Static skinning previews](docs/SKIN_BINDPOSE.md)
 - [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
 - [Electric conversion](docs/ELECTRIC.md)
 - [Body paint groups and model repair](docs/PAINT_GROUPS.md)
 - [Interior and moving-model test](docs/FULL_MODEL_PASS.md)
 - [Initial release scope and current tests](docs/RELEASE_SCOPE.md)
 - [Credits](CREDITS.md)
-- `app/` â€” Python converter, desktop, profiles and regression tests
-- `ModelProbe/` â€” C# model/material helper sources
-- `runtime/` â€” native experimental runtime source and its license
-- `research/` â€” executable investigation tools
-- `scripts/` â€” Windows app build instructions
+- `app/` — Python converter, desktop, profiles and regression tests
+- `ModelProbe/` — C# model/material helper sources
+- `runtime/` — native experimental runtime source and its license
+- `research/` — executable investigation tools
+- `scripts/` — Windows app build instructions
 
 ## Developers
 

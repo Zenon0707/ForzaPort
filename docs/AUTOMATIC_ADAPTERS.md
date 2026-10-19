@@ -19,3 +19,5 @@ E-tron windows use the proven native clear-glass approximation at opacity 0.22. 
 The Audi steering wheel and GR GT exhaust contain skinning buffers. The current rigid converter correctly withholds these meshes. A skinning audit now exports layout, influence-buffer and bone information for future support. There is no weight-removal workaround or claim of full animated skinning support.
 
 Validation: 92 automated tests passed. Gameplay validation of this visual pass remains pending. Stock geometry/powertrain changes remain offline and were not installed.
+
+Later research adds an explicit guarded [static rest-pose preview](SKIN_BINDPOSE.md). Animated skinning remains unsupported; the default rigid path still rejects it.

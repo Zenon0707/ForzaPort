@@ -1,5 +1,25 @@
 # Documentation
 
-Start with [Desktop](DESKTOP.md), [Integration](INTEGRATION.md), [Electric prototype](ELECTRIC.md), or [Validation and championships](VALIDATION_AND_CHAMPIONSHIPS.md).
+## Using ForzaPort
 
-The named anti-lag, tyre and steering documents record experiments and their limits. `archive/` contains older setup and manual-upload notes; use the repository README for current instructions.
+- [Current development tests and known limits](CURRENT_TESTS.md)
+- [Desktop app and undo](DESKTOP.md)
+- [Initial release scope](RELEASE_SCOPE.md)
+- [Credits](../CREDITS.md)
+
+## Converter implementation
+
+- [Integration and explicit adapters](INTEGRATION.md)
+- [Mandatory stock mass/centre-of-mass mapping](PHYSICS_MASS.md)
+- [Automatic stock powertrain, audio and geometry tests](AUTOMATIC_STOCK_TEST.md)
+- [Electric powertrain](ELECTRIC.md)
+- [Static skinning previews and animation limits](SKIN_BINDPOSE.md)
+- [Independent lighting contract and current evidence](LIGHTING.md)
+- [Body paint groups](PAINT_GROUPS.md)
+- [Rigid cabin and moving models](FULL_MODEL_PASS.md)
+- [Tyres](tyre-adapter.md) and [steering](steering-converter.md)
+- [Validation and championship research](VALIDATION_AND_CHAMPIONSHIPS.md)
+
+## Research history
+
+[Anti-lag/backfire experiments](research/README.md) remain outside initial release scope. [Older setup notes](archive/) are retained for reference, not current installation instructions.

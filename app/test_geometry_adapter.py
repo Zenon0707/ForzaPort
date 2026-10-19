@@ -1,5 +1,5 @@
 import sqlite3,unittest
-from geometry_adapter import adapt
+from geometry_adapter import adapt,adapt_car
 
 class GeometryTests(unittest.TestCase):
  def setUp(self):
@@ -22,5 +22,13 @@ class GeometryTests(unittest.TestCase):
   r=adapt(self.s,self.t,101,202,1,2)
   self.assertEqual(r['spacers']['choices']['Front'][0]['Spacing'],.02)
   self.assertEqual(r['spacers']['status'],'REPORTED_NOT_SELECTABLE_IN_FH2')
+ def test_full_geometry_mass_is_independent_of_engine_and_gears(self):
+  from test_combustion_stock import fixture
+  with fixture(101) as s,fixture(202) as t:
+   for c in [s,t]:c.executescript('CREATE TABLE List_UpgradeCarBodyWeight(Id INT,CarBodyId INT,IsStock INT,Mass REAL,InitialMass REAL,CMHeight REAL,CMBackFront REAL,CMLeftRight REAL);INSERT INTO List_UpgradeCarBodyWeight VALUES(1,1,1,1450,1450,.38,.39,.5);')
+   t.execute('update Data_Car set NumGears=5,EngineConfigID=3,CurbWeight=20');t.execute('update List_UpgradeCarBodyWeight set Mass=2000')
+   adapt_car(s,t,101,202)
+   self.assertEqual(tuple(t.execute('select NumGears,EngineConfigID,CurbWeight from Data_Car').fetchone()),(5,3,14.5))
+   self.assertEqual(t.execute('select Mass from List_UpgradeCarBodyWeight').fetchone()[0],1450)
 
 if __name__=='__main__':unittest.main()

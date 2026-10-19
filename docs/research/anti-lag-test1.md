@@ -1,4 +1,4 @@
-# Anti-lag test 1 — installed diagnostic
+# Anti-lag test 1 â€” installed diagnostic
 
 User authorized installation with game closed. Host process check passed. Replaced root winmm.dll only; rollback backup and hashes in deployment.json. Build46/46 strict objects. Existing drift restoration source unchanged. Database/tyres, configuration, body remap and vendor TLS hashes unchanged. No saves touched.
 

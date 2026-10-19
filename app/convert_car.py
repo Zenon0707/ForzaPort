@@ -55,7 +55,7 @@ def build(a):
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  subprocess.run(command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
- if getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False):
+ if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
@@ -78,6 +78,12 @@ def build(a):
  profile.update(status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN',version=VERSION,baseline=donor,sourceIdentity=dict(mediaName=car['MediaName'],year=car['Year'],price=car['BaseCost']),sourcePart=part if part and not a.baseline_only else None)
  profile['brand']=dict(status='EXISTING_NATIVE_BRAND_MATCHED' if native_make else 'SOURCE_BRAND_ASSETS_REQUIRED_DONOR_RETAINED',sourceCode=source_make[0] if source_make else None,nativeMakeId=native_make[0] if native_make else None)
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if a.rigid_shell and not getattr(a,'auto_stock',False):
+  from geometry_adapter import adapt_car as geometry_stock
+  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
+   profile['requiredGeometry']=geometry_stock(source,target,car['Id'],meta['newCarId'])
+  meta['requiredGeometry']=profile['requiredGeometry']
+  (out/'source-geometry-report.json').write_text(json.dumps(profile['requiredGeometry'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if getattr(a,'electric_stock',False) and not getattr(a,'auto_stock',False):
   from electric_adapter import stage as stage_electric
   motor_db=out/'electric-stock.slt'
@@ -93,6 +99,7 @@ def build(a):
   profile['automaticStock']=stage_stock(a.source_database,staged,car['Id'],meta['newCarId'],stock_db)
   __import__('os').replace(stock_db,staged)
   meta['automaticStock']=profile['automaticStock'];meta['limitations']+=profile['automaticStock']['limits']
+  if a.rigid_shell and 'mass' not in profile['automaticStock']['geometry']:raise ValueError('Complete source-shell conversion requires physics mass/centre of mass')
   (out/'source-stock-report.json').write_text(json.dumps(profile['automaticStock'],indent=2))
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if getattr(a,'auto_lights',False):

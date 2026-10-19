@@ -1,12 +1,12 @@
 Desktop preview: start Launch_ForzaPort.cmd. See DESKTOP.md for roster modes and undo limitations.
 
-# ForzaPort 0.9.0 — integration and validation
+# ForzaPort 0.9.0 â€” integration and validation
 
-See [INTEGRATION.md](INTEGRATION.md) for the current adapter workflow, example policies and limits. Live game files are unchanged by these offline builds. Steering is mapping-only for new cars; experimental anti-lag is not installed by the converter.
+See [INTEGRATION.md](../INTEGRATION.md) for the current adapter workflow, example policies and limits. Live game files are unchanged by these offline builds. Steering is mapping-only for new cars; experimental anti-lag is not installed by the converter.
 
 The older notes below record earlier development stages.
 
-# ForzaPort 0.8 — donor-based test vehicle builder
+# ForzaPort 0.8 â€” donor-based test vehicle builder
 
 This download accepts a source car ZIP whose basename matches its source database MediaName. It builds an independent FH2 registration and staged database, packages the donor vehicle, optionally replaces the first source bonnet, and provides a backup/rollback installer. This is a prototype to develop the universal importer. It does NOT yet translate the full source car, source physics or all upgrades. Runtime drivability is unproven until each package is tested. The previous GR GT driving-visibility fix still awaits game testing.
 

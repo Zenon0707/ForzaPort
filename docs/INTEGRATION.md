@@ -34,3 +34,7 @@ For source builds, ModelProbe requires the separately documented parser sources 
 ## Automated regression and career research
 
 See [VALIDATION_AND_CHAMPIONSHIPS.md](VALIDATION_AND_CHAMPIONSHIPS.md) for the validation runner and read-only category audit.
+
+## Required stock mass and geometry
+
+Every full source shell now stages [physics mass and centre of mass](PHYSICS_MASS.md), independently of optional source engine calibration. Missing or ambiguous stock physics mass blocks the full conversion. First-piece/baseline diagnostics are excluded.

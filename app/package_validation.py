@@ -50,7 +50,7 @@ def validate(package):
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')
   if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchall()!=[(media,)]:raise ValueError('Database identity differs')
   tables={r[0] for r in c.execute("select name from sqlite_master where type='table'")}
-  if meta.get('automaticStock') or meta.get('stockUpdates'):
+  if meta.get('automaticStock') or meta.get('stockUpdates') or meta.get('requiredGeometry'):
    targets=[(cid,media)]+[(r['targetCar'],r['targetMedia']) for r in meta.get('stockUpdates',[])]
    if len({r[0] for r in targets})!=len(targets):raise ValueError('Duplicate automatic stock target')
    for target_id,target_media in targets:
@@ -59,6 +59,16 @@ def validate(package):
      if c.execute('select count(*) from '+table+' where Ordinal=? and IsStock=1',(target_id,)).fetchone()[0]!=1:raise ValueError('Automatic stock owner missing/ambiguous: '+table)
     count=sum(c.execute('select count(*) from '+table+' where Ordinal=? and IsStock=1',(target_id,)).fetchone()[0] for table in ['List_UpgradeEngine','List_UpgradeMotor'])
     if count!=1:raise ValueError('Automatic stock engine/motor owner missing/ambiguous')
+   calibrations=[]
+   if meta.get('requiredGeometry'):calibrations.append((cid,meta['requiredGeometry']['physics']))
+   elif meta.get('automaticStock'):calibrations.append((cid,meta['automaticStock'].get('geometry',{})))
+   calibrations.extend((r['targetCar'],r['stock'].get('geometry',{})) for r in meta.get('stockUpdates',[]))
+   for target_id,geometry in calibrations:
+    mass=geometry.get('mass')
+    if not mass:raise ValueError('Stock physics mass report missing')
+    body=c.execute('select CarBodyID from List_UpgradeCarBody where Ordinal=? and IsStock=1',(target_id,)).fetchone()[0]
+    fields=list(mass['source']);values=c.execute('select '+','.join('"'+k+'"' for k in fields)+' from List_UpgradeCarBodyWeight where CarBodyId=? and IsStock=1',(body,)).fetchall()
+    if len(values)!=1 or tuple(mass['source'][k] for k in fields)!=values[0]:raise ValueError('Stock physics mass/centre of mass differs from source report')
   for table,typ in [('List_UpgradeTireCompound',21),('List_UpgradeSpringDamper',13)]:
    if table not in tables:continue
    parts=c.execute('select Id,Level,IsStock from '+table+' where Ordinal=?',(cid,)).fetchall()

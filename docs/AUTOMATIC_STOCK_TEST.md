@@ -1,6 +1,6 @@
 # Three-car automatic stock test (19 October 2026)
 
-Staged only. No game installation or launch in this pass. The stock B-drive installation is untouched. These features currently use the CLI; this does not add whole-roster conversion to the desktop UI.
+This note records the staging pass. Its resulting packages are now installed in the development C-drive test copy; see [current tests](CURRENT_TESTS.md). No game was launched automatically. The stock B-drive installation is untouched. These features currently use the CLI; this does not add whole-roster conversion to the desktop UI.
 
 ## Reproducible pipeline
 
