@@ -4,6 +4,8 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==2 && args[0]=="--manufacturer-palette-pass"){ManufacturerPalettePass.Build(args[1]);return 0;}
+if(args.Length==3 && args[0]=="--manufacturer-colors"){using var z=ZipFile.OpenRead(args[1]);var e=z.Entries.Single(e=>e.FullName.Equals("ManufacturerColors.bin",StringComparison.OrdinalIgnoreCase));using var ms=new MemoryStream();using(var f=e.Open())f.CopyTo(ms);ms.Position=0;var b=VisualRefinement.Read(ms);var colors=b.Blobs.OfType<ManufacturerColorsBlob>().Single();File.WriteAllText(args[2],JsonSerializer.Serialize(new{version=new[]{colors.VersionMajor,colors.VersionMinor},colors.Groups,trailingBytes=colors.Fh6TrailingBytes.Length},new JsonSerializerOptions{WriteIndented=true,IncludeFields=true}));return 0;}
 if(args.Length==5 && args[0]=="--pc-texture-from-dds"){ShellAudit.TextureFromDds(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==7 && args[0]=="--probe-material"){ShellAudit.ProbeMaterial(args[1],short.Parse(args[2]),args[3],args[4],short.Parse(args[5]),args[6]);return 0;}
 if(args.Length==4 && args[0]=="--shell-mesh-audit"){ShellAudit.Run(args[1],args[2],args[3]);return 0;}

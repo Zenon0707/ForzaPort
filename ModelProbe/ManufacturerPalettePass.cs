@@ -1,0 +1,24 @@
+using System.Text.Json;
+using ForzaTools.Bundles;
+using ForzaTools.Bundles.Blobs;
+public static class ManufacturerPalettePass {
+ static Bundle Read(string archive,string entry){using var z=System.IO.Compression.ZipFile.OpenRead(archive);return VisualRefinement.Entry(z,z.Entries.Single(e=>e.FullName.Equals(entry,StringComparison.OrdinalIgnoreCase)).FullName);}
+ public static void Build(string planPath){
+  var j=JsonDocument.Parse(File.ReadAllText(planPath)).RootElement;string output=j.GetProperty("output").GetString()!,media=j.GetProperty("media").GetString()!;
+  if(Directory.Exists(output))throw new IOException("Fresh palette output required");if(!System.Text.RegularExpressions.Regex.IsMatch(media,"^[A-Za-z][A-Za-z0-9_]{1,63}$"))throw new InvalidDataException("Unsafe media");
+  var source=Read(j.GetProperty("sourceCar").GetString()!,"ManufacturerColors.bin").Blobs.OfType<ManufacturerColorsBlob>().Single();var target=Read(j.GetProperty("nativeCar").GetString()!,"ManufacturerColors.bin");var colors=target.Blobs.OfType<ManufacturerColorsBlob>().Single();
+  if(colors.VersionMajor!=1||colors.VersionMinor!=0)throw new InvalidDataException("Verified native v1.0 palette required");var masks=colors.Groups.SelectMany(g=>g.Entries).Select(e=>e.MaterialIndexMask).Distinct().ToArray();if(masks.Length!=1||masks[0]==0)throw new InvalidDataException("Native palette mask requires explicit mapping");colors.Groups.Clear();var rows=new List<object>();
+  Directory.CreateDirectory(output);int index=0;
+  foreach(var group in source.Groups){
+   var primaries=group.Entries.Where(e=>e.MaterialNames.Contains("Body")).ToArray();if(primaries.Length!=1)throw new InvalidDataException("Exactly one named primary Body entry required");var primary=primaries[0];var key=primary.Path.Replace('\\','/').Split('/').Last();var mapping=j.GetProperty("recipes").GetProperty(key);string sourceEntry=primary.Path.Replace('\\','/').Split("/materials/",StringSplitOptions.None)[1];
+   var recipe=Read(j.GetProperty("nativeMaterials").GetString()!,mapping.GetString()!);var paint=Read(j.GetProperty("sourceMaterials").GetString()!,sourceEntry);var src=paint.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).ToDictionary(p=>p.NameHash);var dst=recipe.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).ToArray();var baseColor=src[0xC0CB2820];if(baseColor.Value is not System.Numerics.Vector4 color)throw new InvalidDataException("Source primary paint color unavailable");var dest=dst.Single(p=>p.NameHash==0xC0CB2820);if(dest.Value is not System.Numerics.Vector4)throw new InvalidDataException("Native primary color type differs");dest.Value=color;
+   string rel=$"manufacturer_colors/palette_{index}.materialbin";string file=Path.Combine(output,rel);Directory.CreateDirectory(Path.GetDirectoryName(file)!);using(var f=File.Create(file))recipe.SerializeConverted(f);
+   using(var f=File.OpenRead(file)){var reopened=VisualRefinement.Read(f).Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Single(p=>p.NameHash==0xC0CB2820);if(!Equals(reopened.Value,color))throw new InvalidDataException("Paint color roundtrip");}
+   colors.Groups.Add(new ManufacturerColorGroup{Entries=new(){new ManufacturerColorEntry{MaterialIndexMask=masks[0],PreviewColor=primary.PreviewColor,Path=@"game:\media\cars\"+media.ToLowerInvariant()+"\\"+rel.Replace('/','\\')}}});
+   rows.Add(new{index,source=primary.Path,nativeRecipe=mapping.GetString(),color=new[]{color.X,color.Y,color.Z,color.W},sourceSecondary=group.Entries.Where(e=>e!=primary).Select(e=>new{e.MaterialNames,e.Path}),primaryMaterialMask=masks[0],limitation="Source base color preserved; native finish recipe approximation; existing secondary mesh materials unchanged"});index++;
+  }
+  using(var f=File.Create(Path.Combine(output,"ManufacturerColors.bin")))target.SerializeConverted(f);
+  using(var f=File.OpenRead(Path.Combine(output,"ManufacturerColors.bin"))){var check=VisualRefinement.Read(f).Blobs.OfType<ManufacturerColorsBlob>().Single();if(check.Groups.Count!=source.Groups.Count||check.VersionMajor!=1||check.VersionMinor!=0)throw new InvalidDataException("Palette count/version changed");for(int i=0;i<check.Groups.Count;i++)if(check.Groups[i].Entries.Single().PreviewColor!=colors.Groups[i].Entries.Single().PreviewColor)throw new InvalidDataException("Preview/order changed");}
+  File.WriteAllText(Path.Combine(output,"palette-report.json"),JsonSerializer.Serialize(new{status="NATIVE_PALETTE_STAGED_RUNTIME_UNPROVEN",palettes=rows,sourcePaletteCount=source.Groups.Count,nativeVersion="1.0",limits=new[]{"No car geometry, scene bindings, database or secondary material changes","Source named groups reduced to verified existing native primary palette mask; source-specific alternate paintable groups need a dedicated adapter"}},new JsonSerializerOptions{WriteIndented=true}));
+ }
+}

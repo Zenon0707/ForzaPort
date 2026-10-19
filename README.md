@@ -1,3 +1,7 @@
+# ForzaPort 0.9.0
+
+Source-aware experimental FH2 vehicle conversion. Read [INTEGRATION.md](INTEGRATION.md) for factory colours, body-mask normalization, isolated tyre graph import and validation. Steering mappings for new cars remain offline plans; existing Yaris runtime tests are separate. No game assets, saves or compiled tools are stored in this repository.
+
 # ForzaPort — source review snapshot
 
 Experimental source-aware conversion tools targeting a local FH2 test installation. This snapshot contains project Python/C# source only. No game assets, databases, saves, decrypted audio, SDK/runtime binaries or credentials are included.

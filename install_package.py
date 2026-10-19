@@ -72,6 +72,10 @@ def run():
   (backup/'rollback.json').write_text(json.dumps({'status':'ROLLED_BACK','files':len(m['files'])},indent=2));print('Rolled back; no game launch or save changes');return
  if not a.package:raise ValueError('package required')
  package=a.package.resolve();meta=json.loads((package/'package.json').read_text());rows=json.loads((package/'payload.json').read_text());media=meta['newMedia'];cid=meta['newCarId'];targets=set()
+ if 'adapterBuildState' in meta:
+  if meta['adapterBuildState']!='COMPLETE' or not meta.get('adapterValidationSHA256') or sha(package/'adapter-validation.json')!=meta['adapterValidationSHA256']:raise ValueError('Adapter build is incomplete or its validation report changed')
+  from package_validation import validate
+  validate(package)
  if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Invalid media identity')
  for r in rows:
   allowed(r['path'],media,cid);key=r['path'].lower()

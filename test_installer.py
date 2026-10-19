@@ -22,6 +22,12 @@ class InstallerTests(unittest.TestCase):
  def run_mode(self,mode,*extra):
   with patch.object(sys,'argv',['installer',mode,'--test-root',str(self.root),'--package',str(self.package),*extra]),patch.object(app,'closed'),contextlib.redirect_stdout(io.StringIO()):app.main()
  def receipts(self):return list((self.root/'_forzaport-backups').glob('*/receipt.json'))
+ def test_incomplete_adapter_refused(self):
+  p=self.package/'package.json';m=json.loads(p.read_text());m['adapterBuildState']='INCOMPLETE';p.write_text(json.dumps(m))
+  with self.assertRaisesRegex(ValueError,'incomplete'):self.run_mode('verify')
+ def test_adapter_report_tamper_refused(self):
+  p=self.package/'package.json';m=json.loads(p.read_text());m.update(adapterBuildState='COMPLETE',adapterValidationSHA256='invalid');p.write_text(json.dumps(m))
+  with self.assertRaisesRegex(ValueError,'validation report changed'):self.run_mode('verify')
  def test_install_rollback_reinstall(self):
   self.run_mode('install');receipt=self.receipts()[0];self.assertEqual(json.loads(receipt.read_text())['status'],'INSTALLED_RUNTIME_UNPROVEN')
   self.run_mode('rollback','--receipt',str(receipt));self.assertEqual(self.db.read_bytes(),self.before);self.assertFalse((self.mount/'mediapc/cars/zz_test').exists());self.run_mode('install');self.assertEqual(len(self.receipts()),2)

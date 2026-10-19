@@ -7,7 +7,7 @@ from universal_port import plan
 from audio_adapter import choose_sound
 from import_registry import assert_new_source
 
-VERSION='0.8.2'
+VERSION='0.9.0'
 
 def choose_donor(source,target,car,override=None):
  config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
@@ -74,12 +74,18 @@ def build(a):
  for p in sorted((package/'files').rglob('*')):
   if p.is_file():rows.append(dict(path=p.relative_to(package/'files').as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),size=p.stat().st_size))
  (package/'payload.json').write_text(json.dumps(rows,indent=2))
+ if getattr(a,'adapter_plan',None):
+  from integrate_car import apply
+  profile['adapters']=apply(package,a.source_database,a.source_zip,json.loads(a.adapter_plan.read_text()),out/'adapters',Path(__file__).parent/'tool/ModelProbe.dll',getattr(a,'texture_runtime',None))
+  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
  print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=['Donor physics/audio/interior/cameras/upgrades retained','Experimental static source exterior shell; wheel/interior/animation integration unfinished' if a.rigid_shell else 'Only optional first rigid source part; full source model loading is unfinished','Hybrids and unusual powertrains need dedicated adapters','Source year/price imported; donor make/stats remain prototype metadata','Nothing installed or launched by build']),indent=2))
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')
+ p.add_argument('--texture-runtime',type=Path,help='Native texture runtime for normalized livery staging')
  p.add_argument('--source-cabin',action='store_true',help='Experimental nonanimated source rigid cabin instead of donor interior')
  p.add_argument('--media-name',required=True);p.add_argument('--name');p.add_argument('--donor-id',type=int);p.add_argument('--part');p.add_argument('--baseline-only',action='store_true',help='Keep all donor visuals; skip the source hood probe');p.add_argument('--rigid-shell',action='store_true',help='Experimental source stock exterior; retains donor running gear/interior and withholds unverified parts');p.add_argument('--allow-duplicate-prototype',action='store_true',help='Explicitly opt into another experimental identity for an installed source car')
  build(p.parse_args())

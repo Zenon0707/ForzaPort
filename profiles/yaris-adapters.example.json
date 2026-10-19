@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "livery": {
+    "nativeCar": "C:/FH2-Test/Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount/media/cars/TOY_GT86_13.zip"
+  },
+  "palette": {
+    "nativeCar": "C:/FH2-Test/Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount/media/cars/TOY_GT86_13.zip",
+    "sourceMaterials": "C:/FH6/media/Cars/_library/Materials.zip",
+    "nativeMaterials": "C:/FH2-Test/Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount/media/cars/_library/Materials.zip",
+    "recipes": {
+      "arcticwhite_solid_rol.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 17,
+        "metallic": false
+      },
+      "cherryred_met_rol.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 14,
+        "metallic": true
+      },
+      "obsidienblack_met_peu.materialbin": {
+        "nativeRecipe": "carcolors/obsidianblackpearl.materialbin",
+        "colorClassId": 1,
+        "metallic": true
+      }
+    }
+  },
+  "tyres": {
+    "selections": [
+      {
+        "targetLevel": 0,
+        "sourceLevel": 0
+      },
+      {
+        "targetLevel": 1,
+        "sourceLevel": 1
+      },
+      {
+        "targetLevel": 2,
+        "sourceLevel": 2
+      },
+      {
+        "targetLevel": 3,
+        "sourceLevel": 3
+      },
+      {
+        "targetLevel": 5,
+        "sourceLevel": 5
+      }
+    ]
+  },
+  "steering": {
+    "levels": {
+      "0": 2,
+      "1": 2,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  }
+}
