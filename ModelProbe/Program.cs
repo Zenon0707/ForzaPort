@@ -4,6 +4,14 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==1 && args[0]=="--test-body-paint"){BodyPaintPolicy.Test();return 0;}
+if(args.Length==5 && args[0]=="--repair-shell-surfaces"){ShellSurfacePass.Run(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==4 && args[0]=="--surface-bindings"){
+ using var z=ZipFile.OpenRead(args[1]);var rows=new List<object>();
+ foreach(var e in z.Entries.Where(e=>e.FullName.EndsWith(".modelbin",StringComparison.OrdinalIgnoreCase)&&e.FullName.Contains(args[2],StringComparison.OrdinalIgnoreCase))){
+ var b=VisualRefinement.Entry(z,e.FullName);
+ rows.Add(new{path=e.FullName,materials=b.Blobs.OfType<MaterialBlob>().Select((m,i)=>new{position=i,id=MaterialBindings.Id(m),shader=m.Bundle?.Blobs.OfType<MaterialResourceBlob>().FirstOrDefault()?.Path,names=m.Metadatas.OfType<ForzaTools.Bundles.Metadata.NameMetadata>().Select(n=>n.Name)}),meshes=b.Blobs.OfType<MeshBlob>().Select(m=>new{m.MaterialId,m.MaterialIds,m.MaterialGroups,m.IsOpaque,m.IsTransparent,m.IsDecal,m.IsAlphaToCoverage,m.IsShadow,m.IsNotShadow,m.LODFlags})});}
+ File.WriteAllText(args[3],JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));return 0;}
 if(args.Length==2 && args[0]=="--manufacturer-palette-pass"){ManufacturerPalettePass.Build(args[1]);return 0;}
 if(args.Length==3 && args[0]=="--manufacturer-colors"){using var z=ZipFile.OpenRead(args[1]);var e=z.Entries.Single(e=>e.FullName.Equals("ManufacturerColors.bin",StringComparison.OrdinalIgnoreCase));using var ms=new MemoryStream();using(var f=e.Open())f.CopyTo(ms);ms.Position=0;var b=VisualRefinement.Read(ms);var colors=b.Blobs.OfType<ManufacturerColorsBlob>().Single();File.WriteAllText(args[2],JsonSerializer.Serialize(new{version=new[]{colors.VersionMajor,colors.VersionMinor},colors.Groups,trailingBytes=colors.Fh6TrailingBytes.Length},new JsonSerializerOptions{WriteIndented=true,IncludeFields=true}));return 0;}
 if(args.Length==5 && args[0]=="--pc-texture-from-dds"){ShellAudit.TextureFromDds(args[1],args[2],args[3],args[4]);return 0;}

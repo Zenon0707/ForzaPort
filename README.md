@@ -18,7 +18,7 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 | Drift steering and stock restoration | Confirmed in Yaris tests; generic runtime integration pending |
 | Rally/offroad tyres | Adapted and tested; exact newer-game terrain parity unproven |
 | Anti-lag | Coming soon — excluded from the initial release scope; shift boost loss unresolved |
-| Electric cars | e-tron GT prototype staged on Model S; motor and two-speed gearbox imported, runtime untested |
+| Electric cars | e-tron GT two-speed gears confirmed in game; exterior/material fixes under test |
 | Championships | Category/campaign audit available; no career expansion installed |
 | Whole roster | Planning UI; individual conversion coverage remains incomplete |
 
@@ -28,6 +28,7 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 - [Converter integration](docs/INTEGRATION.md)
 - [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
 - [Electric conversion](docs/ELECTRIC.md)
+- [Body paint groups and model repair](docs/PAINT_GROUPS.md)
 - [Initial release scope and current tests](docs/RELEASE_SCOPE.md)
 - [Credits](CREDITS.md)
 - `app/` â€” Python converter, desktop, profiles and regression tests
