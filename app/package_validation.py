@@ -50,6 +50,15 @@ def validate(package):
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')
   if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchall()!=[(media,)]:raise ValueError('Database identity differs')
   tables={r[0] for r in c.execute("select name from sqlite_master where type='table'")}
+  if meta.get('automaticStock') or meta.get('stockUpdates'):
+   targets=[(cid,media)]+[(r['targetCar'],r['targetMedia']) for r in meta.get('stockUpdates',[])]
+   if len({r[0] for r in targets})!=len(targets):raise ValueError('Duplicate automatic stock target')
+   for target_id,target_media in targets:
+    if c.execute('select MediaName from Data_Car where Id=?',(target_id,)).fetchall()!=[(target_media,)]:raise ValueError('Automatic stock target identity differs')
+    for table in ['List_UpgradeCarBody','List_UpgradeDrivetrain']:
+     if c.execute('select count(*) from '+table+' where Ordinal=? and IsStock=1',(target_id,)).fetchone()[0]!=1:raise ValueError('Automatic stock owner missing/ambiguous: '+table)
+    count=sum(c.execute('select count(*) from '+table+' where Ordinal=? and IsStock=1',(target_id,)).fetchone()[0] for table in ['List_UpgradeEngine','List_UpgradeMotor'])
+    if count!=1:raise ValueError('Automatic stock engine/motor owner missing/ambiguous')
   for table,typ in [('List_UpgradeTireCompound',21),('List_UpgradeSpringDamper',13)]:
    if table not in tables:continue
    parts=c.execute('select Id,Level,IsStock from '+table+' where Ordinal=?',(cid,)).fetchall()

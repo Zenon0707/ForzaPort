@@ -21,6 +21,8 @@ def adapt(s,t,sid,tid):
  sb,tb=owner('CarBody','CarBodyID');body=one(s,'select * from Data_CarBody where Id=?',(sb['CarBodyID'],))
  if not (0.5<body['Wheelbase']<12 and 0.5<body['ModelFrontTrackOuter']<5 and 0.5<body['ModelRearTrackOuter']<5):raise ValueError('Unproven geometry units/range')
  update('Data_CarBody','Id',tb['CarBodyID'],{k:v for k,v in body.items() if k in columns(t,'Data_CarBody') and k!='Id'})
+ from geometry_adapter import adapt as geometry
+ geometry_report=geometry(s,t,sid,tid,sb['CarBodyID'],tb['CarBodyID'])
  vehicle=['GameTorqueScale','CurbWeight','WeightDistribution','NumGears','FrontTireWidthMM','FrontTireAspect','FrontWheelDiameterIN','RearTireWidthMM','RearTireAspect','RearWheelDiameterIN','FrontStockRideHeight','RearStockRideHeight']
  update('Data_Car','Id',tid,{k:sc[k] for k in vehicle if k in columns(t,'Data_Car')})
  sm=s.execute('select count(*) from List_UpgradeMotor where Ordinal=? and IsStock=1',(sid,)).fetchone()[0];se=s.execute('select count(*) from List_UpgradeEngine where Ordinal=? and IsStock=1',(sid,)).fetchone()[0]
@@ -44,7 +46,7 @@ def adapt(s,t,sid,tid):
    sr=dict(sr[0]);tr=dict(tr[0]);vals={}
    for k,v in sr.items():
     if k not in nc:unsupported.append(table+'.'+k);continue
-    if k in ['Id','EngineID','Level','IsStock','ManufacturerID','Price','MassDiff','WeightDistDiff']:continue
+    if k in ['Id','Ordinal','EngineID','Level','IsStock','ManufacturerID','Price','MassDiff','WeightDistDiff']:continue
     if k=='TorqueCurveFullThrottleID':
      curve=one(s,'select * from List_TorqueCurve where TorqueCurveID=?',(v,));new=t.execute('select coalesce(max(TorqueCurveID),0)+1 from List_TorqueCurve').fetchone()[0];curve['TorqueCurveID']=new;ks=columns(t,'List_TorqueCurve')
      if set(ks)-set(curve):raise ValueError('Torque schema mismatch')
@@ -56,12 +58,23 @@ def adapt(s,t,sid,tid):
   sd,td=owner('Drivetrain','DrivetrainID');st=one(s,'select * from List_UpgradeDrivetrainTransmission where DrivetrainID=? and IsStock=1',(sd['DrivetrainID'],));tt=one(t,'select * from List_UpgradeDrivetrainTransmission where DrivetrainID=? and IsStock=1',(td['DrivetrainID'],))
   if not 1<=sc['NumGears']<=8 or st['NumGears']!=sc['NumGears']+1 or st['GearRatio0']>=0 or any(st['GearRatio'+str(i)]<=0 for i in range(1,sc['NumGears']+1)):raise NotImplementedError('Gear-count/range convention unsupported')
   update('List_UpgradeDrivetrainTransmission','Id',tt['Id'],{k:v for k,v in st.items() if k in columns(t,'List_UpgradeDrivetrainTransmission') and k not in ['Id','DrivetrainID','Level','IsStock','ManufacturerID','MassDiff','Price']})
- return dict(status='STAGED_SOURCE_STOCK_RUNTIME_UNVERIFIED',sourceCar=sid,targetCar=tid,changes=changes,unsupportedFields=unsupported,limits=['Stock endpoints only; native upgrade tiers are not recalibrated.','Body dimensions and tracks imported; source animation/suspension rig and contact behavior are not proven.','No source aero, assist or complete tire physics fidelity claim.','Compatible combustion family required; EVs use isolated motor adapter; hybrids blocked.'])
+  from clutch_adapter import adapt as clutch
+  changes.append(dict(clutch=clutch(s,t,sd['DrivetrainID'],td['DrivetrainID'])))
+  drive=one(s,'select * from Data_Drivetrain where DrivetrainID=?',(sd['DrivetrainID'],))
+  sp=one(s,'select * from Powertrains where Id=?',(sd['PowertrainId'],))
+  np=one(t,'select * from Powertrains where DrivetrainId=? and EnginePlacementId=?',(sp['DrivetrainId'],sp['EnginePlacementId']))
+  if one(s,'select * from List_DriveType where ID=?',(drive['DrivetypeID'],))['DriveType']!=one(t,'select * from List_DriveType where ID=?',(drive['DrivetypeID'],))['DriveType']:raise ValueError('Drive type semantic mismatch')
+  update('Data_Drivetrain','DrivetrainID',td['DrivetrainID'],{k:drive[k] for k in ['DrivetypeID','EngineMountingDirection','ShiftSystemID']})
+  update('List_UpgradeDrivetrain','Id',td['Id'],dict(PowertrainId=np['Id']))
+  update('Data_Car','Id',tid,dict(DriveTypeID=drive['DrivetypeID'],PowertrainID=np['Id']))
+ # Source ownership must never overwrite the new native car identity.
+ if not sm:one(t,'select * from List_UpgradeEngine where Ordinal=? and IsStock=1',(tid,))
+ return dict(status='STAGED_SOURCE_STOCK_RUNTIME_UNVERIFIED',sourceCar=sid,targetCar=tid,changes=changes,geometry=geometry_report,unsupportedFields=unsupported,limits=['Stock endpoints only; native upgrade tiers are not recalibrated.','Body dimensions and tracks imported; source animation/suspension rig and contact behavior are not proven.','No source aero, assist or complete tire physics fidelity claim.','Compatible combustion family required; EVs use isolated motor adapter; hybrids blocked.'])
 
 def choose_compatible_donor(source,native,source_car):
  source.row_factory=native.row_factory=sqlite3.Row
  source_engine=one(source,'select e.* from Data_Engine e join List_UpgradeEngine u on u.EngineID=e.EngineID where u.Ordinal=? and u.IsStock=1',(source_car['Id'],))
- rows=native.execute('select c.Id,c.MediaName,c.CurbWeight,c.DriveTypeID from Data_Car c join List_UpgradeEngine u on u.Ordinal=c.Id join Data_Engine e on e.EngineID=u.EngineID where u.IsStock=1 and e.ConfigID=? and e.CylinderID=? and e.AspirationID_Stock=?',(source_engine['ConfigID'],source_engine['CylinderID'],source_engine['AspirationID_Stock'])).fetchall()
+ rows=native.execute('select c.Id,c.MediaName,c.CurbWeight,c.DriveTypeID from Data_Car c join List_UpgradeEngine u on u.Ordinal=c.Id join Data_Engine e on e.EngineID=u.EngineID where u.IsStock=1 and e.ConfigID=? and e.CylinderID=? and e.AspirationID_Stock=? and e.VariableTimingID=?',(source_engine['ConfigID'],source_engine['CylinderID'],source_engine['AspirationID_Stock'],source_engine['VariableTimingID'])).fetchall()
  if not rows:raise NotImplementedError('No native combustion donor with matching layout/cylinders/aspiration')
  return min(rows,key=lambda r:(r['DriveTypeID']!=source_car['DriveTypeID'],abs(r['CurbWeight']-source_car['CurbWeight']),r['Id']))['Id']
 

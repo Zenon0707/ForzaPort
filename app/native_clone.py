@@ -81,7 +81,10 @@ def build(a):
   rel='source_probe/'+model.name;target=dest/rel;target.parent.mkdir(exist_ok=True);shutil.copy2(model,target);mapping.update(hoodPath='game:\\media\\cars\\'+a.media_name.lower()+'\\'+rel.replace('/','\\'),hoodModel=str(target.resolve()))
  mapfile=out/'scene-map.json';mapfile.write_text(json.dumps(mapping,indent=2));carbin=dest/(a.media_name+'.carbin');subprocess.run(['dotnet',str(tool),'--clone-native-scene',str(carbin),str(mapfile),str(out/'scene-rebuilt.carbin')],check=True);shutil.copy2(out/'scene-rebuilt.carbin',carbin)
  # Native stock-wheel picker expects paths at the unprefixed car root, as well as its library archive.
- candidates=list(dest.rglob('*wheel*LF.modelbin'))+list(dest.rglob('*wheel*lf.modelbin'));nativewheel=next((p for p in candidates if dm.lower() in p.name.lower()),None)
+ candidates=sorted(p for p in dest.rglob('*.modelbin') if re.fullmatch(re.escape(dm)+r'_wheel_?(LF|LR|RF|RR)\.modelbin',p.name,re.I))
+ nativewheel=next((p for p in candidates if re.search(r'wheel_?LF\.modelbin$',p.name,re.I)),None)
+ # Some native cars legitimately reference one rear-named mesh at all four corners.
+ if nativewheel is None and len(candidates)==1:nativewheel=candidates[0]
  if nativewheel:
   for suffix in ['wheelLF','wheel_LF']:
    target=dest/'scene/_library/scene/wheels'/(a.media_name+'_'+suffix+'.modelbin');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(nativewheel,target)

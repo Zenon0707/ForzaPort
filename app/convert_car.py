@@ -55,7 +55,7 @@ def build(a):
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  subprocess.run(command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
- if getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False):
+ if getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
@@ -104,6 +104,12 @@ def build(a):
   finalize(package/'files',a.media_name,donor['media'])
   meta['projectorColour']=light_report;profile['projectorColour']=light_report
   (out/'projector-report.json').write_text(json.dumps(light_report,indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'auto_audio',False):
+  from stock_audio import adapt as audio_stock
+  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').resolve().as_uri()+'?mode=ro',uri=True)) as native_db,closing(sqlite3.connect(staged)) as target,target:
+   profile['stockAudio']=audio_stock(source,native_db,target,car['Id'],meta['newCarId'],mount)
+  meta['stockAudio']=profile['stockAudio'];meta['dependencyFiles'].append(dict(path=profile['stockAudio']['bank'],sha256=profile['stockAudio']['bankSHA256']))
+  (out/'stock-audio-report.json').write_text(json.dumps(profile['stockAudio'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -122,6 +128,7 @@ if __name__=='__main__':
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
  p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')
  p.add_argument('--texture-runtime',type=Path,help='Native texture runtime for normalized livery staging')
+ p.add_argument('--auto-audio',action='store_true',help='Apply a native bank-backed stock engine sound approximation; EV native motor sound retained')
  p.add_argument('--auto-lights',action='store_true',help='Automatically match source projected-beam RGB onto the native profile; rejects unknown/ambiguous layouts')
  p.add_argument('--auto-stock',action='store_true',help='Automatically choose a compatible native powertrain donor and stage supported source stock geometry, power and gears; fails on unsupported topology')
  p.add_argument('--electric-stock',action='store_true',help='Experimental isolated source EV motor/curve and stock transmission values; native AWD/differential fidelity unproven')

@@ -17,15 +17,20 @@ public static class AutoVisualPass {
  foreach(var group in models.Where(m=>m.Path.Replace('\\','/').Contains('/'+prefix+'/',StringComparison.OrdinalIgnoreCase)).GroupBy(m=>m.Path,StringComparer.OrdinalIgnoreCase)){
   string path=group.Key.Replace('\\','/');string rel=path[(path.IndexOf('/'+prefix+'/',StringComparison.OrdinalIgnoreCase)+prefix.Length+2)..];bool window=rel.Contains("/windows/",StringComparison.OrdinalIgnoreCase)||rel.Contains("/interiorwindows/",StringComparison.OrdinalIgnoreCase);bool lamp=rel.Contains("lights/",StringComparison.OrdinalIgnoreCase);if(!(window&&mode.Contains("glass")||lamp&&mode.Contains("lamps")))continue;
   string local=Path.Combine(own,prefix,rel.Replace('/',Path.DirectorySeparatorChar));Bundle b;using(var f=File.OpenRead(local))b=VisualRefinement.Read(f);var original=VisualRefinement.Entry(source,rel);var src=original.Blobs.OfType<MaterialBlob>().ToDictionary(MaterialBindings.Id);var before=Geometry(b);int count=0;
+  if(mode.Contains("followup")&&window){var overlays=src.Values.Where(m=>Shader(m).Contains("defrostlines",StringComparison.OrdinalIgnoreCase)).Select(MaterialBindings.Id).ToHashSet();int removed=b.Blobs.RemoveAll(x=>x is MeshBlob mesh&&overlays.Contains(mesh.MaterialId));if(removed>0){foreach(var header in b.Blobs.OfType<ModelBlob>())header.MeshCount=checked((ushort)b.Blobs.OfType<MeshBlob>().Count());reports.Add(new{model=rel,decision="withhold unsupported demister overlay draws",removed});count++;}}
   foreach(var current in b.Blobs.OfType<MaterialBlob>().ToArray()){
    short id=MaterialBindings.Id(current);if(!src.TryGetValue(id,out var sm)){skipped.Add(new{model=rel,id,reason="converted-only material slot retained"});continue;}string sh=Shader(sm);MaterialBlob replacement=null;string decision="";
    if(window&&sh.Contains(@"\glass\")){
     replacement=MaterialBindings.CloneWithId(clear,id);Set(replacement,0x40CCF359,.22f);foreach(var draw in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){draw.IsOpaque=false;draw.IsTransparent=true;draw.IsDecal=false;draw.IsAlphaToCoverage=false;draw.BucketOrder=0;}decision="native clear window opacity 0.22, transparent bucket, vehicle glass binding bypass";
+   }else if(mode.Contains("followup")&&lamp&&sh.Contains(@"\glass\")&&!sm.Metadatas.OfType<NameMetadata>().Any(n=>n.Name.TrimEnd('\0').Equals("gls_colored",StringComparison.OrdinalIgnoreCase))){
+    replacement=MaterialBindings.CloneWithId(clear,id);Set(replacement,0x40CCF359,.08f);foreach(var draw in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){draw.IsOpaque=false;draw.IsTransparent=true;draw.IsDecal=false;draw.IsAlphaToCoverage=false;draw.BucketOrder=0;}decision="experimental clear outer lamp cover opacity0.08";
    }else if(lamp&&sh.Contains(@"\lamp\emitter")){
     var state=P(sm).SingleOrDefault(p=>p.NameHash==0x10B89985)?.Value as int?;int? mapped=state switch{0=>0,1=>1,15=>37,71=>37,16=>21,17=>20,32=>32,_=>null};
+    if(mode.Contains("followup")&&state==13&&!rel.Contains("secondarylights",StringComparison.OrdinalIgnoreCase))mapped=17;
+    if(mode.Contains("followup")&&state==70)mapped=37;
     if(mapped.HasValue&&bulbs.TryGetValue(mapped.Value,out var template)){
      replacement=MaterialBindings.CloneWithId(template,id);bool rear=rel.Contains("secondarylights",StringComparison.OrdinalIgnoreCase);var sourceColor=P(sm).SingleOrDefault(p=>p.NameHash==0x1D6AA640)?.Value;Vector4? color=sourceColor is Vector4 v?v:null;
-     if(rear&&state==0)color=new Vector4(.58f,.0015f,0,1);if(state==32)color=Vector4.One;
+     if(rear&&(state==0||(mode.Contains("followup")&&state==70)))color=new Vector4(.58f,.0015f,0,1);if(state==32)color=Vector4.One;
      if(color.HasValue)foreach(var p in P(replacement).Where(p=>p.NameHash==0x1925D9BF||p.NameHash==0x9BCED46E))p.Value=color.Value;
      decision="native lamp state "+mapped+"; rear state0 brake red, state32 reverse white; otherwise source colour when available";
     }else skipped.Add(new{model=rel,id,state,reason="unmapped source lamp state or unavailable native template"});

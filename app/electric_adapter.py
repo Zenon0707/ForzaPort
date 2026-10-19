@@ -41,7 +41,9 @@ def adapt(s,t,source_car,target_car):
  t.execute('update Data_Drivetrain set DrivetypeID=?,EngineMountingDirection=?,ShiftSystemID=? where DrivetrainID=?',(drive['DrivetypeID'],drive['EngineMountingDirection'],drive['ShiftSystemID'],td['DrivetrainID']))
  t.execute('update List_UpgradeDrivetrain set PowertrainId=? where Id=?',(np['Id'],td['Id']))
  t.execute('update Data_Car set NumGears=?,DriveTypeID=?,PowertrainID=?,CurbWeight=?,WeightDistribution=? where Id=?',(gears,drive['DrivetypeID'],np['Id'],sc['CurbWeight'],sc['WeightDistribution'],target_car))
- return dict(status='STAGED_STOCK_EV_RUNTIME_UNVERIFIED',sourceCar=source_car,targetCar=target_car,motorId=motor['MotorID'],curveId=curve['TorqueCurveID'],forwardGears=gears,ratios=[st['GearRatio'+str(i)] for i in range(1,gears+1)],finalDrive=st['FinalDriveRatio'],unrepresentedTransmissionFields=sorted(set(st)-{r[1] for r in t.execute('pragma table_info(List_UpgradeDrivetrainTransmission)')}),limitations=['Stock transmission only; upgraded gearboxes retain native values.','Native motor audio/media retained.','Differential, AWD torque split, aero and control behavior still need dedicated adaptation.','Visual conversion is separate. No live files changed.'])
+ from clutch_adapter import adapt as clutch
+ clutch_report=clutch(s,t,sd['DrivetrainID'],td['DrivetrainID'])
+ return dict(status='STAGED_STOCK_EV_RUNTIME_UNVERIFIED',sourceCar=source_car,targetCar=target_car,motorId=motor['MotorID'],curveId=curve['TorqueCurveID'],forwardGears=gears,ratios=[st['GearRatio'+str(i)] for i in range(1,gears+1)],finalDrive=st['FinalDriveRatio'],clutch=clutch_report,unrepresentedTransmissionFields=sorted(set(st)-{r[1] for r in t.execute('pragma table_info(List_UpgradeDrivetrainTransmission)')}),limitations=['Stock transmission only; upgraded gearboxes retain native values.','Native motor audio/media retained.','Differential, AWD torque split, aero and control behavior still need dedicated adaptation.','Visual conversion is separate. No live files changed.'])
 
 def stage(source,target,source_car,target_car,output):
  output=Path(output)
