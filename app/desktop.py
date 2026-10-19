@@ -50,8 +50,15 @@ class App:
   self.busy=True
   def run():
    try:
-    r=subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),*args],capture_output=True,text=True)
-    self.events.put((r.returncode,r.stdout+'\n'+r.stderr))
+    import tempfile
+    log=None
+    if getattr(sys,'frozen',False):
+     fd,name=tempfile.mkstemp(prefix='forzaport-worker-',suffix='.log');__import__('os').close(fd);log=Path(name);args=[*args,'--worker-log',str(log)]
+    r=subprocess.run(([sys.executable,'--installer',*args] if getattr(sys,'frozen',False) else [sys.executable,str(Path(__file__).with_name('install_package.py')),*args]),capture_output=True,text=True)
+    text=r.stdout+'\n'+r.stderr
+    if log is not None:
+     text=log.read_text(encoding='utf-8');log.unlink()
+    self.events.put((r.returncode,text))
    except Exception as e:self.events.put((1,str(e)))
   threading.Thread(target=run,daemon=True).start()
  def package(self,mode):
@@ -75,4 +82,17 @@ class App:
   except queue.Empty:pass
   self.root.after(100,self.poll)
 if __name__=='__main__':
- root=tk.Tk();App(root);root.mainloop()
+ if '--installer' in sys.argv:
+  import contextlib,io,traceback
+  import install_package
+  sys.argv.remove('--installer')
+  # Windowed executables have no stdout; send worker output to an explicit file.
+  marker=sys.argv.index('--worker-log');log=Path(sys.argv[marker+1]);del sys.argv[marker:marker+2]
+  with log.open('w',encoding='utf-8') as stream,contextlib.redirect_stdout(stream),contextlib.redirect_stderr(stream):
+   try:install_package.main()
+   except Exception:traceback.print_exc();raise SystemExit(1)
+ elif '--smoke-test' in sys.argv:
+  root=tk.Tk();root.withdraw();App(root);root.update();root.destroy()
+  Path(sys.argv[sys.argv.index('--smoke-test')+1]).write_text('UI_STARTED_AND_CLOSED',encoding='utf-8')
+ else:
+  root=tk.Tk();App(root);root.mainloop()

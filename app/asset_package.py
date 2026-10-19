@@ -24,10 +24,13 @@ def finalize(files,media,donor):
  wheels=[p for p in root.rglob('*.modelbin') if p.name.lower() in ((media+'_wheelLF.modelbin').lower(),(media+'_wheel_LF.modelbin').lower())]
  if not wheels:raise ValueError('Own stock-wheel aliases absent')
  wheel_archive=files/'mediapc/cars/_library/scene/wheels'/(media+'.zip');wheel_archive.parent.mkdir(parents=True,exist_ok=True)
+ entries={}
+ for p in wheels+[p for p in root.rglob('*.swatchbin') if 'wheel' in p.name.lower() and 'ao' in p.name.lower()]:
+  key=p.name.lower()
+  if key in entries and entries[key].read_bytes()!=p.read_bytes():raise ValueError('Conflicting wheel archive entry: '+p.name)
+  entries.setdefault(key,p)
  with zipfile.ZipFile(wheel_archive,'w',zipfile.ZIP_DEFLATED) as z:
-  for p in wheels:z.write(p,p.name)
-  for p in root.rglob('*.swatchbin'):
-   if 'wheel' in p.name.lower() and 'ao' in p.name.lower():z.write(p,p.name)
+  for p in entries.values():z.write(p,p.name)
  archive=files/'mediapc/cars'/(media+'.zip')
  with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
   for p in sorted(root.rglob('*')):

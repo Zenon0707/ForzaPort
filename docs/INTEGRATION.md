@@ -1,3 +1,5 @@
+Source checkout: run the examples below from the `app/` folder.
+
 # Converter integration 0.9.0
 
 The source-aware builder supports `--adapter-plan PLAN.json` and `--texture-runtime PATH`. This stages an explicit set of adapters before sealing and verifying the package. It does not install, launch or change the test game. Existing commands without an adapter plan retain their baseline behavior.

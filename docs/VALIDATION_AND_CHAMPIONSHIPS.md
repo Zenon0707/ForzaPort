@@ -1,3 +1,5 @@
+Source checkout: run the examples below from the `app/` folder.
+
 # Automated validation and championship investigation
 
 ## Repeatable validation

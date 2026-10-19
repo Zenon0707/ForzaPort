@@ -1,23 +1,44 @@
-# ForzaPort 0.9.0
+# ForzaPort
 
-Source-aware experimental FH2 vehicle conversion. Read [INTEGRATION.md](INTEGRATION.md) for factory colours, body-mask normalization, isolated tyre graph import and validation. Steering mappings for new cars remain offline plans; existing Yaris runtime tests are separate. No game assets, saves or compiled tools are stored in this repository.
+Experimental tools for bringing newer Forza vehicles into an FH2 test installation.
 
-# ForzaPort — source review snapshot
+## Start here
 
-Experimental source-aware conversion tools targeting a local FH2 test installation. This snapshot contains project Python/C# source only. No game assets, databases, saves, decrypted audio, SDK/runtime binaries or credentials are included.
+**Want the app?** Download **ForzaPort-Desktop.zip** from [Releases](https://github.com/Zenon0707/ForzaPort/releases), extract it, and double-click **ForzaPort.exe**. Python is not required for that build.
 
-Start with a private repository while the conversion API and dependency provenance are stabilized. No remote repository has been created or published.
+The desktop currently scans source databases, previews Add / Merge / Replace roster plans, and verifies, installs or undoes an existing sealed single-car package. Whole-roster conversion and merge/replace installation are still in development. The EXE does not yet build car conversions from the UI.
 
-The C# helper currently builds in the existing workspace against third-party parser/conversion sources and local runtime dependencies. Those dependencies and compiled tools are deliberately omitted from this snapshot; this is not yet a standalone buildable release. Audit their licenses/provenance and document pinned acquisition before publishing a reproducible build. No project license is selected on the owner's behalf.
+Use a dedicated test copy. Installation records backups and undo receipts; later file changes block undo. [Desktop guide](docs/DESKTOP.md).
 
-Native FH2 sound approximations are the default. Remote audio decryption research is excluded. Back up a dedicated test installation; installers retain stale-file/hash guards and rollback receipts. Runtime graphics, animation, upgrades, palettes, livery and championship integration remain incomplete.
+## Project status
 
-## Confirmed conversion findings
+| Area | Current state |
+| --- | --- |
+| Yaris factory colours, carbon and vinyl masks | Confirmed in game |
+| Drift steering and stock restoration | Confirmed in Yaris tests; generic runtime integration pending |
+| Rally/offroad tyres | Adapted and tested; exact newer-game terrain parity unproven |
+| Anti-lag | Experimental spool retention; shift boost loss unresolved |
+| Electric cars | e-tron GT prototype staged on Model S; motor and two-speed gearbox imported, runtime untested |
+| Championships | Category/campaign audit available; no career expansion installed |
+| Whole roster | Planning UI; individual conversion coverage remains incomplete |
 
-- Source factory colours and carbon appearance user-confirmed.
-- Normalized livery masks user-confirmed.
-- Drift steering with explicit stock restoration user-confirmed. See docs/steering-converter.md.
-- Rally/offroad adaptation user-confirmed improved; exact terrain physics parity remains incomplete.
-- Anti-lag has a Yaris stock-engine experimental spool-retention test; source fidelity and native effects remain unverified. See docs/anti-lag.md.
+## Find your way around
 
-GitHub CLI authenticated; source updates can now be committed.
+- [Desktop and undo](docs/DESKTOP.md)
+- [Converter integration](docs/INTEGRATION.md)
+- [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
+- [Electric conversion](docs/ELECTRIC.md)
+- [Credits](CREDITS.md)
+- `app/` — Python converter, desktop, profiles and regression tests
+- `ModelProbe/` — C# model/material helper sources
+- `runtime/` — native experimental runtime source and its license
+- `research/` — executable investigation tools
+- `scripts/` — Windows app build instructions
+
+## Developers
+
+Run `python app/validate_all.py --output validation-results/regressions.json`. Add `--package PATH` to audit generated packages. GitHub runs the regressions on Windows and Linux.
+
+For the Python UI, run `python app/desktop.py` or use `Launch_ForzaPort.cmd`. To build the Windows EXE, see [build instructions](scripts/README.md).
+
+The desktop and tests run independently of ModelProbe. Full model conversion still requires the helper and its separately acquired parser/runtime dependencies; the source checkout is not yet a standalone model-converter build. Game assets, databases, saves, decryption keys and compiled helper binaries are not included. Component licenses remain separate; see [credits](CREDITS.md).

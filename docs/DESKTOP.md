@@ -1,3 +1,5 @@
+A standalone Windows EXE is now available from GitHub Releases. The Python launcher below remains available for developers.
+
 # ForzaPort desktop preview
 
 Start `Launch_ForzaPort.cmd` on Windows with Python installed. The interface is an early functional workshop, not a finished whole-roster converter.
