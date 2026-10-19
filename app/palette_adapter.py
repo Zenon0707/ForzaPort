@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess,json,sqlite3,shutil,math
 
-def stage_palette(source_zip,native_zip,source_materials,native_materials,recipes,own,output,tool,db,car_id,media):
+def stage_palette(source_zip,native_zip,source_materials,native_materials,recipes,own,output,tool,db,car_id,media,primary_mask=None):
  output=Path(output);output.mkdir(parents=True,exist_ok=False);own=Path(own)
  inspect=output/'source-palette.json'
  subprocess.run(['dotnet',str(tool),'--manufacturer-colors',str(source_zip),str(inspect)],check=True,capture_output=True)
@@ -24,6 +24,9 @@ def stage_palette(source_zip,native_zip,source_materials,native_materials,recipe
  if not old:raise ValueError('Native primary colour row template absent')
  if db.execute('select 1 from Combo_Colors_Exceptions where Ordinal=?',(car_id,)).fetchone():raise ValueError('Colour exceptions require dedicated mapping')
  plan=dict(sourceCar=str(Path(source_zip).resolve()),nativeCar=str(Path(native_zip).resolve()),sourceMaterials=str(Path(source_materials).resolve()),nativeMaterials=str(Path(native_materials).resolve()),media=media,output=str((output/'assets').resolve()),recipes=native_recipes)
+ if primary_mask is not None:
+  if primary_mask!=1:raise ValueError('Only source-shell primary mask 1 is verified')
+  plan['primaryMaterialMask']=primary_mask
  (output/'plan.json').write_text(json.dumps(plan,indent=2));subprocess.run(['dotnet',str(tool),'--manufacturer-palette-pass',str(output/'plan.json')],check=True,capture_output=True)
  assets=output/'assets'
  for p in assets.rglob('*'):

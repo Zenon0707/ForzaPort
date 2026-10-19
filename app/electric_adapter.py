@@ -30,12 +30,13 @@ def adapt(s,t,source_car,target_car):
  sp=one(s,'select * from Powertrains where Id=?',(sd['PowertrainId'],));np=one(t,'select * from Powertrains where DrivetrainId=? and EnginePlacementId=?',(sp['DrivetrainId'],sp['EnginePlacementId']))
  drive=one(s,'select * from Data_Drivetrain where DrivetrainID=?',(sd['DrivetrainID'],))
  if one(s,'select * from List_DriveType where ID=?',(drive['DrivetypeID'],))['DriveType']!=one(t,'select * from List_DriveType where ID=?',(drive['DrivetypeID'],))['DriveType']:raise ValueError('Drive type semantic mismatch')
- oldmotor=tm['MotorID'];curve['TorqueCurveID']=fresh('List_TorqueCurve','TorqueCurveID');motor['MotorID']=fresh('Data_Motor','MotorID');motor['TorqueCurveFullThrottleID']=curve['TorqueCurveID'];motor['MediaName']=one(t,'select * from Data_Motor where MotorID=?',(oldmotor,))['MediaName']
- insert('List_TorqueCurve',curve);insert('Data_Motor',motor)
- t.execute('update List_UpgradeMotor set MotorID=? where Id=?',(motor['MotorID'],tm['Id']))
- # Clone stock motor part choices onto the new motor; keep native prices/menus/scalars.
- for row in t.execute('select * from List_UpgradeMotorParts where MotorID=?',(oldmotor,)).fetchall():
-  r=dict(row);r['Id']=fresh('List_UpgradeMotorParts','Id');r['MotorID']=motor['MotorID'];insert('List_UpgradeMotorParts',r)
+ oldmotor=tm['MotorID']
+ if t.execute('select count(distinct Ordinal) from List_UpgradeMotor where MotorID=?',(oldmotor,)).fetchone()[0]!=1:raise ValueError('Shared target motor; clone before adaptation')
+ # An installed garage stores motor-part IDs. Recalibrate the isolated owner in place.
+ curve['TorqueCurveID']=fresh('List_TorqueCurve','TorqueCurveID');motor['MotorID']=oldmotor;motor['TorqueCurveFullThrottleID']=curve['TorqueCurveID'];motor['MediaName']=one(t,'select * from Data_Motor where MotorID=?',(oldmotor,))['MediaName']
+ insert('List_TorqueCurve',curve)
+ fields=[r[1] for r in t.execute('pragma table_info(Data_Motor)') if r[1] in motor and r[1]!='MotorID']
+ t.execute('update Data_Motor set '+','.join('"'+f+'"=?' for f in fields)+' where MotorID=?',[*[motor[f] for f in fields],oldmotor])
  fields=[r[1] for r in t.execute('pragma table_info(List_UpgradeDrivetrainTransmission)') if r[1] in st and r[1] not in ['Id','DrivetrainID','Level','IsStock','ManufacturerID','MassDiff','Price']]
  t.execute('update List_UpgradeDrivetrainTransmission set '+','.join('"'+f+'"=?' for f in fields)+' where Id=?',[*[st[f] for f in fields],tt['Id']])
  t.execute('update Data_Drivetrain set DrivetypeID=?,EngineMountingDirection=?,ShiftSystemID=? where DrivetrainID=?',(drive['DrivetypeID'],drive['EngineMountingDirection'],drive['ShiftSystemID'],td['DrivetrainID']))

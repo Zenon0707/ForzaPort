@@ -26,6 +26,9 @@ def choose_donor(source,target,car,override=None):
 def build(a):
  if getattr(a,'thumbnail_hires_archive',None) and not getattr(a,'thumbnail_archive',None):raise ValueError('thumbnail-hires-archive requires thumbnail-archive')
  if a.source_cabin and not a.rigid_shell:raise ValueError('source-cabin requires rigid-shell')
+ explicit_palette=bool(getattr(a,'adapter_plan',None) and 'palette' in json.loads(a.adapter_plan.read_text()))
+ factory=a.rigid_shell and not getattr(a,'skip_factory_paints',False) and not explicit_palette
+ if factory and not getattr(a,'source_materials',None):raise ValueError('Full source conversion requires source-materials for factory paints, an explicit palette adapter plan, or skip-factory-paints')
  if a.rigid_shell and a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
  root=a.test_root.resolve();mount=root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount';db=mount/'mediapc/stripped/gamedbRC.slt';out=a.output.resolve()
  if out.exists():raise FileExistsError('Use a fresh output directory')
@@ -138,6 +141,13 @@ def build(a):
   for bucket_name,archive in [('RC0',a.thumbnail_archive),('RC0HiRes',a.thumbnail_hires_archive or a.thumbnail_archive)]:
    profile['sourceThumbnails'].append(source_image(template_zip,'template.swatchbin',archive,car['Id'],meta['newCarId'],package/'files',out/('thumbnail-'+bucket_name),Path(__file__).parent/'tool/ModelProbe.dll',a.texture_runtime,bucket_name))
   meta['sourceThumbnails']=profile['sourceThumbnails'];(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if factory:
+  from factory_paints import stage as factory_stage
+  with closing(sqlite3.connect(staged)) as target,target:
+   profile['factoryPaints']=factory_stage(a.source_zip,native,a.source_materials,mount/'media/cars/_library/Materials.zip',package/'files/mediapc/cars'/a.media_name.lower(),out/'factory-paints',Path(__file__).parent/'tool/ModelProbe.dll',target,meta['newCarId'],a.media_name)
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media']);meta['factoryPaints']=profile['factoryPaints']
+  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -154,6 +164,8 @@ def build(a):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--source-materials',type=Path,help='Source materials archive for required full-shell factory palettes')
+ p.add_argument('--skip-factory-paints',action='store_true',help='Explicitly retain donor palettes for a diagnostic conversion')
  p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')
  p.add_argument('--texture-runtime',type=Path,help='Native texture runtime for normalized livery staging')
  p.add_argument('--thumbnail-archive',type=Path,help='Optional source RC0 image archive; exact tiled source thumbnail conversion requires texture-runtime')

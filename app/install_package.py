@@ -100,7 +100,7 @@ def run():
  for r in meta.get('dependencyFiles',[]):
   if sha(inside(mount/r['path'],mount))!=r['sha256']:raise RuntimeError('Build dependency changed: '+r['path'])
  own=mount/'mediapc/cars'/media.lower()
- if meta.get('operation') in ('update-assets','update-labels','update-calibration'):
+ if meta.get('operation') in ('update-assets','update-labels','update-calibration','update-repair'):
   if not own.is_dir():raise RuntimeError('Installed own-car folder missing')
   for r in rows:
    v=r['path'].lower()
@@ -108,7 +108,7 @@ def run():
     if v not in ('mediapc/stripped/stringtables/en.zip','mediapc/stripped/stringtables/gb.zip'):raise ValueError('Label update can only change EN/GB locale archives')
     from label_update import validate_locale
     validate_locale(mount/r['path'],package/'files'/r['path'],'IDS_Port_'+media,meta['labelValue'])
-   elif meta.get('operation')=='update-calibration':
+   elif meta.get('operation') in ('update-calibration','update-repair'):
     if v.startswith('mediapc/stripped/stringtables/'):raise ValueError('Calibration update cannot change locale archives')
    elif not (v.startswith('mediapc/cars/'+media.lower()+'/') or v in ('mediapc/cars/'+media.lower()+'.zip','mediapc/cars/_library/scene/wheels/'+media.lower()+'.zip')):raise ValueError('Asset update cannot change shared database, labels or thumbnails')
   snapshots=meta.get('baselineTargets',[])
@@ -116,13 +116,16 @@ def run():
   dependencies(meta,mount)
   with closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)) as c:
    if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchone()!=(media,):raise ValueError('Installed update identity differs')
-   if meta.get('operation')=='update-calibration':
+   if meta.get('operation') in ('update-calibration','update-repair'):
     if meta.get('upgradeBuildState')!='COMPLETE':raise ValueError('Incomplete upgrade calibration')
     from upgrade_adapter import audit
     staged=package/'files/mediapc/stripped/gamedbRC.slt'
     with closing(sqlite3.connect(staged.as_uri()+'?mode=ro',uri=True)) as updated:
      if updated.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Upgrade database integrity failed')
-     audit(c,updated,meta['upgradeTargetCars'])
+     if meta.get('operation')=='update-repair':
+      from repair_audit import audit as repair_audit
+      repair_audit(c,updated,meta['repairTargets'],meta['motorRecovery'])
+     else:audit(c,updated,meta['upgradeTargetCars'])
     archive=package/'files/mediapc/cars'/(media+'.zip')
     if archive.exists():
      import zipfile

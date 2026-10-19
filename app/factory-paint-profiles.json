@@ -1,0 +1,132 @@
+{
+  "AUD_Etron_18": {
+    "recipes": {
+      "ascariblue_met_aud.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 6,
+        "metallic": true
+      },
+      "mythosblack_met_aud.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 1,
+        "metallic": true
+      },
+      "ibiswhite_solid_aud.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 18,
+        "metallic": false
+      },
+      "tangored_met_aud.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 15,
+        "metallic": true
+      },
+      "daytonagrey_pearl_aud.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 5,
+        "metallic": true
+      }
+    },
+    "policy": "Explicit reviewed native solid/pearl approximation; source RGB preserved. Colour family uses nearest native preview swatch; not an exact finish reproduction."
+  },
+  "TOY_Scallop_26": {
+    "recipes": {
+      "infrared_met_toy.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 15,
+        "metallic": true
+      },
+      "cutting_edge_met_toy.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 18,
+        "metallic": true
+      },
+      "forged_grey_met_toy.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 10,
+        "metallic": true
+      },
+      "black_onyx_solid_toy.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 1,
+        "metallic": false
+      },
+      "incognito_solid_toy.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 6,
+        "metallic": false
+      },
+      "fresh_green_solid_toy.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 7,
+        "metallic": false
+      },
+      "sky_blue_solid_toy.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 2,
+        "metallic": false
+      },
+      "pearl_yellow_met_toy.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 21,
+        "metallic": true
+      },
+      "ultra_white_solid_toy.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 17,
+        "metallic": false
+      }
+    },
+    "policy": "Explicit reviewed native solid/pearl approximation; source RGB preserved. Colour family uses nearest native preview swatch; not an exact finish reproduction."
+  },
+  "POR_911GT3RS_23": {
+    "recipes": {
+      "smoke_solid_for.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 18,
+        "metallic": false
+      },
+      "guardsred_por.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 14,
+        "metallic": false
+      },
+      "black_por.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 1,
+        "metallic": false
+      },
+      "racingyellow_por.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 21,
+        "metallic": false
+      },
+      "gtsilver_met_por.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 5,
+        "metallic": true
+      },
+      "nardogrey_solid_aud.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 5,
+        "metallic": false
+      },
+      "lavaorange_met_por.materialbin": {
+        "nativeRecipe": "carcolors/cherryredpearl.materialbin",
+        "colorClassId": 22,
+        "metallic": true
+      },
+      "pythongreen_por.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 9,
+        "metallic": false
+      },
+      "sharkblue_por_pg.materialbin": {
+        "nativeRecipe": "carcolors/arcticwhite.materialbin",
+        "colorClassId": 2,
+        "metallic": false
+      }
+    },
+    "policy": "Explicit reviewed native solid/pearl approximation; source RGB preserved. Colour family uses nearest native preview swatch; not an exact finish reproduction."
+  }
+}

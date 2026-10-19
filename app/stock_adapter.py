@@ -67,6 +67,8 @@ def adapt(s,t,sid,tid):
   update('Data_Drivetrain','DrivetrainID',td['DrivetrainID'],{k:drive[k] for k in ['DrivetypeID','EngineMountingDirection','ShiftSystemID']})
   update('List_UpgradeDrivetrain','Id',td['Id'],dict(PowertrainId=np['Id']))
   update('Data_Car','Id',tid,dict(DriveTypeID=drive['DrivetypeID'],PowertrainID=np['Id']))
+ from vehicle_stats import adapt as stats
+ changes.append(dict(showroom=stats(s,t,sid,tid)))
  # Source ownership must never overwrite the new native car identity.
  if not sm:one(t,'select * from List_UpgradeEngine where Ordinal=? and IsStock=1',(tid,))
  return dict(status='STAGED_SOURCE_STOCK_RUNTIME_UNVERIFIED',sourceCar=sid,targetCar=tid,changes=changes,geometry=geometry_report,unsupportedFields=unsupported,limits=['Stock endpoints only; native upgrade tiers are not recalibrated.','Body dimensions and tracks imported; source animation/suspension rig and contact behavior are not proven.','No source aero, assist or complete tire physics fidelity claim.','Compatible combustion family required; EVs use isolated motor adapter; hybrids blocked.'])
