@@ -31,6 +31,19 @@ class InstallerTests(unittest.TestCase):
  def test_install_rollback_reinstall(self):
   self.run_mode('install');receipt=self.receipts()[0];self.assertEqual(json.loads(receipt.read_text())['status'],'INSTALLED_RUNTIME_UNPROVEN')
   self.run_mode('rollback','--receipt',str(receipt));self.assertEqual(self.db.read_bytes(),self.before);self.assertFalse((self.mount/'mediapc/cars/zz_test').exists());self.run_mode('install');self.assertEqual(len(self.receipts()),2)
+ def test_registry_restored_on_undo(self):
+  p=self.package/'package.json';m=json.loads(p.read_text());m['sourceCar']={'mediaName':'SOURCE_TEST'};p.write_text(json.dumps(m))
+  registry=self.root/'_forzaport-imports.json';registry.write_text('{"version":1,"imports":{}}');before=registry.read_bytes()
+  self.run_mode('install');self.assertNotEqual(registry.read_bytes(),before)
+  self.run_mode('rollback','--receipt',str(self.receipts()[0]));self.assertEqual(registry.read_bytes(),before)
+ def test_later_registry_change_blocks_undo(self):
+  self.run_mode('install');(self.root/'_forzaport-imports.json').write_text('newer history')
+  with self.assertRaisesRegex(RuntimeError,'history changed'):self.run_mode('rollback','--receipt',str(self.receipts()[0]))
+ def test_corrupt_backup_blocks_undo_before_mutation(self):
+  self.run_mode('install');receipt=self.receipts()[0];installed=self.db.read_bytes()
+  (receipt.parent/'files/mediapc/stripped/gamedbRC.slt').write_bytes(b'corrupt backup')
+  with self.assertRaisesRegex(ValueError,'Backup hash mismatch'):self.run_mode('rollback','--receipt',str(receipt))
+  self.assertEqual(self.db.read_bytes(),installed)
  def test_copy_failure_restores_database(self):
   original=app.shutil.copy2
   def fail(source,target,*args,**kwargs):

@@ -1,3 +1,5 @@
+Desktop preview: start Launch_ForzaPort.cmd. See DESKTOP.md for roster modes and undo limitations.
+
 # ForzaPort 0.9.0 — integration and validation
 
 See [INTEGRATION.md](INTEGRATION.md) for the current adapter workflow, example policies and limits. Live game files are unchanged by these offline builds. Steering is mapping-only for new cars; experimental anti-lag is not installed by the converter.

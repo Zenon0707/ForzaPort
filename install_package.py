@@ -29,7 +29,7 @@ def dependencies(meta,mount):
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 def closed():
- r=subprocess.run(['powershell','-NoProfile','-Command','@(Get-Process azimuth -ErrorAction SilentlyContinue).Count'],capture_output=True,text=True,check=True)
+ r=subprocess.run(['powershell','-NoProfile','-Command','@(Get-Process azimuth,forza_durango_release_final -ErrorAction SilentlyContinue).Count'],capture_output=True,text=True,check=True)
  if r.stdout.strip()!='0':raise RuntimeError('Game is running; finish testing and close it normally')
 def inside(p,root):
  p=p.resolve()
@@ -60,6 +60,10 @@ def run():
   receipt=inside(a.receipt,root/'_forzaport-backups');m=json.loads(receipt.read_text());backup=receipt.parent
   if Path(m['root']).resolve()!=root:raise ValueError('Receipt target differs')
   closed()
+  registry=m.get('registry')
+  if registry:
+   if sha(root/'_forzaport-imports.json')!=registry['after']:raise RuntimeError('Import history changed; refusing rollback')
+   if registry['before'] and sha(backup/'registry-before.json')!=registry['before']:raise ValueError('Import history backup hash mismatch')
   for r in m['files']:
    allowed(r['path'],m['mediaName'],m['carId']);t=inside(mount/r['path'],mount)
    if sha(t)!=r['after']:raise RuntimeError('Newer changes exist; refusing rollback: '+r['path'])
@@ -69,6 +73,11 @@ def run():
    if r['before']:
     temp=t.with_name(t.name+'.forzaport-rollback');shutil.copy2(backup/'files'/r['path'],temp);os.replace(temp,t)
    else:t.unlink();prune_empty(t.parent,mount)
+  if registry:
+   dest=root/'_forzaport-imports.json'
+   if registry['before']:
+    temp=dest.with_suffix('.rollback.tmp');shutil.copy2(backup/'registry-before.json',temp);os.replace(temp,dest)
+   else:dest.unlink(missing_ok=True)
   (backup/'rollback.json').write_text(json.dumps({'status':'ROLLED_BACK','files':len(m['files'])},indent=2));print('Rolled back; no game launch or save changes');return
  if not a.package:raise ValueError('package required')
  package=a.package.resolve();meta=json.loads((package/'package.json').read_text());rows=json.loads((package/'payload.json').read_text());media=meta['newMedia'];cid=meta['newCarId'];targets=set()
@@ -108,6 +117,13 @@ def run():
   t=inside(mount/r['path'],mount);old=sha(t);receipt['files'].append(dict(path=r['path'],before=old,after=r['sha256']))
   if old:
    dest=inside(backup/'files'/r['path'],backup);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(t,dest)
+   if sha(dest)!=old:raise ValueError('Backup hash mismatch before install: '+r['path'])
+ registry_path=root/'_forzaport-imports.json'
+ registry_before=sha(registry_path)
+ if registry_before:
+  shutil.copy2(registry_path,backup/'registry-before.json')
+  if sha(backup/'registry-before.json')!=registry_before:raise ValueError('Import history backup mismatch before install')
+ receipt['registry']={'before':registry_before,'after':registry_before}
  (backup/'receipt.json').write_text(json.dumps(receipt,indent=2));done=[];temp=None
  try:
   dependencies(meta,mount)
@@ -127,6 +143,7 @@ def run():
  source_media=meta.get('sourceCar',{}).get('mediaName') or (Path(meta['sourceProbe']).stem if meta.get('sourceProbe') else None)
  try:record_install(root,source_media,cid,media)
  except (OSError,ValueError) as e:print('Installed files verified, but import registry update failed: '+str(e))
+ receipt['registry']['after']=sha(registry_path)
  receipt['sourceMedia']=source_media
  receipt['status']='INSTALLED_RUNTIME_UNPROVEN';(backup/'receipt.json').write_text(json.dumps(receipt,indent=2));print('Installed and hash verified. Receipt: '+str(backup/'receipt.json')+'. No launch or saves modified.')
 if __name__=='__main__':main()
