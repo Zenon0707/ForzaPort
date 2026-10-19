@@ -29,6 +29,7 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 - [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
 - [Electric conversion](docs/ELECTRIC.md)
 - [Body paint groups and model repair](docs/PAINT_GROUPS.md)
+- [Interior and moving-model test](docs/FULL_MODEL_PASS.md)
 - [Initial release scope and current tests](docs/RELEASE_SCOPE.md)
 - [Credits](CREDITS.md)
 - `app/` â€” Python converter, desktop, profiles and regression tests

@@ -54,3 +54,19 @@ def add(data,items):
  if any(check['values'][k]!=v for k,v in old_values.items()):raise ValueError('Existing localization changed')
  if set(check['values'])-set(old_values)!=set(ids.values()):raise ValueError('Unexpected entries')
  return result,ids
+
+
+def replace_values(data,items):
+ """Replace explicitly named existing strings, preserving all identities and other chunks."""
+ a=read(data);lookup={name:key for key,name in a['names'].items()}
+ if set(items)-set(lookup):raise ValueError('Unknown localization name')
+ values=dict(a['values']);values.update({lookup[name]:value for name,value in items.items()});pool=bytearray();entries=[]
+ for key,_ in a['entries'][:-1]:
+  entries.append((key,len(pool)//2));pool.extend(values[key].encode('utf-16le')+b'\0\0')
+ entries.append((65535,len(pool)//2));pool.extend(b'\0\0')
+ chunk=struct.pack('<II',8+6*len(entries)+len(pool),len(entries)-1)+b''.join(struct.pack('<HI',*r) for r in entries)+pool
+ chunks=[chunk,*a['chunks'][1:]];header=bytearray(data[:36]);pos=36
+ for i,c in enumerate(chunks):struct.pack_into('<I',header,20+4*i,pos);pos+=len(c)
+ result=bytes(header)+b''.join(chunks);check=read(result)
+ if check['values']!=values or check['names']!=a['names'] or check['order']!=a['order'] or check['chunks'][1:]!=a['chunks'][1:]:raise ValueError('Localization identity changed')
+ return result
