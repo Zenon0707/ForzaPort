@@ -12,6 +12,7 @@
 - [Integration and explicit adapters](INTEGRATION.md)
 - [Mandatory stock mass/centre-of-mass mapping](PHYSICS_MASS.md)
 - [Automatic stock powertrain, audio and geometry tests](AUTOMATIC_STOCK_TEST.md)
+- [Supported upgrade calibration and thumbnails](UPGRADES.md)
 - [Electric powertrain](ELECTRIC.md)
 - [Static skinning previews and animation limits](SKIN_BINDPOSE.md)
 - [Independent lighting contract and current evidence](LIGHTING.md)

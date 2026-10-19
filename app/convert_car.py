@@ -24,6 +24,7 @@ def choose_donor(source,target,car,override=None):
  return dict(id=row[0],media=row[1],electric=electric,reason='Tesla Model S electric baseline' if electric else 'Explicit donor' if override else 'GT86 combustion test baseline')
 
 def build(a):
+ if getattr(a,'thumbnail_hires_archive',None) and not getattr(a,'thumbnail_archive',None):raise ValueError('thumbnail-hires-archive requires thumbnail-archive')
  if a.source_cabin and not a.rigid_shell:raise ValueError('source-cabin requires rigid-shell')
  if a.rigid_shell and a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
  root=a.test_root.resolve();mount=root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount';db=mount/'mediapc/stripped/gamedbRC.slt';out=a.output.resolve()
@@ -55,7 +56,7 @@ def build(a):
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  subprocess.run(command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
- if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False):
+ if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'thumbnail_archive',None):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
@@ -120,6 +121,23 @@ def build(a):
  if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_audio',False):
   meta['limitations']=[v for v in meta['limitations'] if v!='Donor physics/audio/interior/cameras retained']
   meta['limitations'].append('Native camera/collision/animation rig retained; only explicitly requested source models, stock calibration and audio policies adapted.')
+ if getattr(a,'auto_upgrades',False):
+  from upgrade_adapter import adapt as upgrades
+  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
+   profile['upgradeCalibration']=upgrades(source,target,car['Id'],meta['newCarId'])
+  meta['upgradeCalibration']=profile['upgradeCalibration'];meta['limitations']+=profile['upgradeCalibration']['limits']
+  (out/'upgrade-report.json').write_text(json.dumps(profile['upgradeCalibration'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'thumbnail_archive',None):
+  if not a.texture_runtime:raise ValueError('Source thumbnails require texture-runtime')
+  from thumbnail_adapter import source_image
+  template=package/'files/mediapc/stripped/RC0'/('Thumbnail_'+str(meta['newCarId'])+'_Big.swatchbin')
+  if not template.is_file():raise ValueError('Native thumbnail template missing')
+  template_zip=out/'native-thumbnail-template.zip'
+  with zipfile.ZipFile(template_zip,'w') as z:z.write(template,'template.swatchbin')
+  profile['sourceThumbnails']=[]
+  for bucket_name,archive in [('RC0',a.thumbnail_archive),('RC0HiRes',a.thumbnail_hires_archive or a.thumbnail_archive)]:
+   profile['sourceThumbnails'].append(source_image(template_zip,'template.swatchbin',archive,car['Id'],meta['newCarId'],package/'files',out/('thumbnail-'+bucket_name),Path(__file__).parent/'tool/ModelProbe.dll',a.texture_runtime,bucket_name))
+  meta['sourceThumbnails']=profile['sourceThumbnails'];(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -138,6 +156,9 @@ if __name__=='__main__':
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
  p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')
  p.add_argument('--texture-runtime',type=Path,help='Native texture runtime for normalized livery staging')
+ p.add_argument('--thumbnail-archive',type=Path,help='Optional source RC0 image archive; exact tiled source thumbnail conversion requires texture-runtime')
+ p.add_argument('--thumbnail-hires-archive',type=Path,help='Optional source RC0HiRes archive; falls back to source RC0')
+ p.add_argument('--auto-upgrades',action='store_true',help='Adapt representable existing mechanical/tyre choices, preserving installed IDs; missing source tiers reported')
  p.add_argument('--auto-audio',action='store_true',help='Apply a native bank-backed stock engine sound approximation; EV native motor sound retained')
  p.add_argument('--auto-lights',action='store_true',help='Automatically match source projected-beam RGB onto the native profile; rejects unknown/ambiguous layouts')
  p.add_argument('--auto-stock',action='store_true',help='Automatically choose a compatible native powertrain donor and stage supported source stock geometry, power and gears; fails on unsupported topology')

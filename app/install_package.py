@@ -100,7 +100,7 @@ def run():
  for r in meta.get('dependencyFiles',[]):
   if sha(inside(mount/r['path'],mount))!=r['sha256']:raise RuntimeError('Build dependency changed: '+r['path'])
  own=mount/'mediapc/cars'/media.lower()
- if meta.get('operation') in ('update-assets','update-labels'):
+ if meta.get('operation') in ('update-assets','update-labels','update-calibration'):
   if not own.is_dir():raise RuntimeError('Installed own-car folder missing')
   for r in rows:
    v=r['path'].lower()
@@ -108,12 +108,31 @@ def run():
     if v not in ('mediapc/stripped/stringtables/en.zip','mediapc/stripped/stringtables/gb.zip'):raise ValueError('Label update can only change EN/GB locale archives')
     from label_update import validate_locale
     validate_locale(mount/r['path'],package/'files'/r['path'],'IDS_Port_'+media,meta['labelValue'])
+   elif meta.get('operation')=='update-calibration':
+    if v.startswith('mediapc/stripped/stringtables/'):raise ValueError('Calibration update cannot change locale archives')
    elif not (v.startswith('mediapc/cars/'+media.lower()+'/') or v in ('mediapc/cars/'+media.lower()+'.zip','mediapc/cars/_library/scene/wheels/'+media.lower()+'.zip')):raise ValueError('Asset update cannot change shared database, labels or thumbnails')
   snapshots=meta.get('baselineTargets',[])
   if {r['path'].lower() for r in snapshots}!=targets:raise ValueError('Asset update requires an exact destination snapshot')
   dependencies(meta,mount)
   with closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)) as c:
    if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchone()!=(media,):raise ValueError('Installed update identity differs')
+   if meta.get('operation')=='update-calibration':
+    if meta.get('upgradeBuildState')!='COMPLETE':raise ValueError('Incomplete upgrade calibration')
+    from upgrade_adapter import audit
+    staged=package/'files/mediapc/stripped/gamedbRC.slt'
+    with closing(sqlite3.connect(staged.as_uri()+'?mode=ro',uri=True)) as updated:
+     if updated.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Upgrade database integrity failed')
+     audit(c,updated,meta['upgradeTargetCars'])
+    archive=package/'files/mediapc/cars'/(media+'.zip')
+    if archive.exists():
+     import zipfile
+     expected={p.relative_to(own).as_posix().lower():p for p in own.rglob('*') if p.is_file()}
+     overlays=package/'files/mediapc/cars'/media.lower()
+     if overlays.exists():expected.update({p.relative_to(overlays).as_posix().lower():p for p in overlays.rglob('*') if p.is_file()})
+     with zipfile.ZipFile(archive) as z:
+      entries={n.lower():n for n in z.namelist() if not n.endswith('/')}
+      if len(entries)!=len(z.namelist()) or set(entries)!=set(expected):raise ValueError('Calibration own archive differs from loose file set')
+      if any(z.read(entries[key])!=p.read_bytes() for key,p in expected.items()):raise ValueError('Calibration own archive differs from loose assets')
  else:
   if meta.get('operation') not in (None,'new-import'):raise ValueError('Unknown package operation')
   if own.exists() and any(own.rglob('*')):raise RuntimeError('Own-car folder already exists; refusing overwrite')

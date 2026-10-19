@@ -2,6 +2,12 @@
 
 On 19 October 2026, the development C-drive test installation received the 2023 Porsche 911 GT3 RS import, e-tron/GR GT stock geometry/mass/powertrain/audio updates, and a separate experimental e-tron visual pass. Files and rollback backups were hash verified. The clean B-drive copy was not modified. This is a local development installation, not a new downloadable release.
 
+## Latest upgrade pass
+
+The four own entries now have supported source upgrade calibrations: 190 existing mechanical choices and 18 tyre choices. Existing IDs and unsupported tiers are retained. The Porsche now has its source 2023 thumbnail and a dark rough-plastic wing-trim approximation. Seven changed payload files and their available backups were hash verified. No new lighting or rear-steering behavior was enabled in this pass.
+
+Test stock first, then individual supported upgrade choices and stock restoration. See [upgrade scope and thumbnail mapping](UPGRADES.md).
+
 ## First test pass
 
 Use stock engine, transmission, clutch and weight stages first. Existing native upgrade tiers remain approximations. The Porsche uses a separate new entry. GR GT remains its existing entry.
@@ -21,6 +27,6 @@ Use stock engine, transmission, clutch and weight stages first. Existing native 
 
 ## Undo
 
-Installations have separate receipts. Undo the Porsche/database package first, then the e-tron asset package. Later file changes block restoration; do not bypass that guard. Saves were not edited and the game was not automatically launched.
+Installations have separate receipts. Undo the latest upgrade/thumbnail receipt first, then the earlier Porsche/database package, then the e-tron asset package. Later file changes block restoration; do not bypass that guard. Saves were not edited and the game was not automatically launched.
 
 See [stock adaptation details](AUTOMATIC_STOCK_TEST.md), [mass mapping](PHYSICS_MASS.md), and [static skinning research](SKIN_BINDPOSE.md). The desktop preview remains an older build; source/CLI development changes do not automatically update the released EXE.

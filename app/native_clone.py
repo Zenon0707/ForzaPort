@@ -91,21 +91,16 @@ def build(a):
  subprocess.run(['dotnet',str(tool),'--rebase-native-assets',str(dest),dm,a.media_name,str(out/'asset-rebase.json')],check=True)
  subprocess.run(['dotnet',str(tool),'--verify-native-assets',str(native),str(dest),str(out/'native-geometry.json')],check=True)
  (out/'asset-package.json').write_text(json.dumps(finalize(out/'files',a.media_name,dm),indent=2))
- # Native donor preview image intentionally retained under unique new image IDs.
- for folder in ['RC0','RC0HiRes']:
-  archive=mount/'media/stripped'/(folder+'.zip')
-  if not archive.exists():continue
-  with zipfile.ZipFile(archive) as z:
-   for size in ['Big','Small']:
-    match=next((n for n in z.namelist() if n.lower().endswith(f'thumbnail_{a.donor_id}_{size}.swatchbin'.lower())),None)
-    if match:
-     target=out/'files/mediapc/stripped'/folder/f'Thumbnail_{cid}_{size}.swatchbin';target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(z.read(match))
+ # Native donor images may live in a DLC bucket rather than RC0.
+ from thumbnail_adapter import copy_native
+ thumbs=copy_native(mount,donor['Thumbnail'],a.donor_id,cid,out/'files')
+ if thumbs['files']:d.execute('update Data_Car set Thumbnail=? where Id=?',(thumbs['reference'],cid))
  d.commit();assert d.execute('pragma integrity_check').fetchone()[0]=='ok'
  # Every original row remains byte-semantically present; all changes are additive.
  for t in tables:
   before=Counter(tuple(r) for r in s.execute('select * from "'+t+'"'));after=Counter(tuple(r) for r in d.execute('select * from "'+t+'"'));assert not(before-after),t
  d.close();s.close();target=out/'files/mediapc/stripped/gamedbRC.slt';target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(out/'registration/gamedbRC.staged.slt',target)
- dependencies=[dbpath,native]+[Path(x) for x in locales];dependencyFiles=[dict(path=p.relative_to(mount).as_posix(),sha256=sha(p)) for p in dependencies];metadata=dict(dependencyFiles=dependencyFiles,version='0.6.0',status='STAGED_NATIVE_CLONE_RUNTIME_UNPROVEN',donorId=a.donor_id,donorMedia=dm,newCarId=cid,newMedia=a.media_name,displayName=a.display_name,stockWheelId=wheelid,owners=ownerMaps,baselineDatabaseSHA256=sha(dbpath),nativeArchiveSHA256=sha(native),sourceProbe=str(a.source_zip) if a.source_zip else None,limitations=['Donor physics/audio/interior/cameras retained','Only one rigid source hood if requested; not a complete source car','Global native calibration/library assets shared read-only','Runtime ID capacity beyond tested IDs not established','No save changes, installation or launch during build'])
+ dependencies=[dbpath,native]+[Path(x) for x in locales]+thumbs['dependencies'];dependencyFiles=[dict(path=p.relative_to(mount).as_posix(),sha256=sha(p)) for p in dependencies];metadata=dict(dependencyFiles=dependencyFiles,version='0.6.0',status='STAGED_NATIVE_CLONE_RUNTIME_UNPROVEN',donorId=a.donor_id,donorMedia=dm,newCarId=cid,newMedia=a.media_name,displayName=a.display_name,stockWheelId=wheelid,owners=ownerMaps,baselineDatabaseSHA256=sha(dbpath),nativeArchiveSHA256=sha(native),sourceProbe=str(a.source_zip) if a.source_zip else None,limitations=['Donor physics/audio/interior/cameras retained','Only one rigid source hood if requested; not a complete source car','Global native calibration/library assets shared read-only','Runtime ID capacity beyond tested IDs not established','No save changes, installation or launch during build'])
  (out/'package.json').write_text(json.dumps(metadata,indent=2));rows=[]
  for file in (out/'files').rglob('*'):
   if file.is_file():rows.append(dict(path=file.relative_to(out/'files').as_posix(),sha256=sha(file),size=file.stat().st_size))
