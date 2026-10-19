@@ -20,3 +20,5 @@ obj/
 *.wav
 *.dmp
 .env*
+
+validation-results/

@@ -28,3 +28,7 @@ The validator is not a general binary scene parser and does not prove window/bod
 53 isolated tests passed. A real Yaris-source/GT86-baseline offline package passed six mask conversions, three source colours, five tyre choices/59 copied curve dependencies and a five-choice steering mapping.405own assets and412payload files matched loose/archive contents. No installation or game launch. This establishes adapter mechanics, not source Yaris geometry on that donor baseline.
 
 For source builds, ModelProbe requires the separately documented parser sources and pinned dependencies. The local converter distribution includes the existing helper binary; the GitHub source tree does not bundle compiled tools or proprietary game data.
+
+## Automated regression and career research
+
+See [VALIDATION_AND_CHAMPIONSHIPS.md](VALIDATION_AND_CHAMPIONSHIPS.md) for the validation runner and read-only category audit.

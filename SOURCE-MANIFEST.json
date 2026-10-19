@@ -1,4 +1,5 @@
 [
+  ".github/workflows/validate.yml",
   ".gitignore",
   "INTEGRATION.md",
   "ModelProbe/AnimationBindPlan.cs",
@@ -40,8 +41,10 @@
   "ModelProbe/profiles/preview-materials.json",
   "README.md",
   "START_HERE.md",
+  "VALIDATION_AND_CHAMPIONSHIPS.md",
   "asset_package.py",
   "audio_adapter.py",
+  "championship_audit.py",
   "convert_car.py",
   "docs/anti-lag-test1.md",
   "docs/anti-lag-test2.md",
@@ -159,6 +162,7 @@
   "string_table_codec.py",
   "test_asset_package.py",
   "test_audio_adapter.py",
+  "test_championship_audit.py",
   "test_donor_policy.py",
   "test_import_registry.py",
   "test_installer.py",
@@ -166,5 +170,6 @@
   "tyre_adapter.py",
   "universal_port.py",
   "update_car.py",
-  "upgrade_adapters.py"
+  "upgrade_adapters.py",
+  "validate_all.py"
 ]

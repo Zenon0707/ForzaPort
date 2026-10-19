@@ -1,0 +1,23 @@
+name: Converter validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated converter regressions
+        run: python validate_all.py --output validation-results/regressions.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-${{ matrix.os }}
+          path: validation-results/regressions.json
