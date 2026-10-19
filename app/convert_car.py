@@ -69,7 +69,7 @@ def build(a):
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
   meta['limitations']=[x for x in meta['limitations'] if not x.startswith('Only one rigid source hood')]
-  meta['limitations']+=['EXPERIMENTAL static stock source shell; source wheels/interior/lamps/animation not integrated; unverified parts withheld']
+  meta['limitations']+=['EXPERIMENTAL static source exterior and optional rigid cabin; native running gear retained; animation and lamps not fully integrated; unverified parts withheld']
   profile['rigidShell']=json.loads((shell/'shell-report.json').read_text())
  with closing(sqlite3.connect(staged)) as c,c:
   c.execute('update Data_Car set Year=?,BaseCost=? where Id=?',(car['Year'],car['BaseCost'],meta['newCarId']))
@@ -110,6 +110,9 @@ def build(a):
    profile['stockAudio']=audio_stock(source,native_db,target,car['Id'],meta['newCarId'],mount)
   meta['stockAudio']=profile['stockAudio'];meta['dependencyFiles'].append(dict(path=profile['stockAudio']['bank'],sha256=profile['stockAudio']['bankSHA256']))
   (out/'stock-audio-report.json').write_text(json.dumps(profile['stockAudio'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_audio',False):
+  meta['limitations']=[v for v in meta['limitations'] if v!='Donor physics/audio/interior/cameras retained']
+  meta['limitations'].append('Native camera/collision/animation rig retained; only explicitly requested source models, stock calibration and audio policies adapted.')
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -121,7 +124,7 @@ def build(a):
   profile['adapters']=apply(package,a.source_database,a.source_zip,json.loads(a.adapter_plan.read_text()),out/'adapters',Path(__file__).parent/'tool/ModelProbe.dll',getattr(a,'texture_runtime',None))
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
- print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=['Donor physics/audio/interior/cameras/upgrades retained','Experimental static source exterior shell; wheel/interior/animation integration unfinished' if a.rigid_shell else 'Only optional first rigid source part; full source model loading is unfinished','Hybrids and unusual powertrains need dedicated adapters','Source year/price imported; donor make/stats remain prototype metadata','Nothing installed or launched by build']),indent=2))
+ print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=meta['limitations']+['Nothing installed or launched by build']),indent=2))
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
