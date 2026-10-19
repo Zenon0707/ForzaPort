@@ -4,6 +4,9 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==4 && args[0]=="--skinning-audit"){
+ using var z=ZipFile.OpenRead(args[1]);var rows=new List<object>();foreach(var e in z.Entries.Where(e=>e.FullName.EndsWith(".modelbin",StringComparison.OrdinalIgnoreCase)&&e.FullName.Contains(args[2],StringComparison.OrdinalIgnoreCase))){var b=VisualRefinement.Entry(z,e.FullName);rows.Add(new{model=e.FullName,meshes=b.Blobs.OfType<MeshBlob>().Select(m=>new{m.SkinningElementsCount,m.SkinningDataBufferIndex,m.RigidBoneIndex,m.VertexLayoutIndex,m.IndexCount}),layouts=b.Blobs.OfType<VertexLayoutBlob>().Select(l=>l.Elements.Select(v=>new{semantic=l.SemanticNames[v.SemanticNameIndex],v.SemanticIndex,v.InputSlot,v.AlignedByteOffset,format=(int)v.Format})),buffers=b.Blobs.OfType<VertexBufferBlob>().Select(v=>new{bytes=v.Header.GetRawData().Length,v.Header.Stride}),bones=b.Blobs.OfType<SkeletonBlob>().SelectMany(s=>s.Bones.Select(v=>new{v.Name,v.ParentId}))});}File.WriteAllText(args[3],JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));return 0;}
+if(args.Length==7 && args[0]=="--auto-visual"){AutoVisualPass.Run(args[1],args[2],args[3],args[4],args[5],args[6]);return 0;}
 if(args.Length==1 && args[0]=="--test-body-paint"){BodyPaintPolicy.Test();return 0;}
 if(args.Length==5 && args[0]=="--repair-shell-surfaces"){ShellSurfacePass.Run(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==4 && args[0]=="--surface-bindings"){

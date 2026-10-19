@@ -6,6 +6,7 @@ from contextlib import closing
 def validate(package):
  package=Path(package);meta=json.loads((package/'package.json').read_text());media=meta['newMedia'];cid=meta['newCarId'];files=package/'files'
  if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Invalid media identity')
+ if meta.get('automaticBuildState') not in (None,'COMPLETE'):raise ValueError('Incomplete automatic source build')
  if meta.get('adapterBuildState')=='INCOMPLETE':raise ValueError('Incomplete adapter build')
  rows=json.loads((package/'payload.json').read_text());seen=set()
  for r in rows:

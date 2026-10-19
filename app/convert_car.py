@@ -1,6 +1,6 @@
 """ForzaPort 0.7: source-aware donor test vehicles. Not a complete source-car translation."""
 from pathlib import Path
-import argparse,json,sqlite3,subprocess,sys,hashlib
+import argparse,zipfile,json,sqlite3,subprocess,sys,hashlib
 import shutil
 from contextlib import closing
 from universal_port import plan
@@ -31,7 +31,13 @@ def build(a):
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)) as target:
   source.row_factory=sqlite3.Row;car=source.execute('select * from Data_Car where lower(MediaName)=lower(?)',(a.source_zip.stem,)).fetchall()
   if len(car)!=1:raise ValueError('Archive basename must identify exactly one source Data_Car.MediaName')
-  car=dict(car[0]);assert_new_source(root,target,car['MediaName'],a.allow_duplicate_prototype);donor=choose_donor(source,target,car,a.donor_id)
+  car=dict(car[0]);assert_new_source(root,target,car['MediaName'],a.allow_duplicate_prototype);donor_override=a.donor_id
+  if getattr(a,'auto_stock',False) and donor_override is None:
+   config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
+   if config is None or config[0]!='E':
+    from stock_adapter import choose_compatible_donor
+    donor_override=choose_compatible_donor(source,target,car)
+  donor=choose_donor(source,target,car,donor_override)
   source_make=source.execute('select ManufacturerCode from List_CarMake where ID=?',(car['MakeID'],)).fetchone()
   native_make=target.execute('select ID,DisplayName from List_CarMake where lower(ManufacturerCode)=lower(?)',(source_make[0],)).fetchone() if source_make else None
  profile=plan(a.source_database,db,a.source_zip);native=mount/'media/cars'/(donor['media']+'.zip')
@@ -49,6 +55,8 @@ def build(a):
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  subprocess.run(command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
+ if getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False):
+  meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
   batch=out/'rigid-parts'
@@ -70,7 +78,7 @@ def build(a):
  profile.update(status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN',version=VERSION,baseline=donor,sourceIdentity=dict(mediaName=car['MediaName'],year=car['Year'],price=car['BaseCost']),sourcePart=part if part and not a.baseline_only else None)
  profile['brand']=dict(status='EXISTING_NATIVE_BRAND_MATCHED' if native_make else 'SOURCE_BRAND_ASSETS_REQUIRED_DONOR_RETAINED',sourceCode=source_make[0] if source_make else None,nativeMakeId=native_make[0] if native_make else None)
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
- if getattr(a,'electric_stock',False):
+ if getattr(a,'electric_stock',False) and not getattr(a,'auto_stock',False):
   from electric_adapter import stage as stage_electric
   motor_db=out/'electric-stock.slt'
   profile['electricStock']=stage_electric(a.source_database,staged,car['Id'],meta['newCarId'],motor_db)
@@ -79,6 +87,24 @@ def build(a):
   meta['electricStock']=profile['electricStock']
   meta['limitations']=[x for x in meta['limitations'] if x!='Donor physics/audio/interior/cameras retained']+profile['electricStock']['limitations']
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'auto_stock',False):
+  from stock_adapter import stage as stage_stock
+  stock_db=out/'source-stock.slt'
+  profile['automaticStock']=stage_stock(a.source_database,staged,car['Id'],meta['newCarId'],stock_db)
+  __import__('os').replace(stock_db,staged)
+  meta['automaticStock']=profile['automaticStock'];meta['limitations']+=profile['automaticStock']['limits']
+  (out/'source-stock-report.json').write_text(json.dumps(profile['automaticStock'],indent=2))
+  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'auto_lights',False):
+  from lighting_adapter import match_projector_colours
+  with zipfile.ZipFile(a.source_zip) as z:source_lights=z.read('LightPresets.bin')
+  own_lights=package/'files/mediapc/cars'/a.media_name.lower()/'LightPresets.bin'
+  matched,light_report=match_projector_colours(source_lights,own_lights.read_bytes());own_lights.write_bytes(matched)
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
+  meta['projectorColour']=light_report;profile['projectorColour']=light_report
+  (out/'projector-report.json').write_text(json.dumps(light_report,indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
  for p in sorted((package/'files').rglob('*')):
@@ -96,6 +122,8 @@ if __name__=='__main__':
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
  p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')
  p.add_argument('--texture-runtime',type=Path,help='Native texture runtime for normalized livery staging')
+ p.add_argument('--auto-lights',action='store_true',help='Automatically match source projected-beam RGB onto the native profile; rejects unknown/ambiguous layouts')
+ p.add_argument('--auto-stock',action='store_true',help='Automatically choose a compatible native powertrain donor and stage supported source stock geometry, power and gears; fails on unsupported topology')
  p.add_argument('--electric-stock',action='store_true',help='Experimental isolated source EV motor/curve and stock transmission values; native AWD/differential fidelity unproven')
  p.add_argument('--source-cabin',action='store_true',help='Experimental nonanimated source rigid cabin instead of donor interior')
  p.add_argument('--media-name',required=True);p.add_argument('--name');p.add_argument('--donor-id',type=int);p.add_argument('--part');p.add_argument('--baseline-only',action='store_true',help='Keep all donor visuals; skip the source hood probe');p.add_argument('--rigid-shell',action='store_true',help='Experimental source stock exterior; retains donor running gear/interior and withholds unverified parts');p.add_argument('--allow-duplicate-prototype',action='store_true',help='Explicitly opt into another experimental identity for an installed source car')
