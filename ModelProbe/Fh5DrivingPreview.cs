@@ -60,6 +60,9 @@ public static class Fh5DrivingPreview {
   if(name=="plateus_base.materialbin")return Recipe("license_plates/washington_back.materialbin");
   if(name=="plateus_atlas.materialbin"||name=="plateus_shadow.materialbin")return templates["gls_clear.materialbin"];
   if(templates.TryGetValue(name,out var exact))return exact;
+  // Search the full native library, not just the handful of finishes used by the donor.
+  string recipe=NativeMaterialLookup.Find(materialLibrary.Entries.Select(e=>e.FullName),name);
+  if(recipe!=null)return Recipe(recipe);
   string fallback=shader.Contains("leather")?"blkleather_lgl.materialbin":shader.Contains("fabric")?"fabric_008.materialbin":shader.Contains("glass")?(shader.Contains("colored")?"gls_red.materialbin":"gls_clear.materialbin"):shader.Contains("chrome")?"chrome.materialbin":shader.Contains("metal")?"steel.materialbin":shader.Contains("rubber")?"rubbertrim.materialbin":shader.Contains("plastic")?(shader.Contains("rough")||shader.Contains("rgh")?"blkplastic_rgh_lmgl.materialbin":"blkplastic_lgl.materialbin"):"blkplastic_mgl.materialbin";
   return templates.TryGetValue(fallback,out var choice)?choice:templates["blkplastic_mgl.materialbin"];
  }
@@ -88,9 +91,7 @@ public static class Fh5DrivingPreview {
    }
    bool plateOverlay=Base(sh) is "plateus_atlas.materialbin" or "plateus_shadow.materialbin";
    if(plateOverlay){var opacity=Params(replacement).SingleOrDefault(p=>p.NameHash==0x40CCF359);if(opacity!=null)opacity.Value=0f;foreach(var draw in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){draw.IsOpaque=false;draw.IsTransparent=true;draw.IsDecal=false;draw.IsAlphaToCoverage=false;}}
-   if(sh.Contains("interior")&&sh.Contains("plastic")&&!sh.Contains("alpha")){
-    foreach(var cp in Params(replacement).Where(p=>(p.NameHash==0x1925D9BF||p.NameHash==0x938926B0)&&p.Value is Vector4))cp.Value=new Vector4(.07f,.07f,.07f,1);
-   }
+   // Native library defaults remain authoritative when newer finish semantics are unknown.
    // Explicit FH5 conventional lamp roles. Scanner state12 has no validated native controller.
    var stateParameter=Params(sm).SingleOrDefault(p=>p.NameHash==0x493073A0||p.NameHash==0x19416CFE);
    if((sh.Contains("lightbulb")||sh.Contains("lights_smooth"))&&stateParameter?.Value is int sourceState&&sourceState!=12){
@@ -104,7 +105,7 @@ public static class Fh5DrivingPreview {
    // Use a known transparent native recipe for windows rather than importing newer opacity conventions.
    bool window=sh.Contains("glass")&&(rel.Contains("windows")||rel.Contains("interiorwindows"));
    if(window){replacement=MaterialBindings.CloneWithId(templates["gls_clear.materialbin"],id);var op=Params(replacement).SingleOrDefault(p=>p.NameHash==0x40CCF359);if(op!=null)op.Value=.22f;foreach(var mesh in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){mesh.IsOpaque=false;mesh.IsTransparent=true;mesh.IsDecal=false;mesh.IsAlphaToCoverage=false;}}
-   b.Blobs[b.Blobs.IndexOf(current)]=replacement;materialReport.Add(new{id,source=sh,target=Shader(replacement),sharedParameters=transferred});
+   b.Blobs[b.Blobs.IndexOf(current)]=replacement;materialReport.Add(new{id,source=sh,target=Shader(replacement),sharedParameters=transferred,approximation=!same});
   }
   foreach(var d in b.Blobs.OfType<MeshBlob>()){if(d.MaterialId<0&&d.IsNotShadow)d.MaterialId=0;d.MaterialGroups=new(){new short[]{d.MaterialId}};}
   StaticRigidPlacement.Bake(b,nativeSk,true);
@@ -124,6 +125,6 @@ public static class Fh5DrivingPreview {
  for(int i=0;i<bones.Count;i++){var bone=bones[i];if(bone.ParentIndex>=i)throw new InvalidDataException("Parent ordering");var parent=bone.ParentIndex<0?Matrix4x4.Identity:worlds[bone.ParentIndex];var world=desired.GetValueOrDefault(bone.Name,bone.LocalTransform.ToMatrix()*parent);worlds[i]=world;if(!Matrix4x4.Invert(parent,out var inv)||!Matrix4x4.Invert(world,out var wi))throw new InvalidDataException("Bind singular");rows.Add(new{name=bone.Name,section=bone.SourceSection,localOffset=bone.LocalTransformOffset,inverseOffset=bone.InverseWorldOffset,localBytes=Convert.ToBase64String(Local(world*inv)),inverseBytes=Convert.ToBase64String(Values(wi).SelectMany(BitConverter.GetBytes).ToArray()),world=Values(world)});}
  File.WriteAllText(Path.Combine(output,"bind-plan.json"),JsonSerializer.Serialize(new{bones=rows,motionTargets=desired.Keys},new JsonSerializerOptions{WriteIndented=true}));
  File.WriteAllText(Path.Combine(output,"texture-requests.json"),JsonSerializer.Serialize(textureRequests,new JsonSerializerOptions{WriteIndented=true}));
- File.WriteAllText(Path.Combine(output,"preview-report.json"),JsonSerializer.Serialize(new{status="DONOR_PHYSICS_FH5_DRIVING_PREVIEW_RUNTIME_UNPROVEN",sourceMedia,media,models=models.Count,interiorModels=interior,checkedCorners=corners,retargetedBones=desired.Keys,parts=reports,limits=new[]{"Native donor physics/audio/mechanical upgrades retained; no FH5 database values invented","Native animation controls at source pivots; runtime directions/range require testing","Pursuit body and scanner sequence not implemented; source skin draws frozen in rest pose","Shared-hash native materials are approximations; source shader behavior not claimed","Source interior model LOD/draw masks retained within supported FH2 bits; dashboard UI remains native"}},new JsonSerializerOptions{WriteIndented=true}));
+ File.WriteAllText(Path.Combine(output,"preview-report.json"),JsonSerializer.Serialize(new{status="DONOR_PHYSICS_FH5_DRIVING_PREVIEW_RUNTIME_UNPROVEN",sourceMedia,media,models=models.Count,interiorModels=interior,checkedCorners=corners,retargetedBones=desired.Keys,sourceClips=source.Entries.Where(e=>e.FullName.EndsWith(".gr2",StringComparison.OrdinalIgnoreCase)&&!e.FullName.Contains("skeleton",StringComparison.OrdinalIgnoreCase)).Select(e=>e.FullName),unmappedMovingBones=sourceSk.Bones.Where(b=>(b.Name.StartsWith("bone")||b.Name.Contains("airBrake",StringComparison.OrdinalIgnoreCase))&&!nativeSk.Bones.Any(n=>n.Name==b.Name)).Select(b=>b.Name),parts=reports,limits=new[]{"Native donor physics/audio/mechanical upgrades retained; no FH5 database values invented","Native animation controls at source pivots; runtime directions/range require testing","Pursuit body and scanner sequence not implemented; source skin draws frozen in rest pose","Shared-hash native materials are approximations; source shader behavior not claimed","Source interior model LOD/draw masks retained within supported FH2 bits; dashboard UI remains native"}},new JsonSerializerOptions{WriteIndented=true}));
  }
 }

@@ -99,3 +99,14 @@ Rebuild corrections: choose donors from the immutable native catalogue rather th
 The local app defaults to Single car, supports experimental FH5 donor-based builds, and separates Build / Export / Install. Input changes invalidate previous install targets. Known donor profiles override ambiguous name matches. Shared local settings load beside the EXE. Application profiles are packaged. All backend subprocess calls now use CREATE_NO_WINDOW after the report of flashing dotnet windows.
 
 189 regressions and two sealed-package audits pass. Packaged FH5 build and export passed; quiet startup, real .NET inspection and export passed. No game launched. Current local EXE: outputs/ForzaPort-SingleCar-Quiet/ForzaPort.exe. Public release remains older. See [frontend guide](WORKSHOP_FRONTEND.md) and [evidence](../research/single-car-and-kitt-feedback-results.json).
+
+
+## Native material library pass and fresh GR GT test installed
+
+The fresh all-supported GR GT is installed as a separate addition: `FP_GRGT_Rebuild_67`, car 3635, displayed as `2025 GR GT Prototype [rebuild test]`. Existing GR GT is preserved. All 603 payload hashes and the complete archive/loose asset set were verified. This is an experimental rebuild, not a completed car: driver placement, displays, complete light/animation mapping and material fidelity still need work.
+
+FH5 material selection now searches the full native library after checking donor recipes, preferring one basematerials recipe and refusing ambiguous/research-only matches. This allows native leather/fabric/detail recipes previously replaced by generic plastic. An isolated KITT repair changes 22 passive material assignments across 12 cabin models; every nonmaterial blob is byte-exact. Thirteen installed payload files include the rebuilt own archive. Working pop-ups, lights, glass, wheels, controller and animation files were preserved. In-game appearance needs feedback; newer source tint semantics remain unresolved and were not guessed.
+
+Animation diagnostics now list source clips and moving source bones absent from the native rig. KITT has 13 clips and 12 unmatched moving-bone names. This exposes pending retarget work; it does not enable scanner, pursuit or arbitrary source animations.
+
+189 Python regressions and native material lookup guard tests pass. Installer delta validation and installed merged archive/loose audits pass. The standalone full-package validator rejects a delta-only package because it expects a complete loose asset set; this is a validator scope limitation, not a passing full-package audit. No game launched. The Single car page now uses clearer Pick / Convert / Export-or-install wording and explains the base car.

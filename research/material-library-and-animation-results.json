@@ -1,0 +1,33 @@
+{
+  "status": "INSTALLED_RUNTIME_UNVERIFIED",
+  "pythonRegressionTests": 189,
+  "nativeMaterialLookupTests": "PASS",
+  "kitt": {
+    "models": 12,
+    "materialAssignments": 22,
+    "nonmaterialBlobsExact": true,
+    "installedPayloadFiles": 13,
+    "sourceClips": 13,
+    "unmappedMovingBones": 12,
+    "popUpControllerUnchanged": true
+  },
+  "grgt": {
+    "newCarId": 3635,
+    "mediaName": "FP_GRGT_Rebuild_67",
+    "displayName": "2025 GR GT Prototype [rebuild test]",
+    "installedPayloadFiles": 603,
+    "existingGRGTPreserved": true,
+    "incomplete": [
+      "driver placement",
+      "displays",
+      "complete animation translation",
+      "material fidelity"
+    ]
+  },
+  "installedHashesAndArchiveChecks": "PASS",
+  "limitations": [
+    "No game launched or rendering validated.",
+    "Native recipes approximate newer source shader behavior; custom finish colours and some source textures remain unresolved.",
+    "Full-package validator is not applicable to a delta-only asset package; installer delta validation and installed merged archive/loose-byte audit passed."
+  ]
+}
