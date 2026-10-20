@@ -1,0 +1,94 @@
+using System.Numerics;
+using System.Text.Json;
+using System.IO.Compression;
+using ForzaTools.Bundles;
+using ForzaTools.Bundles.Blobs;
+using ForzaTools.Bundles.Metadata;
+using ForzaTools.CarScene;
+using ForzaTechStudio.Services;
+
+// Explicit donor-physics FH5 driving preview. Never infers unavailable source database values.
+public static class Fh5DrivingPreview {
+ static string Norm(string s)=>s.Replace('\\','/').ToLowerInvariant();
+ static string Shader(MaterialBlob m)=>m.Bundle!.Blobs.OfType<MaterialResourceBlob>().Single().Path.Replace('/','\\').ToLowerInvariant();
+ static string Base(string s)=>Norm(s).Split('/').Last();
+ static IEnumerable<ShaderParameter> Params(MaterialBlob m)=>m.Bundle!.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters);
+ static Matrix4x4 World(SkeletonBlob s,int i){var m=Matrix4x4.Identity;var seen=new HashSet<int>();while(i>=0){if(i>=s.Bones.Count||!seen.Add(i))throw new InvalidDataException("Bone hierarchy");m*=s.Bones[i].Matrix;i=s.Bones[i].ParentId;}return m;}
+ static float[] Values(Matrix4x4 m)=>new[]{m.M11,m.M12,m.M13,m.M14,m.M21,m.M22,m.M23,m.M24,m.M31,m.M32,m.M33,m.M34,m.M41,m.M42,m.M43,m.M44};
+ static byte[] Local(Matrix4x4 m){if(!Matrix4x4.Decompose(m,out var s,out var q,out var p))throw new InvalidDataException("Local transform");q=Quaternion.Normalize(q);using var ms=new MemoryStream();using(var w=new BinaryWriter(ms,System.Text.Encoding.UTF8,true)){w.Write(7u);foreach(float v in new[]{p.X,p.Y,p.Z,q.X,q.Y,q.Z,q.W,s.X,0,0,0,s.Y,0,0,0,s.Z})w.Write(v);}return ms.ToArray();}
+ static void Save(Bundle b,string p){MaterialBindings.Validate(b);Directory.CreateDirectory(Path.GetDirectoryName(p)!);using(var f=File.Create(p))b.SerializeConverted(f);using(var f=File.OpenRead(p))MaterialBindings.Validate(VisualRefinement.Read(f));}
+ public static void Stage(string sourceZip,string nativeZip,string own,string convertedRoot,string output){
+ if(Directory.Exists(output))throw new IOException("Fresh preview output required");Directory.CreateDirectory(output);
+ using var source=ZipFile.OpenRead(sourceZip);using var native=ZipFile.OpenRead(nativeZip);
+ var sourceScene=new CarbinFile();using(var ms=new MemoryStream()){using(var f=source.Entries.Single(e=>e.FullName.EndsWith(".carbin",StringComparison.OrdinalIgnoreCase)).Open())f.CopyTo(ms);ms.Position=0;sourceScene.Load(ms);}
+ string carbin=Directory.GetFiles(own,"*.carbin").Single();var scene=new CarbinFile();using(var f=File.OpenRead(carbin))scene.Load(f);
+ string sourceMedia=sourceScene.Scene.MediaName,media=scene.Scene.MediaName;
+ var sourceSk=VisualRefinement.Entry(source,source.Entries.Single(e=>e.FullName.EndsWith("_skeleton.modelbin",StringComparison.OrdinalIgnoreCase)).FullName).Blobs.OfType<SkeletonBlob>().Single();
+ string flatEntry=native.Entries.Single(e=>e.FullName.EndsWith("_skeleton.modelbin",StringComparison.OrdinalIgnoreCase)).FullName;
+ var flat=VisualRefinement.Entry(native,flatEntry);var nativeSk=flat.Blobs.OfType<SkeletonBlob>().Single();var oldWorlds=nativeSk.Bones.Select((b,i)=>World(nativeSk,i)).ToArray();var desired=new Dictionary<string,Matrix4x4>();
+ for(int i=0;i<nativeSk.Bones.Count;i++){
+  string name=nativeSk.Bones[i].Name;int si=sourceSk.Bones.FindIndex(b=>b.Name==name);
+  bool moving=name.StartsWith("boneDoor")||name.StartsWith("boneHeadlight")||name.StartsWith("boneWiper")||name=="boneSteeringWheelSpindle"||name.StartsWith("hub")||name.StartsWith("spindle")||name.StartsWith("controlArm_")||name.StartsWith("rotor");
+  if(si>=0&&moving){var w=oldWorlds[i];w.Translation=World(sourceSk,si).Translation;desired[name]=w;}
+ }
+ for(int i=0;i<nativeSk.Bones.Count;i++){var b=nativeSk.Bones[i];var parent=b.ParentId<0?Matrix4x4.Identity:World(nativeSk,b.ParentId);var w=desired.GetValueOrDefault(b.Name,oldWorlds[i]);if(!Matrix4x4.Invert(parent,out var inv))throw new InvalidDataException("Parent singular");b.Matrix=w*inv;}
+ Save(flat,Path.Combine(output,"skeleton.modelbin"));
+ // FH5 v1.1 palette -> native v1.0 using only a verified native recipe of the same name.
+ var palette=VisualRefinement.Entry(native,"ManufacturerColors.bin");var colors=palette.Blobs.OfType<ManufacturerColorsBlob>().Single();var srcColors=VisualRefinement.Entry(source,"ManufacturerColors.bin").Blobs.OfType<ManufacturerColorsBlob>().Single();
+ using(var library=ZipFile.OpenRead(Path.Combine(Path.GetDirectoryName(nativeZip)!,"_library/Materials.zip"))){
+  var groups=new List<ManufacturerColorGroup>();foreach(var g in srcColors.Groups){if(g.Entries.Count!=1)throw new InvalidDataException("FH5 multi-group paint requires explicit mapping");var e=g.Entries[0];string name=Base(e.Path);var recipe=library.Entries.Single(x=>Norm(x.FullName)=="carcolors/"+name);groups.Add(new ManufacturerColorGroup{Entries=new(){new ManufacturerColorEntry{MaterialIndexMask=1,PreviewColor=e.PreviewColor,Path=@"game:\media\cars\_library\materials\"+recipe.FullName.Replace('/','\\')}}});}
+  colors.Groups.Clear();colors.Groups.AddRange(groups);
+ }
+ using(var f=File.Create(Path.Combine(output,"ManufacturerColors.bin")))palette.SerializeConverted(f);
+ var templateRows=native.Entries.Where(e=>e.FullName.EndsWith(".modelbin",StringComparison.OrdinalIgnoreCase)).SelectMany(e=>VisualRefinement.Entry(native,e.FullName).Blobs.OfType<MaterialBlob>()).ToArray();
+ var templates=templateRows.GroupBy(m=>Base(Shader(m))).ToDictionary(g=>g.Key,g=>g.First());
+ MaterialBlob Pick(string shader){string name=Base(shader);if(templates.TryGetValue(name,out var exact))return exact;string fallback=shader.Contains("leather")?"blkleather_lgl.materialbin":shader.Contains("fabric")?"fabric_008.materialbin":shader.Contains("glass")?(shader.Contains("colored")?"gls_red.materialbin":"gls_clear.materialbin"):shader.Contains("chrome")?"chrome.materialbin":shader.Contains("metal")?"steel.materialbin":shader.Contains("rubber")?"rubbertrim.materialbin":"blkplastic_mgl.materialbin";return templates[fallback];}
+ var selection=sourceScene.Scene.NonUpgradableParts.SelectMany(p=>p.Part.Models).ToList();
+ foreach(var part in sourceScene.Scene.UpgradableParts){var stock=part.Upgrades.Where(u=>u.IsStock&&u.ParentIsStock).ToArray();if(stock.Length>1)throw new InvalidDataException("Ambiguous stock "+part.Type);var ids=stock.Select(u=>u.Id).ToHashSet();selection.AddRange(stock.SelectMany(u=>u.Models));selection.AddRange(part.SharedModels.Where(s=>s.UpgradeIds.Any(ids.Contains)).Select(s=>s.Model));}
+ var models=new List<CarRenderModel>();var reports=new List<object>();var textureRequests=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);int interior=0;long corners=0;
+ foreach(var src in selection.Where(m=>Norm(m.Path).Contains("/exterior/")||Norm(m.Path).Contains("/interior/")).DistinctBy(m=>Norm(m.Path))){
+  string path=Norm(src.Path),prefix="/cars/"+sourceMedia.ToLowerInvariant()+"/";int at=path.IndexOf(prefix);if(at<0)throw new InvalidDataException("External shell "+path);string rel=path[(at+prefix.Length)..];if(rel.Split('/').Any(p=>p=="..")||!src.Transform.IsIdentity)throw new InvalidDataException("Unsupported source placement");
+  var entry=source.Entries.Single(e=>Norm(e.FullName)==rel);var original=VisualRefinement.Entry(source,entry.FullName);Bundle b;using(var input=File.OpenRead(Path.Combine(convertedRoot,entry.FullName.Replace('/',Path.DirectorySeparatorChar))))b=VisualRefinement.Read(input);
+  bool frozen=b.Blobs.OfType<MeshBlob>().Any(m=>m.SkinningElementsCount!=0);if(frozen)SkinBindPose.Prepare(b);
+  var materialReport=new List<object>();
+  foreach(var current in b.Blobs.OfType<MaterialBlob>().ToArray()){
+   short id=MaterialBindings.Id(current);var sm=original.Blobs.OfType<MaterialBlob>().Single(m=>MaterialBindings.Id(m)==id);string sh=Shader(sm);var template=Pick(sh);var replacement=MaterialBindings.CloneWithId(template,id);bool same=Base(sh)==Base(Shader(template));int transferred=0;
+   if(same)foreach(var p in Params(replacement)){
+    var sp=Params(current).SingleOrDefault(s=>s.NameHash==p.NameHash&&s.Type==p.Type);if(sp==null)continue;
+    if(sp.Value is TextureParameter st && p.Value is TextureParameter dt){string texture=Norm(st.Path),marker="/cars/"+sourceMedia.ToLowerInvariant()+"/";int ti=texture.IndexOf(marker);if(ti<0)continue;string tr=texture[(ti+marker.Length)..];var te=source.Entries.SingleOrDefault(e=>Norm(e.FullName)==tr);if(te==null)continue;string target=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_textures\"+tr.Replace('/','\\');dt.Path=target;textureRequests[te.FullName]=tr;transferred++;}
+    else if(sp.Value is float||sp.Value is int||sp.Value is Vector4){p.Value=sp.Value;transferred++;}
+   }
+   // FH5 and FH2 hashes differ for some established diffuse/normal slots.
+   // Transfer only a named car-local texture into an existing native texture slot.
+   if(same&&!sh.Contains("digitalgauge"))foreach(var p in Params(replacement).Where(p=>p.Value is TextureParameter)){
+    string semantic=p.NameHash==0x6DD98CD9?"_diff":p.NameHash==0x8C658791?"_norm":null;if(semantic==null)continue;
+    var candidates=Params(current).Where(q=>q.Value is TextureParameter t&&Norm(t.Path).Contains(semantic)).Select(q=>(TextureParameter)q.Value).ToArray();if(candidates.Length!=1)continue;
+    var st=candidates[0];string tr=Norm(st.Path),marker="/cars/"+sourceMedia.ToLowerInvariant()+"/";int ti=tr.IndexOf(marker);if(ti<0)continue;tr=tr[(ti+marker.Length)..];var te=source.Entries.SingleOrDefault(e=>Norm(e.FullName)==tr);if(te==null)continue;
+    ((TextureParameter)p.Value!).Path=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_textures\"+tr.Replace('/','\\');textureRequests[te.FullName]=tr;transferred++;
+   }
+   // Use a known transparent native recipe for windows rather than importing newer opacity conventions.
+   bool window=sh.Contains("glass")&&(rel.Contains("windows")||rel.Contains("interiorwindows"));
+   if(window){replacement=MaterialBindings.CloneWithId(templates["gls_clear.materialbin"],id);var op=Params(replacement).SingleOrDefault(p=>p.NameHash==0x40CCF359);if(op!=null)op.Value=.22f;foreach(var mesh in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){mesh.IsOpaque=false;mesh.IsTransparent=true;mesh.IsDecal=false;mesh.IsAlphaToCoverage=false;}}
+   b.Blobs[b.Blobs.IndexOf(current)]=replacement;materialReport.Add(new{id,source=sh,target=Shader(replacement),sharedParameters=transferred});
+  }
+  foreach(var d in b.Blobs.OfType<MeshBlob>()){if(d.MaterialId<0&&d.IsNotShadow)d.MaterialId=0;d.MaterialGroups=new(){new short[]{d.MaterialId}};}
+  StaticRigidPlacement.Bake(b,nativeSk,true);
+  string dest=Path.Combine(output,"source_shell",rel.Replace('/',Path.DirectorySeparatorChar));Save(b,dest);
+  GeometryEquivalence.Run(sourceZip,entry.FullName,dest,dest+".geometry.json");using(var doc=JsonDocument.Parse(File.ReadAllText(dest+".geometry.json")))corners+=doc.RootElement.GetProperty("checkedCorners").GetInt64();
+  var model=new CarRenderModel{Version=15,Path=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_shell\"+rel.Replace('/','\\'),Transform=Matrix4x4.Identity,LODDetails=new LODFlags((ushort)(src.LODDetails.Value&127)),DrawGroups=new DrawGroups(src.DrawGroups.Value&127),BoneId=0,BoneName="<root>",SnapToParent=false,AOSwatchPath=""};model.MaterialIndexes.AddRange(BodyPaintPolicy.Bindings(b));models.Add(model);if(rel.Contains("/interior/"))interior++;
+  reports.Add(new{source=rel,lod=src.LODDetails.Value,draw=src.DrawGroups.Value,staticSkin=frozen,materials=materialReport,motionDraws=b.Blobs.OfType<MeshBlob>().Count(m=>nativeSk.Bones[m.RigidBoneIndex].Name!="root")});
+ }
+ if(models.Count==0||interior==0)throw new InvalidDataException("Missing body or source cabin");
+ bool Shell(CarRenderModel m)=>Norm(m.Path).Contains("/exterior/")||Norm(m.Path).Contains("/interior/");
+ foreach(var part in scene.Scene.NonUpgradableParts)part.Part.Models.RemoveAll(Shell);
+ foreach(var part in scene.Scene.UpgradableParts){part.Upgrades.RemoveAll(u=>!u.IsStock||!u.ParentIsStock);var ids=part.Upgrades.Select(u=>u.Id).ToHashSet();foreach(var u in part.Upgrades)u.Models.RemoveAll(Shell);part.SharedModels.RemoveAll(s=>!s.UpgradeIds.Any(ids.Contains)||Shell(s.Model));}
+ scene.Scene.NonUpgradableParts.Single(p=>p.Type.ToString()=="CarBody").Part.Models.AddRange(models);
+ using(var f=File.Create(Path.Combine(output,Path.GetFileName(carbin))))scene.Save(f);
+ var grannyEntry=native.Entries.Single(e=>e.FullName.EndsWith("_skeleton.gr2",StringComparison.OrdinalIgnoreCase));string granny=Path.Combine(output,"native-skeleton.gr2");using(var f=grannyEntry.Open())using(var o=File.Create(granny))f.CopyTo(o);
+ var parsed=new GrannyParserService().Parse(granny);if(!parsed.IsValid||parsed.Skeletons.Count!=1)throw new InvalidDataException("Native skeleton unreadable");var bones=parsed.Skeletons[0].Bones;var worlds=new Matrix4x4[bones.Count];var rows=new List<object>();
+ for(int i=0;i<bones.Count;i++){var bone=bones[i];if(bone.ParentIndex>=i)throw new InvalidDataException("Parent ordering");var parent=bone.ParentIndex<0?Matrix4x4.Identity:worlds[bone.ParentIndex];var world=desired.GetValueOrDefault(bone.Name,bone.LocalTransform.ToMatrix()*parent);worlds[i]=world;if(!Matrix4x4.Invert(parent,out var inv)||!Matrix4x4.Invert(world,out var wi))throw new InvalidDataException("Bind singular");rows.Add(new{name=bone.Name,section=bone.SourceSection,localOffset=bone.LocalTransformOffset,inverseOffset=bone.InverseWorldOffset,localBytes=Convert.ToBase64String(Local(world*inv)),inverseBytes=Convert.ToBase64String(Values(wi).SelectMany(BitConverter.GetBytes).ToArray()),world=Values(world)});}
+ File.WriteAllText(Path.Combine(output,"bind-plan.json"),JsonSerializer.Serialize(new{bones=rows,motionTargets=desired.Keys},new JsonSerializerOptions{WriteIndented=true}));
+ File.WriteAllText(Path.Combine(output,"texture-requests.json"),JsonSerializer.Serialize(textureRequests,new JsonSerializerOptions{WriteIndented=true}));
+ File.WriteAllText(Path.Combine(output,"preview-report.json"),JsonSerializer.Serialize(new{status="DONOR_PHYSICS_FH5_DRIVING_PREVIEW_RUNTIME_UNPROVEN",sourceMedia,media,models=models.Count,interiorModels=interior,checkedCorners=corners,retargetedBones=desired.Keys,parts=reports,limits=new[]{"Native Pontiac physics/audio/mechanical upgrades retained; no FH5 database values invented","Native animation controls at source pivots; runtime directions/range require testing","Pursuit body and scanner sequence not implemented; source skin draws frozen in rest pose","Shared-hash native materials are approximations; source shader behavior not claimed","Source interior model LOD/draw masks retained within supported FH2 bits; dashboard UI remains native"}},new JsonSerializerOptions{WriteIndented=true}));
+ }
+}

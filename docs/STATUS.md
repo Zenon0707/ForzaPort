@@ -77,3 +77,10 @@ The local v2 workshop defaults to Roster, provides a prominent Port roster readi
 Offline KITT animation investigation successfully decoded the BitKnit2 skeleton using a locally compiled MIT pybg3 reference decoder: 95 bones parse. All 13 uncompressed motion clips parse, yielding 38 transform tracks. These are decode/parse results, not proof of FH2 playback. Bone retargeting and controller semantics remain. The previous inference that the clips themselves needed BitKnit decoding was incorrect; their sections use compression 0. No game assets, decoder binaries or third-party source were added to this repository.
 
 175 regression tests and source/frozen UI startup passed. Local EXE: outputs/ForzaPort-Workshop-v2/ForzaPort.exe. No game launched or live installation changed.
+
+
+## KITT driving-test addition installed
+
+KITT is now a separate Pontiac test car, ID 3634, with 75 source stock model entries / 22 cabin models and 1,344,852 source-equivalent indexed corners. Native doors, pop-ups, steering and wipers are retargeted at source pivots; 12 constant-position animation keys were patched with unchanged rotations/scales. Source thumbnail, black factory paint and two source textures converted. 440 installed payload hashes verified; receipt `ZZ_KITT_82-1792522224961620100`. 179 tests and sealed-package audit pass. No game launched; driving and animation behavior await user feedback.
+
+Donor wheels/physics/audio/mechanical upgrades/collision/driver/cameras remain explicitly retained. Scanner sequence, pursuit mode and complete KITT dashboard are unfinished. See [KITT test details](FH5_KITT_DRIVING_TEST.md), [results](../research/fh5-kitt-driving-test-results.json) and [current GR GT priorities](GR_GT_REMAINING_WORK.md). FH6 remains the main priority. GR GT source/live stock mass and centre of mass match on a fresh read-only audit (1,725 kg / 45% front); the failed combined dashboard has not been reinstalled.

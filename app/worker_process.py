@@ -1,7 +1,7 @@
 """Run Python backend modules in source or a frozen desktop executable."""
 from pathlib import Path
 import sys,subprocess,tempfile,os
-MODULES={'convert_car','native_clone','registration','forza_port','install_package','archive_inspect'}
+MODULES={'convert_car','native_clone','registration','forza_port','install_package','archive_inspect','fh5_preview'}
 
 def command(module,args,log=None):
     if module not in MODULES:raise ValueError('Unknown worker module')

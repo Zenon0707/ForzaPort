@@ -1,0 +1,40 @@
+{
+  "status": "INSTALLED_DRIVING_TEST_RUNTIME_UNPROVEN",
+  "sourceGame": "FH5",
+  "sourceMedia": "pon_firebirdtransamkr_82",
+  "targetMedia": "ZZ_KITT_82",
+  "sourceArchiveSHA256": "f70c7fbf8805dd26621e48ad3171fb3477a5358b91d8f7f25ada318472826638",
+  "models": 75,
+  "interiorModels": 22,
+  "indexedCorners": 1344852,
+  "maximumRestPositionErrorMetres": 0,
+  "nativeBindBones": 49,
+  "maximumBindMatrixError": 3.699999999717818e-07,
+  "retargetedPositionKeys": 12,
+  "clips": 12,
+  "convertedTextures": 2,
+  "sourceThumbnail": true,
+  "sourceBlackFactoryPalette": true,
+  "donorPhysicsMass": [
+    {
+      "Mass": 1580.0,
+      "InitialMass": 1580.0,
+      "CMHeight": 0.452,
+      "CMBackFront": 0.57,
+      "CMLeftRight": 0.5
+    }
+  ],
+  "originalDatabaseRowsPreserved": true,
+  "payloadFiles": 440,
+  "receipt": "ZZ_KITT_82-1792522224961620100",
+  "tests": 179,
+  "limits": [
+    "Native Pontiac physics/audio/mechanical upgrades retained; no FH5 database values invented",
+    "Native animation controls at source pivots; runtime directions/range require testing",
+    "Pursuit body and scanner sequence not implemented; source skin draws frozen in rest pose",
+    "Shared-hash native materials are approximations; source shader behavior not claimed",
+    "Source interior model LOD/draw masks retained within supported FH2 bits; dashboard UI remains native",
+    "Native donor wheels/brakes/collision/driver clips/cameras retained.",
+    "No game launched; loading, driving, animation and interior LOD behavior require user testing."
+  ]
+}
