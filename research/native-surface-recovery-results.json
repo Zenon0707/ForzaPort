@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "status": "ROLLED_BACK_AFTER_REPORTED_LOADING_REGRESSION",
   "filesVerified": 31,
   "changedModelsWithNoMissingVisibleInputs": 28,
   "glassModels": 16,
@@ -48,5 +48,7 @@
     "Glass finish and emitter activation require gameplay testing",
     "Projected beams and animation remain unsupported",
     "Granny skeleton parser returned header-valid but zero decoded skeletons for Porsche; not sufficient for retargeting"
-  ]
+  ],
+  "historicalOfflineStatus": "INSTALLED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "rootCauseIsolated": false
 }

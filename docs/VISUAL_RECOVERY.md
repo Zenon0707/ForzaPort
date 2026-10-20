@@ -1,5 +1,7 @@
 # Native window and lamp recovery — 20 October 2026
 
+**Rolled back after a reported loading regression.** The glass/lamp and preceding wheel/exhaust passes have all been removed from the test installation using six guarded receipts. Forty affected paths match the last user-tested baseline. All experimental packages are quarantined with a build state the installer rejects. Root cause is not isolated; the captured Azimuth log identifies no failing asset. No automatic game launch or save changes occurred. First confirm baseline loading, then test one subsystem at a time. The historical offline results below do not certify gameplay compatibility.
+
 This is an experimental development repair, not complete automatic visual conversion. No game was launched. The C-drive test copy received 31 payload files with individual backup receipts. B-drive stock files, saves, database and animation files were not changed.
 
 ## Audi glass

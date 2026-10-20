@@ -1,0 +1,20 @@
+{
+  "status": "ROLLED_BACK_TO_LAST_USER_TESTED_BASELINE_RUNTIME_RETEST_REQUIRED",
+  "restoredPathsVerified": 40,
+  "rollbackReceipts": 6,
+  "quarantinedPackages": [
+    "package-ZZ_EtronGT_21",
+    "package-ZZ_GRGT_Shell",
+    "package-ZZ_GT3RS_23",
+    "final-package-ZZ_EtronGT_21",
+    "final-package-ZZ_GRGT_Shell",
+    "final-package-ZZ_GT3RS_23",
+    "package-ZZ_EtronGT_21",
+    "package-ZZ_GRGT_Shell",
+    "package-ZZ_GT3RS_23"
+  ],
+  "gameLaunched": false,
+  "savesChanged": false,
+  "rootCause": "Not isolated; no specific failure in captured Azimuth log. RAM plateau is not sufficient diagnostic evidence.",
+  "nextStep": "User checks ordinary loading once; reintroduce a single subsystem only after baseline is confirmed."
+}

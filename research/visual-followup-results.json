@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_HASH_AND_BACKUP_VERIFIED_RUNTIME_UNPROVEN",
+  "status": "ROLLED_BACK_AFTER_REPORTED_LOADING_REGRESSION",
   "filesVerified": 12,
   "gameLaunched": false,
   "databaseUnchanged": true,
@@ -41,5 +41,7 @@
         "addedModels": 1
       }
     }
-  ]
+  ],
+  "historicalOfflineStatus": "INSTALLED_HASH_AND_BACKUP_VERIFIED_RUNTIME_UNPROVEN",
+  "rootCauseIsolated": false
 }

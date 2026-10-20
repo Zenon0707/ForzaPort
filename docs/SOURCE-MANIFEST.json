@@ -152,6 +152,7 @@
   "research/forzaport_turbo_probe.c",
   "research/forzatoolscli-source-review.json",
   "research/garage-limit-candidate.json",
+  "research/loading-regression-recovery.json",
   "research/native-surface-recovery-results.json",
   "research/reference-comparison-results.json",
   "research/trace_native_offsets.py",
