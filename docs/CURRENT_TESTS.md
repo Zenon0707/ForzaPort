@@ -4,6 +4,8 @@ On 19 October 2026, the development C-drive test installation received the 2023 
 
 ## Latest repair and retest
 
+User confirmed corrected Porsche exhaust loads and renders. At their request, the remaining fixes are installed together in fresh packages: corrected GR GT exhaust, Audi role-specific glass/front emission/wheel LOD fallback, and partial GR GT/Porsche emission. The working Porsche exhaust is preserved. All 38 installed payload and backup hashes pass; database and unaffected dependencies are preserved. This combined pass awaits gameplay testing. Animation and projected beams remain unresolved.
+
 The two-exhaust retry also hung during loading. Both were rolled back. Investigation found a shared malformed header: skin buffers were removed without reducing Modl.BuffersCount (GR GT 7 declared/5 actual; Porsche 8/6). The converter now updates that count, and C#/Python validation rejects stale mesh/buffer/layout/material counts, including archived modelbins. All 133 tests pass. Corrected binaries differ from the failed ones by exactly one byte each. Only the corrected Porsche exhaust is installed for the next isolated loading test; GR GT is rebuilt/staged. Runtime resolution remains unconfirmed. See [exhaust repair](EXHAUST_BUFFER_RECOVERY.md).
 
 User confirmed normal loading after rollback. At their request, only the GR GT and Porsche fixed exhaust attachments have been reintroduced as a two-change test. Six payload files and backups are verified. Glass/lamp and Audi wheel experiments remain rolled back. Loading and exhaust visibility for this retest are pending.

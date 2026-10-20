@@ -1,0 +1,32 @@
+{
+  "status": "INSTALLED_COMBINED_RETEST_RUNTIME_UNPROVEN",
+  "porscheCorrectedExhaustConfirmedByUser": true,
+  "porscheExhaustPreserved": true,
+  "converterBufferFixPermanent": true,
+  "filesVerified": 38,
+  "installs": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "payloadFiles": 24,
+      "backupsVerified": true,
+      "unchangedDependenciesVerified": true
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "payloadFiles": 8,
+      "backupsVerified": true,
+      "unchangedDependenciesVerified": true
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "payloadFiles": 6,
+      "backupsVerified": true,
+      "unchangedDependenciesVerified": true
+    }
+  ],
+  "gameLaunched": false,
+  "databaseChanged": false,
+  "savesChanged": false,
+  "animationsFixed": false,
+  "projectedBeamsFixed": false
+}

@@ -145,6 +145,7 @@
   "docs/research/native-backfire-research.md",
   "docs/steering-converter.md",
   "docs/tyre-adapter.md",
+  "research/combined-retest-results.json",
   "research/exhaust-buffer-recovery.json",
   "research/fm5-reference/Audit.csproj",
   "research/fm5-reference/Fm5ModelConverter.cs",

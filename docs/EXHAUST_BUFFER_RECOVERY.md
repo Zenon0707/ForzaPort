@@ -1,5 +1,7 @@
 # Exhaust loading regression: buffer-count repair
 
+User confirmed the corrected Porsche exhaust now loads and works in-game. The buffer fix remains in the converter and the shared validation guards. Corrected GR GT exhaust has subsequently joined a user-authorized combined visual retest.
+
 The user confirmed a repeat loading hang with only GR GT and Porsche exhaust attachments reintroduced. Both failed test packages were rolled back. No game was opened by the agent.
 
 ## Concrete defect
