@@ -12,3 +12,5 @@ The experimental native runtime derives from **FH2 ExtraOptions**. Its GPL sourc
 The Windows desktop build uses **Python**, **Tcl/Tk** and **PyInstaller**. Build dependencies and the PyInstaller bootloader exception retain their respective licenses; accompanying distribution notices are included with the desktop download. No blanket license has been chosen for the project's original code. ModelProbe dependency provenance/build acquisition remains a separate outstanding task.
 
 Forza, vehicle brands and game assets belong to their respective owners. No game assets or saves are distributed by this source repository or desktop download.
+
+The staged shader-contract research audit reuses **conner-mcvay and contributors — [fh2-mods](https://github.com/conner-mcvay/fh2-mods)** FM5 importer sources under MIT. Unmodified pinned files, provenance and the full license are retained in `research/fm5-reference/`. Its wheel-path, lighting and reversible-installation research informed the comparison; its installers and runtime DLLs are not automatically installed by ForzaPort.

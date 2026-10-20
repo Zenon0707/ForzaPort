@@ -1,0 +1,13 @@
+{
+  "upstream": "https://github.com/conner-mcvay/fh2-mods",
+  "tag": "fm5-importer-v1.0.2",
+  "commit": "5c3363e0d0b90257a37d97c98f3bfea6b2f4bbd1",
+  "license": "MIT",
+  "files": {
+    "ForzaModel.cs": "79bc15d818606cf42a820c9ad33691522102bfffcef84bdf7915cb94468b5ed7",
+    "Fm5ModelConverter.cs": "113adf3758e6c158480a7f1f35eb33edf5db0d9ed060486d29453c8522c73faf",
+    "LICENSE": "e09f2db04fa0bd68521ec47a0a400b14e0720c9008acc0ff546cbe4ab6dab914"
+  },
+  "localWrapper": "Program.cs is a staged research audit; borrowed converter sources are unchanged. No installer or binary patcher.",
+  "lineEndingPolicy": "Repository stores source text as LF; hashes below cover committed bytes."
+}

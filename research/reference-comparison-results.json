@@ -1,0 +1,76 @@
+{
+  "status": "READ_ONLY_RESEARCH_NOT_A_GAME_FIX",
+  "stockWheel": {
+    "ID": 100003,
+    "MediaName": "ZZ_EtronGT_21",
+    "DisplayName": "NULL",
+    "PartManufacturerID": 0,
+    "Mass": 38.0,
+    "Price": 0,
+    "IsStock": 1,
+    "Type": "",
+    "Lip": 0,
+    "CenterCap": 0,
+    "Logo": 0,
+    "ActualColor": "",
+    "WheelColor": "",
+    "RGB": 0,
+    "BrakeDrawOffset": 0.0,
+    "IconPath": "ZZ_EtronGT_21"
+  },
+  "activeDeclaredRoute": "stock car-owned assets; actual runtime route can also be affected by fitted save parts/Extra Options",
+  "addonArchive": {
+    "modelPresent": true,
+    "aoPresent": false,
+    "expectedModel": "zz_etrongt_21_wheellf.modelbin",
+    "expectedAO": "textures/ao/zz_etrongt_21_wheellf_ao.swatchbin",
+    "entries": [
+      "ZZ_EtronGT_21_wheelLF.modelbin",
+      "ZZ_EtronGT_21_wheel_LF.modelbin",
+      "TES_ModelS_14_wheelLF_AO.swatchbin",
+      "ZZ_EtronGT_21_wheelLF_AO.swatchbin"
+    ]
+  },
+  "geometry": {
+    "sourceDraws": 51,
+    "retainedDraws": 33,
+    "matchingRetainedDrawBoundsAndIndexCounts": 33,
+    "allDrawsUseIdentityRoot": true,
+    "unreferencedBoneDifferences": "Spindle translation and trunk bone differ, but none of these wheel draws reference them; do not treat that as proof of missing-wheel cause."
+  },
+  "drawLODFlagsBefore": [
+    3,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "drawLODFlagsAfter": [
+    3,
+    4,
+    8,
+    16
+  ],
+  "warning": "Omitted blur geometry removes all LOD4/5 wheel draws. A movement/distance visibility hypothesis, not a confirmed engine-selected runtime state.",
+  "referenceAudits": {
+    "reference-audi-audit-v2": {
+      "models": 47,
+      "errors": 0,
+      "candidateChanges": 19,
+      "missingShaderInputs": 20,
+      "missingVisibleColourPass": 0,
+      "positionAndIndexBuffersUnchanged": true
+    },
+    "reference-native-control": {
+      "models": 28,
+      "errors": 0,
+      "candidateChanges": 0,
+      "missingShaderInputs": 0,
+      "missingVisibleColourPass": 0,
+      "positionAndIndexBuffersUnchanged": true
+    }
+  },
+  "unchangedInstalledPayloadsVerified": 45,
+  "unmodifiedGameExecutableSHA256": "3ec04c6163fb5614e3d351ba0570d39b846041a257715d6340eceb03ccb7f0a3"
+}

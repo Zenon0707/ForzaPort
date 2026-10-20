@@ -1,0 +1,37 @@
+{
+  "status": "RESEARCH_ONLY_NOT_READY_TO_APPLY",
+  "gameVersion": "FH2 1.0.0.64",
+  "imageSHA256": "3ec04c6163fb5614e3d351ba0570d39b846041a257715d6340eceb03ccb7f0a3",
+  "peTimestamp": "0x565501ed",
+  "imageSize": "0x3a18000",
+  "sites": [
+    {
+      "rva": "0x2cb6d1",
+      "fileOffset": "0x2cacd1",
+      "expectedInstruction": "483d26020000",
+      "immediateOffset": 2,
+      "currentLimit": 550
+    },
+    {
+      "rva": "0x2e780c",
+      "fileOffset": "0x2e6e0c",
+      "expectedInstruction": "4881f926020000",
+      "immediateOffset": 3,
+      "currentLimit": 550
+    }
+  ],
+  "proposedLimit": null,
+  "scope": "Career_Garage saved ownership count plus pending additions; not evidence of a 550-row Data_Car registration cap.",
+  "excluded550Occurrences": [
+    "Granny assertion line number at RVA0x1e87f6",
+    "ExtraBlack enum at RVA0x16b589f"
+  ],
+  "requiredValidation": [
+    "Exact full image hash and both complete instruction bytes",
+    "Determine runtime launcher or other-mod ownership of both sites",
+    "Inspect allocations, serializers, tuning and livery caps separately",
+    "Isolated throwaway-save boundary tests at 549/550/551, buy/gift/reward paths, restart/save/load and undo",
+    "Choose an explicit tested limit only after validation"
+  ],
+  "rollback": "Prefer reversible version-guarded runtime patches. If file patching is later selected, verify and retain a full original backup and refuse rollback over newer changes. No patch applied or executable output generated."
+}

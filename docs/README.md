@@ -7,6 +7,8 @@
 - [Initial release scope](RELEASE_SCOPE.md)
 - [Credits](../CREDITS.md)
 
+- [Existing importer/wheel tools comparison and garage-capacity research](EXISTING_TOOLS_REVIEW.md)
+
 ## Converter implementation
 
 - [Integration and explicit adapters](INTEGRATION.md)
