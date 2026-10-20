@@ -1,11 +1,12 @@
 """Explicit native finish recipes plus source palette order, RGB and own-car DB rows."""
+from process_runner import run_process
 from pathlib import Path
 import subprocess,json,sqlite3,shutil,math
 
 def stage_palette(source_zip,native_zip,source_materials,native_materials,recipes,own,output,tool,db,car_id,media,primary_mask=None):
  output=Path(output);output.mkdir(parents=True,exist_ok=False);own=Path(own)
  inspect=output/'source-palette.json'
- subprocess.run(['dotnet',str(tool),'--manufacturer-colors',str(source_zip),str(inspect)],check=True,capture_output=True)
+ run_process(['dotnet',str(tool),'--manufacturer-colors',str(source_zip),str(inspect)],check=True,capture_output=True)
  groups=json.loads(inspect.read_text())['Groups'];settings=[];native_recipes={}
  for group in groups:
   primaries=[r for r in group['Entries'] if 'Body' in r['MaterialNames']]
@@ -27,7 +28,7 @@ def stage_palette(source_zip,native_zip,source_materials,native_materials,recipe
  if primary_mask is not None:
   if primary_mask!=1:raise ValueError('Only source-shell primary mask 1 is verified')
   plan['primaryMaterialMask']=primary_mask
- (output/'plan.json').write_text(json.dumps(plan,indent=2));subprocess.run(['dotnet',str(tool),'--manufacturer-palette-pass',str(output/'plan.json')],check=True,capture_output=True)
+ (output/'plan.json').write_text(json.dumps(plan,indent=2));run_process(['dotnet',str(tool),'--manufacturer-palette-pass',str(output/'plan.json')],check=True,capture_output=True)
  assets=output/'assets'
  for p in assets.rglob('*'):
   if p.is_file() and p.name!='palette-report.json':

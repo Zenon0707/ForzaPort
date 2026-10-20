@@ -1,4 +1,5 @@
 """Retarget bounded native constant-position curves; preserve orientation and duration."""
+from process_runner import run_process
 from pathlib import Path
 import ctypes,struct,zlib,json,subprocess,base64,math
 
@@ -27,7 +28,7 @@ def stage(source,plan_path,dll_path,destination,tool):
     source,destination=Path(source),Path(destination)
     if destination.exists():raise FileExistsError(destination)
     tracks_path=destination.with_suffix('.source-tracks.json');destination.parent.mkdir(parents=True,exist_ok=True)
-    subprocess.run(['dotnet',str(tool),'--motion-curve-audit',str(source),str(tracks_path)],check=True,capture_output=True)
+    run_process(['dotnet',str(tool),'--motion-curve-audit',str(source),str(tracks_path)],check=True,capture_output=True)
     tracks=json.loads(tracks_path.read_text());plan=json.loads(Path(plan_path).read_text())
     if not isinstance(plan.get('motionTargets'),list):raise ValueError('Explicit motion targets required')
     positions={r['name']:struct.unpack_from('<3f',base64.b64decode(r['localBytes']),4) for r in plan['bones'] if r['localBytes'] and r['name'] in plan['motionTargets']}
@@ -55,7 +56,7 @@ def stage(source,plan_path,dll_path,destination,tool):
             result.extend(bytes((-len(result))%align));at=len(result);result.extend(raw);struct.pack_into('<4I',result,table+i*44,0,at,len(raw),len(raw))
         struct.pack_into('<I',result,36,len(result));struct.pack_into('<I',result,40,zlib.crc32(result[104:]))
     destination.write_bytes(result);audit=destination.with_suffix('.tracks.json')
-    subprocess.run(['dotnet',str(tool),'--motion-curve-audit',str(destination),str(audit)],check=True,capture_output=True)
+    run_process(['dotnet',str(tool),'--motion-curve-audit',str(destination),str(audit)],check=True,capture_output=True)
     after=json.loads(audit.read_text())
     if len(after)!=len(tracks):raise ValueError('Track inventory changed')
     for before,new in zip(tracks,after):

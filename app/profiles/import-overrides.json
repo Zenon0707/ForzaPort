@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "cars": {
+    "PON_FirebirdTransAmKR_82": {
+      "donorId": 1045,
+      "nativeMedia": "PON_TransAmGTA_87",
+      "reason": "Third-generation Pontiac F-body baseline; user-confirmed working pop-up animation. Name similarity otherwise incorrectly prefers the 1977 car."
+    }
+  }
+}

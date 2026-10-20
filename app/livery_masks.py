@@ -1,4 +1,5 @@
 """Stage source livery masks in native texture format; no installation or UV-fidelity claim."""
+from process_runner import run_process
 from pathlib import Path
 import argparse,json,subprocess,zipfile,shutil,hashlib
 
@@ -15,7 +16,7 @@ def build(source,native,out,tool,runtime):
  out.mkdir(parents=True);rows=[]
  for i,entry in enumerate(entries):
   dest=out/'checks'/str(i)
-  subprocess.run(['dotnet',str(tool),'--texture-resize',str(native),str(source),str(dest),str(runtime),templates[entry],entry],check=True,capture_output=True)
+  run_process(['dotnet',str(tool),'--texture-resize',str(native),str(source),str(dest),str(runtime),templates[entry],entry],check=True,capture_output=True)
   proof=json.loads((dest/'validation.json').read_text())
   if not all(r['roundtripExact'] for r in proof['rows']):raise ValueError('Mask texture roundtrip failed')
   target=out/'assets'/entry;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(dest/'converted.swatchbin',target)

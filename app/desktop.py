@@ -12,7 +12,7 @@ class App:
   frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True);self.shell=frame;self.last_built=None;self.pending_package=None
   ttk.Label(frame,text='ForzaPort',font=('Segoe UI',22,'bold')).pack(anchor='w')
   ttk.Label(frame,text='Choose cars. Build in staging. Keep a way back.').pack(anchor='w',pady=(0,12))
-  self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(roster,text='Roster');self.tabs.add(self.buildtab,text='One car');frame=roster
+  self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(self.buildtab,text='Single car');self.tabs.add(roster,text='Roster preview');frame=roster
   for title,var,kind in [('FH2 folder',self.game,'folder'),('Decrypted FH6 database',self.source,'file')]:
    row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Label(row,text=title,width=25).pack(side='left');ttk.Entry(row,textvariable=var).pack(side='left',fill='x',expand=True);ttk.Button(row,text='Browse',command=lambda v=var,k=kind:self.browse(v,k)).pack(side='left')
   row=ttk.Frame(frame);row.pack(fill='x',pady=10)
@@ -25,6 +25,8 @@ class App:
   ttk.Button(row,text='Port roster',style='Port.TButton',command=self.port_roster).pack(side='right',padx=8)
   for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
   self.activity=ttk.Progressbar(self.shell,mode='indeterminate');self.activity.pack(fill='x',pady=(8,0));self.log=tk.Text(self.shell,height=9,wrap='word');self.log.pack(fill='both',expand=False);self.workshop();self.root.after(100,self.poll)
+  preset=Path(sys.executable).parent/'ForzaPort-setup.json'
+  if getattr(sys,'frozen',False) and preset.is_file():self.load_setup(str(preset))
  def browse(self,var,kind):
   v=filedialog.askdirectory() if kind=='folder' else filedialog.askopenfilename()
   if v:var.set(v)
@@ -69,22 +71,40 @@ class App:
   threading.Thread(target=run,daemon=True).start()
  def workshop(self):
   frame=self.buildtab;self.buildvars={key:tk.StringVar() for key in ['archive','output','name','media','tool','materials','runtime','thumbnails']}
-  self.buildvars.update(game=self.game,database=self.source,mode=tk.StringVar(value='inspect'),sourceGame=tk.StringVar(value='FH6'))
+  self.buildvars.update(game=self.game,database=self.source,mode=tk.StringVar(value='build'),sourceGame=tk.StringVar(value='FH6'))
   row=ttk.Frame(frame);row.pack(fill='x',pady=4)
-  for value,label in [('inspect','Inspect archive'),('build','Build FH6 package')]:ttk.Radiobutton(row,text=label,variable=self.buildvars['mode'],value=value).pack(side='left',padx=8)
+  ttk.Label(row,text='1. Choose a car',font=('Segoe UI',17,'bold')).pack(side='left')
   ttk.Label(row,text='Source game').pack(side='left',padx=(30,6));ttk.Combobox(row,textvariable=self.buildvars['sourceGame'],values=['FH5','FH6'],state='readonly',width=8).pack(side='left')
-  ttk.Label(frame,text='Inspection works without a database. Playable FH5 imports are still in development.').pack(anchor='w',pady=4)
+  ttk.Label(frame,text='Each import adds a separate car. Building and exporting never install anything.').pack(anchor='w',pady=4)
   labels=[('Source car ZIP','archive','file'),('Name shown in game','name',None)]
   for label,key,kind in labels:self.build_field(frame,label,key,kind)
   row=ttk.Frame(frame);row.pack(fill='x',pady=4);ttk.Label(row,text='Native donor',width=25).pack(side='left');self.donor=tk.StringVar(value='Automatic compatible donor');self.donor_choices={};self.donor_box=ttk.Combobox(row,textvariable=self.donor,state='readonly',postcommand=self.load_donors);self.donor_box['values']=['Automatic compatible donor'];self.donor_box.pack(fill='x',expand=True)
   advanced=ttk.Frame(self.tabs,padding=12);self.tabs.add(advanced,text='Settings')
   ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
+  ttk.Label(advanced,text='FH6 uses source data where supported. FH5 builds an experimental body/cabin preview with donor physics.',wraplength=900).pack(anchor='w',pady=6)
   for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
   for label,key,kind in [('ModelProbe tool DLL','tool','file'),('Source materials ZIP','materials','file'),('Texture runtime folder','runtime','folder'),('Source thumbnail ZIP (optional)','thumbnails','file')]:self.build_field(advanced,label,key,kind)
-  ttk.Label(frame,text='Builds stay in a new folder. Review the result before choosing Install; Undo uses a saved receipt.',wraplength=950).pack(anchor='w',pady=6)
+  ttk.Label(frame,text='2. Build and review',font=('Segoe UI',17,'bold')).pack(anchor='w',pady=(24,8))
+  self.result_status=tk.StringVar(value='Choose a ZIP. Shared paths are in Settings; Load setup restores them.')
+  ttk.Label(frame,textvariable=self.result_status,wraplength=900).pack(anchor='w',pady=8)
   row=ttk.Frame(frame);row.pack(fill='x',pady=6)
-  for label,fn in [('Review request',self.review_build),('Run inspection / build',self.build_car),('Verify built package',lambda:self.built_package('verify')),('Install built package',lambda:self.built_package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=label,command=fn).pack(side='left',padx=3)
+  ttk.Button(row,text='Build car package',style='Port.TButton',command=self.build_car).pack(side='left',padx=3)
+  ttk.Button(row,text='Inspect only',command=self.inspect_car).pack(side='left',padx=12)
+  ttk.Label(frame,text='3. Keep or install',font=('Segoe UI',17,'bold')).pack(anchor='w',pady=(24,8))
+  row=ttk.Frame(frame);row.pack(fill='x',pady=6)
+  self.package_actions=[]
+  for label,fn in [('Export package ZIP',self.export_package),('Verify',lambda:self.built_package('verify')),('Install into FH2',lambda:self.built_package('install')),('Undo installation',self.undo)]:
+   button=ttk.Button(row,text=label,command=fn);button.pack(side='left',padx=3)
+   if label!='Undo installation':self.package_actions.append(button)
+  self.set_result_actions(False)
   row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Button(row,text='Save setup',command=self.save_setup).pack(side='left',padx=3);ttk.Button(row,text='Load setup',command=self.load_setup).pack(side='left',padx=3);ttk.Button(row,text='Open results folder',command=self.open_results).pack(side='left',padx=3)
+  for var in self.buildvars.values():var.trace_add('write',self.invalidate_result)
+  self.donor.trace_add('write',self.invalidate_result)
+ def set_result_actions(self,ready):
+  for button in self.package_actions:button.configure(state='normal' if ready else 'disabled')
+ def invalidate_result(self,*_):
+  self.last_built=None;self.pending_package=None;self.set_result_actions(False)
+  self.result_status.set('Settings changed. Build a fresh package for this car.')
  def close(self):
   if self.busy:messagebox.showinfo('Operation running','Wait for the current operation to finish before closing ForzaPort.');return
   self.root.destroy()
@@ -97,8 +117,8 @@ class App:
  def save_setup(self):
   path=filedialog.asksaveasfilename(title='Save workshop setup',defaultextension='.json',initialfile='ForzaPort-setup.json')
   if path:self.guard(lambda:Path(path).write_text(json.dumps(dict(schemaVersion=1,values={k:v.get()for k,v in self.buildvars.items()},donorId=self.donor_choices.get(self.donor.get())),indent=2),encoding='utf-8'))
- def load_setup(self):
-  path=filedialog.askopenfilename(title='Load workshop setup',filetypes=[('Workshop setup','*.json')])
+ def load_setup(self,path=None):
+  path=path or filedialog.askopenfilename(title='Load workshop setup',filetypes=[('Workshop setup','*.json')])
   if not path:return
   def run():
    data=json.loads(Path(path).read_text(encoding='utf-8'));self.last_built=None
@@ -129,7 +149,7 @@ class App:
     self.buildvars['media'].set(('FP_'+re.sub('[^A-Za-z0-9_]','_',Path(value).stem))[:64])
     self.buildvars['name'].set(Path(value).stem.replace('_',' '))
     import datetime
-    parent=Path.home()/'Documents'/'ForzaPort Builds';parent.mkdir(parents=True,exist_ok=True)
+    parent=Path.home()/'Documents'/'Codex'/'ForzaPort Builds';parent.mkdir(parents=True,exist_ok=True)
     self.buildvars['output'].set(str(parent/(Path(value).stem+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
  def load_donors(self):
   if not self.game.get().strip():return
@@ -144,9 +164,21 @@ class App:
   def run():
    request=self.build_request();self.write(request['summary']+'\nOutput: '+request['output'])
   self.guard(run)
- def build_car(self):
+ def build_car(self,mode='build'):
+  if self.busy:messagebox.showinfo('Operation running','Wait for the current operation to finish.');return
+  self.buildvars['mode'].set(mode)
   def run():
-   request=self.build_request();self.last_built=None;self.last_output=Path(request['output']);self.write(request['summary']);self.launch_module(request['module'],request['args'],request['package'])
+   request=self.build_request();self.last_built=None;self.result_status.set('Building in staging — your game files are unchanged.');self.last_output=Path(request['output']);self.write(request['summary']);self.launch_module(request['module'],request['args'],request['package'])
+  self.guard(run)
+ def inspect_car(self):
+  self.buildvars['mode'].set('inspect')
+  try:self.build_car('inspect')
+  finally:self.buildvars['mode'].set('build')
+ def export_package(self):
+  def run():
+   if not self.last_built:raise ValueError('Build a package successfully first')
+   destination=filedialog.asksaveasfilename(title='Export car package',initialfile=Path(self.last_built).parent.name+'.zip',defaultextension='.zip',filetypes=[('Car package ZIP','*.zip')])
+   if destination:self.launch_module('export_package',['--package',str(self.last_built),'--destination',destination])
   self.guard(run)
  def built_package(self,mode):
   def run():
@@ -174,10 +206,11 @@ class App:
    while True:
     code,text=self.events.get_nowait();self.busy=False;self.activity.stop()
     if code==0 and self.pending_package and (Path(self.pending_package)/'package.json').is_file():
-     self.last_built=Path(self.pending_package);coverage=json.loads((self.last_built/'package.json').read_text()).get('conversionCoverage',{})
+     self.last_built=Path(self.pending_package);self.set_result_actions(True);self.result_status.set('Package ready: '+self.last_built.parent.name+'. Export or install separately.');coverage=json.loads((self.last_built/'package.json').read_text()).get('conversionCoverage',{})
      if coverage:
       self.write('Feature report (gameplay confirmation still required):')
       for name,feature in coverage.get('features',{}).items():self.write(name+': '+feature['status'])
+    if code!=0:self.result_status.set('Operation failed. Details below; a failed build is not installable.')
     self.pending_package=None;self.write(('Completed' if code==0 else 'Failed — see details')+'\n'+text)
   except queue.Empty:pass
   self.root.after(100,self.poll)

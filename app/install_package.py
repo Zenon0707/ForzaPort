@@ -1,4 +1,5 @@
 """Verify/install a sealed ForzaPort native-clone package, or roll back a receipt. No launch or save writes."""
+from process_runner import run_process
 from pathlib import Path
 import argparse,json,hashlib,sqlite3,subprocess,os,shutil,re,time
 from contextlib import contextmanager,closing
@@ -29,7 +30,7 @@ def dependencies(meta,mount):
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 def closed():
- r=subprocess.run(['powershell','-NoProfile','-Command','@(Get-Process azimuth,forza_durango_release_final -ErrorAction SilentlyContinue).Count'],capture_output=True,text=True,check=True,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+ r=run_process(['powershell','-NoProfile','-Command','@(Get-Process azimuth,forza_durango_release_final -ErrorAction SilentlyContinue).Count'],capture_output=True,text=True,check=True,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
  if r.stdout.strip()!='0':raise RuntimeError('Game is running; finish testing and close it normally')
 def inside(p,root):
  p=p.resolve()

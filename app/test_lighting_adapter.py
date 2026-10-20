@@ -1,5 +1,5 @@
 import struct,unittest
-from lighting_adapter import parse,match_projector_colours
+from lighting_adapter import parse,match_projector_colours,match_or_retain_native
 
 def blob(version,colour=(1,.8,.6)):
  rows=[]
@@ -19,4 +19,9 @@ class LightTests(unittest.TestCase):
   with self.assertRaises(ValueError):parse(bad)
  def test_nonfinite_colour_refused(self):
   with self.assertRaises(ValueError):match_projector_colours(blob(3,(float('nan'),1,1)),blob(1))
+ def test_native_fallback_never_hides_corruption(self):
+  with self.assertRaises(ValueError):match_or_retain_native(blob(3),blob(1)[:-1])
+ def test_valid_unrepresentable_native_retained(self):
+  native=blob(1).replace(b'headlight_projections',b'x'*len(b'headlight_projections'))
+  out,report=match_or_retain_native(blob(3),native);self.assertEqual(out,native);self.assertEqual(report['changes'],[]);self.assertIn('RETAINED',report['status'])
 if __name__=='__main__':unittest.main()

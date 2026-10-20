@@ -1,4 +1,5 @@
 """Desktop-accessible FH5/FH6 archive trial, explicitly not an installable car."""
+from process_runner import run_process
 from pathlib import Path
 import argparse,subprocess,json,zipfile,hashlib,struct
 
@@ -8,7 +9,7 @@ def main():
     a=p.parse_args()
     if a.output.exists():raise FileExistsError('Use a new inspection folder')
     a.output.mkdir(parents=True);report=a.output/'models.json'
-    result=subprocess.run(['dotnet',str(a.tool),'--probe-source-models',a.source_game,str(a.archive),str(report),str(a.output/'models')],capture_output=True,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    result=run_process(['dotnet',str(a.tool),'--probe-source-models',a.source_game,str(a.archive),str(report),str(a.output/'models')],capture_output=True,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if not report.exists():raise RuntimeError(result.stderr or result.stdout or 'Model conversion did not produce a report')
     models=json.loads(report.read_text())
     animation_formats=set()

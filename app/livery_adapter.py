@@ -1,4 +1,5 @@
 """Normalize verified unsigned BC4 body atlases; withhold unknown layouts/glass."""
+from process_runner import run_process
 from pathlib import Path
 import struct,xml.etree.ElementTree as ET,json,subprocess,zipfile,shutil,math
 FACES=('front','back','left','right','top','wing')
@@ -44,17 +45,21 @@ def stage(source,native,own,output,tool,runtime):
  source,native,own,output,tool,runtime=map(Path,(source,native,own,output,tool,runtime))
  output.mkdir(parents=True,exist_ok=False);translations=[];rows=[]
  with zipfile.ZipFile(source) as z:xml=z.read('LiveryMasks/Masks.xml')
+ with zipfile.ZipFile(native) as z:native_entries={n.lower():n for n in z.namelist()}
+ fallback=native_entries.get('liverymasks/front.swatchbin')
+ if not fallback:raise ValueError('Native livery tiling template missing')
  for face in FACES:
   entry='LiveryMasks/'+face+'.swatchbin';dds=output/(face+'.dds')
-  subprocess.run(['dotnet',str(tool),'--pc-texture-dds',str(source),entry,str(dds)],check=True,capture_output=True)
+  run_process(['dotnet',str(tool),'--pc-texture-dds',str(source),entry,str(dds)],check=True,capture_output=True)
   normalized,shift=normalize_dds(dds.read_bytes());translations.append(shift);dds.write_bytes(normalized)
   pc=output/(face+'.zip');check=output/face
-  subprocess.run(['dotnet',str(tool),'--pc-texture-from-dds',str(source),entry,str(dds),str(pc)],check=True,capture_output=True)
-  subprocess.run(['dotnet',str(tool),'--texture-roundtrip',str(native),str(pc),str(check),str(runtime),entry,entry],check=True,capture_output=True)
+  run_process(['dotnet',str(tool),'--pc-texture-from-dds',str(source),entry,str(dds),str(pc)],check=True,capture_output=True)
+  template=native_entries.get(entry.lower(),fallback)
+  run_process(['dotnet',str(tool),'--texture-resize',str(native),str(pc),str(check),str(runtime),template,entry],check=True,capture_output=True)
   proof=json.loads((check/'validation.json').read_text())
   if (proof['width'],proof['height'])!=(1024,1024) or not proof['rows'] or not all(r['roundtripExact'] for r in proof['rows']):raise ValueError('Native texture roundtrip failed')
   dest=own/entry;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(check/'converted.swatchbin',dest)
-  rows.append(dict(face=face,shift=shift,compressedBodyBlocksPreserved=True,nativeRoundtripExact=True))
+  rows.append(dict(face=face,shift=shift,nativeTilingTemplate=template,compressedBodyBlocksPreserved=True,nativeRoundtripExact=True))
  if len(set(translations))!=1:raise ValueError('Inconsistent projector atlas dimensions')
  (own/'LiveryMasks/Masks.xml').write_bytes(normalize_xml(xml,translations[0]))
  return dict(status='ADAPTED_RUNTIME_UNVERIFIED',masks=rows,limits=['Body masks only; glass vinyl withheld','Does not establish source paint UV or dirt compatibility for a new model'])

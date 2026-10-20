@@ -2,6 +2,7 @@
 
 Requires a separately supplied local Granny decompression DLL; none is distributed.
 """
+from process_runner import run_process
 from pathlib import Path
 import base64,ctypes,struct,zlib,json,subprocess,hashlib
 
@@ -44,7 +45,7 @@ def stage(source,plan_path,dll_path,destination,tool):
         if align>4096 or align&(align-1):raise ValueError('Invalid section alignment')
         result.extend(bytes((-len(result))%align));at=len(result);result.extend(raw);struct.pack_into('<4I',result,table+i*44,0,at,len(raw),len(raw))
     struct.pack_into('<I',result,36,len(result));struct.pack_into('<I',result,40,zlib.crc32(result[104:]));destination.parent.mkdir(parents=True,exist_ok=True);destination.write_bytes(result)
-    audit=destination.with_suffix('.validation.json');subprocess.run(['dotnet',str(tool),'--granny-audit',str(destination),str(audit)],check=True)
+    audit=destination.with_suffix('.validation.json');run_process(['dotnet',str(tool),'--granny-audit',str(destination),str(audit)],check=True)
     parsed=json.loads(audit.read_text())
     if not parsed['IsValid'] or len(parsed['Skeletons'])!=1:raise ValueError('Retargeted skeleton failed re-read')
     bones=parsed['Skeletons'][0]['Bones']

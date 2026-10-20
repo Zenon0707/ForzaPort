@@ -1,4 +1,5 @@
 """Build a separate native donor clone and optional rigid source hood. Never installs or edits inputs."""
+from process_runner import run_process
 from pathlib import Path
 import argparse,sqlite3,json,subprocess,zipfile,hashlib,shutil,re,copy,sys,struct
 from collections import Counter
@@ -77,10 +78,10 @@ def build(a):
    target.write_bytes(data)
  mapping=dict(donorMedia=dm,newMedia=a.media_name,carId=cid,partIds=partMaps,bodyOwners=ownerMaps['CarBody'])
  if a.source_zip:
-  part=a.part or 'Scene/Exterior/Hood/hood_a.modelbin';subprocess.run(['dotnet',str(tool),'--part-probe',str(a.source_zip.resolve()),str(native),part,str(out/'source-piece')],check=True)
-  model=out/'source-piece'/Path(part.replace('\\','/')).name;subprocess.run(['dotnet',str(tool),'--verify-part-geometry',str(a.source_zip.resolve()),part,str(model),str(out/'source-piece/geometry.json')],check=True)
+  part=a.part or 'Scene/Exterior/Hood/hood_a.modelbin';run_process(['dotnet',str(tool),'--part-probe',str(a.source_zip.resolve()),str(native),part,str(out/'source-piece')],check=True)
+  model=out/'source-piece'/Path(part.replace('\\','/')).name;run_process(['dotnet',str(tool),'--verify-part-geometry',str(a.source_zip.resolve()),part,str(model),str(out/'source-piece/geometry.json')],check=True)
   rel='source_probe/'+model.name;target=dest/rel;target.parent.mkdir(exist_ok=True);shutil.copy2(model,target);mapping.update(hoodPath='game:\\media\\cars\\'+a.media_name.lower()+'\\'+rel.replace('/','\\'),hoodModel=str(target.resolve()))
- mapfile=out/'scene-map.json';mapfile.write_text(json.dumps(mapping,indent=2));carbin=dest/(a.media_name+'.carbin');subprocess.run(['dotnet',str(tool),'--clone-native-scene',str(carbin),str(mapfile),str(out/'scene-rebuilt.carbin')],check=True);shutil.copy2(out/'scene-rebuilt.carbin',carbin)
+ mapfile=out/'scene-map.json';mapfile.write_text(json.dumps(mapping,indent=2));carbin=dest/(a.media_name+'.carbin');run_process(['dotnet',str(tool),'--clone-native-scene',str(carbin),str(mapfile),str(out/'scene-rebuilt.carbin')],check=True);shutil.copy2(out/'scene-rebuilt.carbin',carbin)
  # Native stock-wheel picker expects paths at the unprefixed car root, as well as its library archive.
  candidates=sorted(p for p in dest.rglob('*.modelbin') if re.fullmatch(re.escape(dm)+r'_wheel_?(LF|LR|RF|RR)\.modelbin',p.name,re.I))
  nativewheel=next((p for p in candidates if re.search(r'wheel_?LF\.modelbin$',p.name,re.I)),None)
@@ -89,8 +90,8 @@ def build(a):
  if nativewheel:
   for suffix in ['wheelLF','wheel_LF']:
    target=dest/'scene/_library/scene/wheels'/(a.media_name+'_'+suffix+'.modelbin');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(nativewheel,target)
- subprocess.run(['dotnet',str(tool),'--rebase-native-assets',str(dest),dm,a.media_name,str(out/'asset-rebase.json')],check=True)
- subprocess.run(['dotnet',str(tool),'--verify-native-assets',str(native),str(dest),str(out/'native-geometry.json')],check=True)
+ run_process(['dotnet',str(tool),'--rebase-native-assets',str(dest),dm,a.media_name,str(out/'asset-rebase.json')],check=True)
+ run_process(['dotnet',str(tool),'--verify-native-assets',str(native),str(dest),str(out/'native-geometry.json')],check=True)
  (out/'asset-package.json').write_text(json.dumps(finalize(out/'files',a.media_name,dm),indent=2))
  # Native donor images may live in a DLC bucket rather than RC0.
  from thumbnail_adapter import copy_native

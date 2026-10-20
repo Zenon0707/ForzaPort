@@ -52,3 +52,12 @@ def match_projector_colours(source,native):
  allowed={i for r in changes for i in range(r['offset'],r['offset']+12)}
  if any(a!=b and i not in allowed for i,(a,b) in enumerate(zip(native,result))):raise ValueError('Unexpected preset modification')
  return bytes(result),dict(status='SOURCE_PROJECTOR_RGB_NATIVE_BEAM_PROFILE_RUNTIME_UNVERIFIED',changes=changes,limits=['Native beam shape/textures, intensity, projector positions and Lights.bin retained.','Only uniform per-side projector colours and LDFB versions 1/3 supported.'])
+
+
+def match_or_retain_native(source,native):
+ """Unrepresentable valid profiles retain native beams; malformed input still fails."""
+ try:return match_projector_colours(source,native)
+ except ValueError as error:
+  allowed={'Native projector colour missing','Native projection profile not found','Source projector colour missing','Source projector modes have ambiguous colours'}
+  if str(error) not in allowed:raise
+  return native,dict(status='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH',changes=[],reason=str(error),limits=['Projected beam RGB was not translated. Native beam positions, shape and colours retained.'])

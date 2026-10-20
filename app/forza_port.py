@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """ForzaPort v0.4: offline registration, batch rigid model conversion, scene mapping audit."""
+from process_runner import run_process
 import argparse, hashlib, json, subprocess, shutil, sys, zipfile, tempfile, re, os
 from pathlib import Path
 from datetime import datetime, timezone
@@ -140,7 +141,7 @@ def main():
         if not a.skip_geometry:
             cmd=[dotnet,str(tool),'--part-probe',str(source),str(donor),part,str(dest)]
 
-            try: result=subprocess.run(cmd,capture_output=True,text=True,timeout=a.part_timeout)
+            try: result=run_process(cmd,capture_output=True,text=True,timeout=a.part_timeout)
             except subprocess.TimeoutExpired as e:
                 rec['status']='CONVERSION_TIMEOUT'; (out/'parts'/f'part_{i:03}.log').write_text(f'Timed out after {a.part_timeout}s')
                 manifest['parts'].append(rec);(out/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8');continue
@@ -150,7 +151,7 @@ def main():
                 model=dest/Path(part.replace('\\','/')).name
                 verification=dest/'geometry.json'
 
-                try: ver=subprocess.run([dotnet,str(tool),'--verify-part-geometry',str(source),part,str(model),str(verification)],capture_output=True,text=True,timeout=a.part_timeout)
+                try: ver=run_process([dotnet,str(tool),'--verify-part-geometry',str(source),part,str(model),str(verification)],capture_output=True,text=True,timeout=a.part_timeout)
                 except subprocess.TimeoutExpired:
                     rec['status']='VERIFY_TIMEOUT';manifest['parts'].append(rec);(out/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8');continue
                 (out/'parts'/f'part_{i:03}.verify.log').write_text(ver.stdout+'\n'+ver.stderr,encoding='utf-8')

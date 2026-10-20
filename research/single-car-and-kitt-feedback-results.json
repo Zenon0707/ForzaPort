@@ -1,0 +1,73 @@
+{
+  "status": "KITT_ASSET_REPAIR_INSTALLED_GRGT_REBUILD_STAGED",
+  "kitt": {
+    "userConfirmed": [
+      "driving/loading",
+      "pop-up animation",
+      "donor wheels acceptable"
+    ],
+    "repairReceipt": "ZZ_KITT_82-1792524105278232900",
+    "payloadFiles": 25,
+    "geometryCheckedModels": 42,
+    "geometryLayoutSkeletonMorphBuffersByteExact": true,
+    "animationAndPhysicsUnchanged": true,
+    "changes": [
+      "Specific rough/smooth interior plastic approximations instead of one fallback",
+      "Native Washington plate-face approximation; lettering overlays transparent pending proper font mapping",
+      "FH5 conventional visible lamp roles explicitly mapped"
+    ],
+    "runtimeRepairFeedbackPending": true
+  },
+  "scanner": {
+    "sourceChannel": 12,
+    "emitterGroups": 8,
+    "groupMaskProperty": "0x1364DE85",
+    "groupMasks": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "separateScannerClipPresent": false,
+    "status": "NATIVE_EQUIVALENT_OR_CONTROLLER_REQUIRED_NOT_IMPLEMENTED"
+  },
+  "pursuit": {
+    "sourceClips": [
+      "airBrake_open",
+      "airBrake_close",
+      "bodyVentL",
+      "bodyVentR"
+    ],
+    "sourceBodies": 2,
+    "status": "ALTERNATE_GEOMETRY_AND_CONTROLLER_TRANSLATION_NOT_IMPLEMENTED"
+  },
+  "grgt": {
+    "rebuildStatus": "PARTIAL_CONVERSION_RUNTIME_UNPROVEN",
+    "installed": false,
+    "sourceSteeringX": -0.4076521,
+    "originalDonorSteeringX": 0.3537534,
+    "installedSteeringX": -0.4076521,
+    "cameraAndDriverRetargetStillRequired": true,
+    "donor": "BMW_M5_12",
+    "remainingFeatures": [
+      "driver",
+      "mirrors",
+      "thumbnails",
+      "animations",
+      "displays"
+    ]
+  },
+  "frontend": {
+    "defaultPage": "Single car",
+    "fh5ExperimentalBuild": true,
+    "exportWithoutInstall": true,
+    "quietSubprocesses": true,
+    "packagedBuildAndExportPassed": true,
+    "quietInspectionAndExportPassed": true,
+    "tests": 189
+  }
+}

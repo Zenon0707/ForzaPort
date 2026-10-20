@@ -24,7 +24,9 @@ def coverage(profile,meta):
         
         if profile['rigidShell'].get('includeInterior'):mark('interior','Rigid cabin only; no animated skin/driver IK parity','PARTIAL')
         mark('materials','Native material recipes; source PBR parity unproven','APPROXIMATION')
-    if profile.get('projectorColour'):mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
+    if profile.get('projectorColour'):
+        if profile['projectorColour'].get('status')=='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH':mark('lights','Native projected beams retained; source RGB and visible lamp mappings unverified','APPROXIMATION')
+        else:mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
     if profile.get('automaticLivery'):mark('vinylMasks','automaticLivery')
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')

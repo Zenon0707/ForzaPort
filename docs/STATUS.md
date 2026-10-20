@@ -1,4 +1,4 @@
-# Latest checkpoint — 20 October 2026
+# Latest checkpoint â€” 20 October 2026
 
 This page describes local development, not the older downloadable desktop release. Gameplay confirmations below come from the user; automated checks do not establish a runtime fix.
 
@@ -23,7 +23,7 @@ Priority is GR GT dials, lights, upgrades and cockpit. A native-compatible sourc
 
 PI investigation is offline only. A tested guard now refuses mapping FH6 R into FH2's hidden beyond-X R band. Porsche catalogue is already S1; its reported owned S2 is a separate unresolved rating path. The PI investigation made no live DB/save writes. A separate GR GT upgrade calibration package was subsequently installed with explicit approval.
 
-## FH5 investigation — staged only
+## FH5 investigation â€” staged only
 
 The supplied Sesto archive parses and stages 68 models plus one scene. FH5 shadow-layout IDs and packed position transforms required explicit handling. Final geometry checks cover 1,952,787 indexed corners with zero measured position error. Materials, textures, registration, physics and animations are not yet a playable import. The supplied database output is unreadable as SQLite, with a game/decryptor documented-version mismatch. No Sesto installed. [FH5 evidence and limits](FH5_MODEL_TRIAL.md).
 
@@ -84,3 +84,18 @@ Offline KITT animation investigation successfully decoded the BitKnit2 skeleton 
 KITT is now a separate Pontiac test car, ID 3634, with 75 source stock model entries / 22 cabin models and 1,344,852 source-equivalent indexed corners. Native doors, pop-ups, steering and wipers are retargeted at source pivots; 12 constant-position animation keys were patched with unchanged rotations/scales. Source thumbnail, black factory paint and two source textures converted. 440 installed payload hashes verified; receipt `ZZ_KITT_82-1792522224961620100`. 179 tests and sealed-package audit pass. No game launched; driving and animation behavior await user feedback.
 
 Donor wheels/physics/audio/mechanical upgrades/collision/driver/cameras remain explicitly retained. Scanner sequence, pursuit mode and complete KITT dashboard are unfinished. See [KITT test details](FH5_KITT_DRIVING_TEST.md), [results](../research/fh5-kitt-driving-test-results.json) and [current GR GT priorities](GR_GT_REMAINING_WORK.md). FH6 remains the main priority. GR GT source/live stock mass and centre of mass match on a fresh read-only audit (1,725 kg / 45% front); the failed combined dashboard has not been reinstalled.
+
+
+## Single-car app, KITT feedback repair and staged GR GT rebuild
+
+User confirmed KITT drives and pop-ups work. A 25-file KITT asset-only repair is installed with receipt `ZZ_KITT_82-1792524105278232900`: more specific interior plastics, native plate-face approximation and explicit conventional lamp states. Geometry/layout/skeleton/morph data are byte-exact for all 42 repair candidates. No wheel, animation, physics or database edits. Rendering feedback is pending; plate lettering and full KITT dashboard remain unresolved.
+
+Scanner research identifies eight source function12 emitter groups with property 0x1364DE85 masks 2,4,...256, and no separate scanner clip in the supplied archive. Pursuit has alternate body geometry plus air-brake/vent clips. Neither special controller is implemented.
+
+GR GT source and installed spindle are both X=-0.4076521; original donor spindle was X=+0.3537534. The source wheel side is preserved; cockpit camera/driver placement still needs coordinated retargeting. A fresh all-supported GR GT build completed and passed package validation in staging using native BMW M5 engine-family compatibility. It is not installed and still reports missing driver, mirrors, animations and displays. Existing tested GR GT assets remain live.
+
+Rebuild corrections: choose donors from the immutable native catalogue rather than imported cars; use a verified native front-mask tiling template when a donor has no wing mask, with source pixel roundtrip checks; retain native projected beams explicitly when a valid profile cannot be matched. Malformed data still fails.
+
+The local app defaults to Single car, supports experimental FH5 donor-based builds, and separates Build / Export / Install. Input changes invalidate previous install targets. Known donor profiles override ambiguous name matches. Shared local settings load beside the EXE. Application profiles are packaged. All backend subprocess calls now use CREATE_NO_WINDOW after the report of flashing dotnet windows.
+
+189 regressions and two sealed-package audits pass. Packaged FH5 build and export passed; quiet startup, real .NET inspection and export passed. No game launched. Current local EXE: outputs/ForzaPort-SingleCar-Quiet/ForzaPort.exe. Public release remains older. See [frontend guide](WORKSHOP_FRONTEND.md) and [evidence](../research/single-car-and-kitt-feedback-results.json).

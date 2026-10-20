@@ -1,7 +1,8 @@
 """Run Python backend modules in source or a frozen desktop executable."""
+from process_runner import run_process
 from pathlib import Path
 import sys,subprocess,tempfile,os
-MODULES={'convert_car','native_clone','registration','forza_port','install_package','archive_inspect','fh5_preview'}
+MODULES={'convert_car','native_clone','registration','forza_port','install_package','archive_inspect','fh5_preview','export_package'}
 
 def command(module,args,log=None):
     if module not in MODULES:raise ValueError('Unknown worker module')
@@ -15,7 +16,7 @@ def run(module,args,check=False,capture_output=False,text=True,**kwargs):
     if getattr(sys,'frozen',False):
         fd,name=tempfile.mkstemp(prefix='forzaport-worker-',suffix='.log');os.close(fd);log=Path(name)
     try:
-        result=subprocess.run(command(module,args,log),capture_output=True,text=True,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0,**kwargs)
+        result=run_process(command(module,args,log),capture_output=True,text=True,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0,**kwargs)
         output=log.read_text(encoding='utf-8') if log else result.stdout
         result=subprocess.CompletedProcess(result.args,result.returncode,output,result.stderr)
         if not capture_output:

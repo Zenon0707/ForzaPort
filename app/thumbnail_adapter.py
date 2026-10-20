@@ -1,4 +1,5 @@
 """Resolve native DLC thumbnail buckets and optionally convert an explicit source image archive."""
+from process_runner import run_process
 from pathlib import Path
 import re,zipfile,subprocess,shutil,json
 
@@ -25,7 +26,7 @@ def source_image(native_archive,native_entry,source_archive,source_id,new_id,fil
  with zipfile.ZipFile(source_archive) as z:
   matches=[n for n in z.namelist() if n.lower().endswith(f'thumbnail_{source_id}_big.swatchbin')]
  if len(matches)!=1:raise ValueError('Source thumbnail missing/ambiguous')
- subprocess.run(['dotnet',str(tool),'--texture-resize',str(native_archive),str(source_archive),str(output),str(runtime),native_entry,matches[0]],check=True)
+ run_process(['dotnet',str(tool),'--texture-resize',str(native_archive),str(source_archive),str(output),str(runtime),native_entry,matches[0]],check=True)
  report=json.loads((Path(output)/'validation.json').read_text())
  if not all(r['roundtripExact'] for r in report['rows']):raise ValueError('Thumbnail texture roundtrip failed')
  for size in ['Big','Small']:

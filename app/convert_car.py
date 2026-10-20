@@ -1,4 +1,5 @@
 """ForzaPort 0.7: source-aware donor test vehicles. Not a complete source-car translation."""
+from process_runner import run_process
 from pathlib import Path
 import argparse,zipfile,json,sqlite3,subprocess,sys,hashlib
 import shutil
@@ -46,8 +47,10 @@ def build(a):
    config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
    if config is None or config[0]!='E':
     from stock_adapter import choose_compatible_donor
-    donor_override=choose_compatible_donor(source,target,car)
-  donor=choose_donor(source,target,car,donor_override)
+    with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
+     donor_override=choose_compatible_donor(source,native_catalog,car)
+  with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
+   donor=choose_donor(source,native_catalog,car,donor_override)
   source_make=source.execute('select ManufacturerCode from List_CarMake where ID=?',(car['MakeID'],)).fetchone()
   native_make=target.execute('select ID,DisplayName from List_CarMake where lower(ManufacturerCode)=lower(?)',(source_make[0],)).fetchone() if source_make else None
  profile=plan(a.source_database,db,a.source_zip);native=mount/'media/cars'/(donor['media']+'.zip')
@@ -74,7 +77,7 @@ def build(a):
   manifest=batch/'manifest.json'
   if not manifest.is_file():raise RuntimeError('Rigid inventory failed before producing a manifest')
   own=package/'files/mediapc/cars'/a.media_name.lower();shell=out/'rigid-shell'
-  subprocess.run(['dotnet',str(tool),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(own/(a.media_name+'.carbin')),str(a.source_zip.resolve()),str(manifest),str(shell)],check=True)
+  run_process(['dotnet',str(tool),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(own/(a.media_name+'.carbin')),str(a.source_zip.resolve()),str(manifest),str(shell)],check=True)
   shutil.copytree(shell/'source_shell',own/'source_shell');shutil.copy2(shell/(a.media_name+'.carbin'),own/(a.media_name+'.carbin'))
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
@@ -113,10 +116,10 @@ def build(a):
   (out/'source-stock-report.json').write_text(json.dumps(profile['automaticStock'],indent=2))
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if getattr(a,'auto_lights',False):
-  from lighting_adapter import match_projector_colours
+  from lighting_adapter import match_or_retain_native
   with zipfile.ZipFile(a.source_zip) as z:source_lights=z.read('LightPresets.bin')
   own_lights=package/'files/mediapc/cars'/a.media_name.lower()/'LightPresets.bin'
-  matched,light_report=match_projector_colours(source_lights,own_lights.read_bytes());own_lights.write_bytes(matched)
+  matched,light_report=match_or_retain_native(source_lights,own_lights.read_bytes());own_lights.write_bytes(matched)
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
   meta['projectorColour']=light_report;profile['projectorColour']=light_report

@@ -1,4 +1,5 @@
 """Offline source-aware orchestration. Capability plans are mandatory; unsupported features stay explicit."""
+from process_runner import run_process
 import argparse,sqlite3,json,zipfile,subprocess,sys,hashlib
 from pathlib import Path
 VERSION='0.5.0'
@@ -49,7 +50,7 @@ def main():
   if not all([a.donor_zip,a.donor_id,a.media_name]):p.error('part mode requires donor-zip, donor-id and a unique media-name')
   part=a.part or profile['parts']['recommendedFirstPiece']
   if not part:raise ValueError('No unambiguous first rigid part; choose --part')
-  subprocess.run([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--database',str(a.database),'--donor-id',str(a.donor_id),'--media-name',a.media_name,'--source-zip',str(a.source_zip),'--donor-zip',str(a.donor_zip),'--output',str(out),'--part',part,'--no-output-zip'],check=True)
+  run_process([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--database',str(a.database),'--donor-id',str(a.donor_id),'--media-name',a.media_name,'--source-zip',str(a.source_zip),'--donor-zip',str(a.donor_zip),'--output',str(out),'--part',part,'--no-output-zip'],check=True)
 
   if a.stage_brakes:
    from upgrade_adapters import stage_brakes

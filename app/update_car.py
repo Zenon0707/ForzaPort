@@ -1,4 +1,5 @@
 """Stage a rigid model revision for an installed source identity. No new DB rows or live writes."""
+from process_runner import run_process
 from pathlib import Path
 from contextlib import closing
 import argparse, hashlib, json, shutil, sqlite3, subprocess, sys
@@ -29,7 +30,7 @@ def build(a):
  out.mkdir(parents=True);package=out/'package';files=package/'files';target=files/'mediapc/cars'/media.lower()
  shutil.copytree(own,target)
  tool=Path(__file__).parent/'tool/ModelProbe.dll';shell=out/'assembly'
- subprocess.run(['dotnet',str(tool),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(carbin),str(a.source_zip.resolve()),str(a.rigid_manifest.resolve()),str(shell)],check=True)
+ run_process(['dotnet',str(tool),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(carbin),str(a.source_zip.resolve()),str(a.rigid_manifest.resolve()),str(shell)],check=True)
  shutil.copytree(shell/'source_shell',target/'source_shell',dirs_exist_ok=True)
  shutil.copy2(shell/(media+'.carbin'),target/(media+'.carbin'))
  finalize(files,media,donor)
@@ -42,7 +43,7 @@ def build(a):
  if sha(db)!=baseline:raise RuntimeError('Database changed during build')
  meta=dict(version='0.8.2',operation='update-assets',newMedia=media,newCarId=cid,sourceCar=dict(mediaName=source),baselineDatabaseSHA256=baseline,baselineTargets=snapshots,dependencyFiles=[dict(path=carbin.relative_to(mount).as_posix(),sha256=sha(carbin)),dict(path=native.relative_to(mount).as_posix(),sha256=sha(native))],limitations=['Static rigid assembly; source cabin is nonanimated when enabled','Donor running gear, physics, audio, cameras and animation retained','Source roof rendering and runtime LOD transitions require game verification'])
  (package/'package.json').write_text(json.dumps(meta,indent=2));(package/'payload.json').write_text(json.dumps(rows,indent=2))
- subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
+ run_process([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
  print('Staged existing car '+str(cid)+'; no new car, database or live files written: '+str(package))
 
 if __name__=='__main__':

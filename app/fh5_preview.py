@@ -1,4 +1,5 @@
 """Build an experimental FH5 stock shell/cabin on explicit native donor physics. No installation."""
+from process_runner import run_process
 from pathlib import Path
 from contextlib import closing
 from collections import Counter
@@ -13,7 +14,7 @@ from thumbnail_adapter import source_image
 from visual_upgrade_plan import TABLES
 
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
-def tool_run(tool,*args):subprocess.run(['dotnet',str(tool),*map(str,args)],check=True,capture_output=True)
+def tool_run(tool,*args):run_process(['dotnet',str(tool),*map(str,args)],check=True,capture_output=True)
 
 def build(a):
     output=a.output.resolve()
@@ -59,13 +60,16 @@ def build(a):
             rows=db.execute('SELECT Id FROM "'+table+'" WHERE "'+key+'"=? AND IsStock=0',(owner,)).fetchall();removed.extend((table,r[0]) for r in rows)
             db.execute('DELETE FROM "'+table+'" WHERE "'+key+'"=? AND IsStock=0',(owner,))
         db.row_factory=sqlite3.Row;old=dict(db.execute('SELECT * FROM Combo_Colors WHERE Ordinal=? ORDER BY Sequence LIMIT 1',(cid,)).fetchone())
-        black=db.execute('SELECT ColorClassId FROM Combo_Colors WHERE RGB=0 ORDER BY Id LIMIT 1').fetchone()
-        if not black:raise ValueError('Verified native black colour class unavailable')
-        if len(palettes)!=1 or len(palettes[0]['Entries'])!=1:raise ValueError('This FH5 preview requires a single verified stock paint')
-        if palettes[0]['Entries'][0]['Path'].replace('\\','/').split('/')[-1].casefold()!='black.materialbin':raise ValueError('This preview only validates the native black finish; other finishes need a recipe policy')
-        rgb=palettes[0]['Entries'][0]['PreviewColor'];channels=[round(rgb[k]*255) for k in ('X','Y','Z')]
-        db.execute('DELETE FROM Combo_Colors WHERE Ordinal=?',(cid,));old.update(Sequence=1,RGB=channels[0]<<16|channels[1]<<8|channels[2],Metallic=0,ColorClassId=black[0])
-        db.execute('INSERT INTO Combo_Colors('+','.join('"'+k+'"' for k in old)+') VALUES('+','.join('?' for _ in old)+')',list(old.values()))
+        native_colors=[tuple(r) for r in db.execute('SELECT DISTINCT RGB,ColorClassId,Metallic FROM Combo_Colors WHERE Ordinal!=?',(cid,))]
+        if not native_colors:raise ValueError('Native colour classes unavailable')
+        colors=json.loads((stage/'palette-report.json').read_text())
+        db.execute('DELETE FROM Combo_Colors WHERE Ordinal=?',(cid,))
+        nextid=db.execute('SELECT coalesce(max(ID),0)+1 FROM Combo_Colors').fetchone()[0]
+        for sequence,color in enumerate(colors,1):
+            channels=[round(v*255) for v in color['rgb']];rgb=channels[0]<<16|channels[1]<<8|channels[2]
+            closest=min(native_colors,key=lambda r:sum((((r[0]>>shift)&255)-v)**2 for shift,v in zip((16,8,0),channels)))
+            row=dict(old);row.update(ID=nextid,Sequence=sequence,RGB=rgb,Metallic=closest[2],ColorClassId=closest[1]);nextid+=1
+            db.execute('INSERT INTO Combo_Colors('+','.join('"'+k+'"' for k in row)+') VALUES('+','.join('?' for _ in row)+')',list(row.values()))
         mass=[dict(r) for r in db.execute('SELECT Mass,InitialMass,CMHeight,CMBackFront,CMLeftRight FROM List_UpgradeCarBodyWeight WHERE CarBodyID=? AND IsStock=1',(body,))]
     thumbnail=None
     if a.thumbnail_archive:
@@ -80,7 +84,7 @@ def build(a):
         if after.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')
     report.update(sourceSHA256=digest,sourceGame='FH5',physicsProvenance='NATIVE_DONOR_RETAINED_NO_READABLE_FH5_DATABASE',physicsMass=mass,bind=bind_report,clips=clips,textures=textures,thumbnail=thumbnail,withheldDonorVisualChoices=removed,originalDatabaseRowsPreserved=True)
     if sha(source)!=digest:raise ValueError('Source archive changed while building')
-    meta.update(automaticBuildState='COMPLETE',status='FH5_DONOR_PHYSICS_DRIVING_TEST_RUNTIME_UNPROVEN',sourceCar=dict(mediaName=source.stem,sourceGame='FH5',databaseAvailable=False),fh5Preview=report,limitations=report['limits']+['Native donor wheels, brakes, collision, driver clips and cameras retained.','FH5 KITT scanner and pursuit-mode controls are not translated.'])
+    meta.update(automaticBuildState='COMPLETE',status='FH5_DONOR_PHYSICS_DRIVING_TEST_RUNTIME_UNPROVEN',sourceCar=dict(mediaName=source.stem,sourceGame='FH5',databaseAvailable=False),fh5Preview=report,limitations=report['limits']+['Native donor wheels, brakes, collision, driver clips and cameras retained; unmapped factory finishes use nearest native paints.','FH5 KITT scanner and pursuit-mode controls are not translated.'])
     lib=mount/'media/cars/_library/Materials.zip';meta['dependencyFiles'].append(dict(path=lib.relative_to(mount).as_posix(),sha256=sha(lib)))
     (package/'package.json').write_text(json.dumps(meta,indent=2));(package/'payload.json').write_text(json.dumps([dict(path=p.relative_to(package/'files').as_posix(),sha256=sha(p),size=p.stat().st_size) for p in sorted((package/'files').rglob('*')) if p.is_file()],indent=2))
     result=validate(package);(output/'validation.json').write_text(json.dumps(result,indent=2));(output/'preview-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(dict(package=str(package),status=result['status'],models=report['models'],interiorModels=report['interiorModels']),indent=2));return report

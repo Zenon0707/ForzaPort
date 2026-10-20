@@ -1,4 +1,5 @@
 """Build supported source aero branches as part of a fresh conversion; never installs."""
+from process_runner import run_process
 from pathlib import Path
 import json,sqlite3,subprocess,zipfile,shutil
 from visual_upgrade_plan import plan
@@ -9,7 +10,7 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
     own,output=Path(own),Path(output)
     if output.exists():raise FileExistsError('Fresh visual-upgrade staging directory required')
     output.mkdir(parents=True)
-    run=lambda *args:subprocess.run(['dotnet',str(tool),*map(str,args)],check=True)
+    run=lambda *args:run_process(['dotnet',str(tool),*map(str,args)],check=True)
     with zipfile.ZipFile(source_zip) as z:
         entries=[n for n in z.namelist()if n.lower().endswith('.carbin')]
         if len(entries)!=1:raise ValueError('Ambiguous source scene')
