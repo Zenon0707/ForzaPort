@@ -1,0 +1,33 @@
+{
+  "status": "FH5_KITT_STAGED_NOT_INSTALLED",
+  "sourceArchive": "PON_FirebirdTransAmKR_82.zip",
+  "archiveSHA256": "f70c7fbf8805dd26621e48ad3171fb3477a5358b91d8f7f25ada318472826638",
+  "models": 129,
+  "geometry": {
+    "status": "ALL_MODEL_REST_GEOMETRY_PASSED",
+    "modelsChecked": 129,
+    "indexedCorners": 2556657,
+    "maximumPositionErrorMetres": 0,
+    "failures": [],
+    "limits": [
+      "Rest positions only; materials, animation, lights, scene integration and LOD rendering require further validation"
+    ]
+  },
+  "animationClips": 13,
+  "interiorModels": 24,
+  "animationCompressionFormats": [
+    0,
+    4
+  ],
+  "donor": {
+    "carId": 1045,
+    "media": "PON_TransAmGTA_87"
+  },
+  "scannerFix": "Split packed-position streams by per-draw transform; retain index topology and update native buffer inventory",
+  "limits": [
+    "No readable FH5 database: source power, handling, PI and upgrade physics unavailable.",
+    "Source animation compression format4 is not decoded by the current local Granny reader; zero parsed skeletons is not success.",
+    "Source special scanner, pursuit-mode animation, dash and complete lighting still unresolved.",
+    "Native donor registration scaffold is staged only, not a completed KITT."
+  ]
+}

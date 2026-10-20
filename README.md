@@ -6,7 +6,7 @@ Experimental tools for bringing newer Forza vehicles into an FH2 test installati
 
 **Want the app?** Download **ForzaPort-Desktop.zip** from [Releases](https://github.com/Zenon0707/ForzaPort/releases), extract it, and double-click **ForzaPort.exe**. Python is not required for that build.
 
-The desktop currently scans source databases, previews Add / Merge / Replace roster plans, and verifies, installs or undoes an existing sealed single-car package. Whole-roster conversion and merge/replace installation are still in development. The EXE does not yet build car conversions from the UI.
+The **published desktop release** currently scans source databases, previews Add / Merge / Replace roster plans, and verifies, installs or undoes an existing sealed single-car package. Whole-roster conversion and merge/replace installation are still in development. That older EXE does not build car conversions. A newer **local development workshop preview** adds guided supported FH6 builds and FH5 archive inspection; it is not yet the public release. [Workshop capabilities and limits](docs/WORKSHOP_FRONTEND.md).
 
 Use a dedicated test copy. Installation records backups and undo receipts; later file changes block undo. [Desktop guide](docs/DESKTOP.md).
 

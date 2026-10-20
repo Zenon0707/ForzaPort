@@ -6,6 +6,7 @@ from contextlib import closing
 from universal_port import plan
 from audio_adapter import choose_sound
 from import_registry import assert_new_source
+from worker_process import run as run_python
 
 VERSION='0.9.0'
 
@@ -60,16 +61,16 @@ def build(a):
  if getattr(a,'electric_stock',False) and not donor['electric']:raise ValueError('electric-stock requires an electric source and donor')
  if not native.is_file():raise FileNotFoundError('Native donor archive missing: '+str(native))
  part=a.part or profile['parts']['recommendedFirstPiece'];out.mkdir(parents=True);package=out/'package'
- command=[sys.executable,str(Path(__file__).with_name('native_clone.py')),'--tool',str(tool),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
+ command=['--tool',str(tool),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
- subprocess.run(command,check=True)
+ run_python('native_clone',command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
  if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'auto_visual_upgrades',False) or getattr(a,'auto_livery',False) or getattr(a,'thumbnail_archive',None):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
   batch=out/'rigid-parts'
-  subprocess.run([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--tool',str(tool),'--database',str(db),'--donor-id',str(donor['id']),'--media-name',a.media_name[:48]+'_Audit','--source-zip',str(a.source_zip.resolve()),'--donor-zip',str(native),'--output',str(batch),'--all-parts','--max-parts','512','--no-output-zip'],check=False)
+  run_python('forza_port',['--tool',str(tool),'--database',str(db),'--donor-id',str(donor['id']),'--media-name',a.media_name[:48]+'_Audit','--source-zip',str(a.source_zip.resolve()),'--donor-zip',str(native),'--output',str(batch),'--all-parts','--max-parts','512','--no-output-zip'],check=False)
   manifest=batch/'manifest.json'
   if not manifest.is_file():raise RuntimeError('Rigid inventory failed before producing a manifest')
   own=package/'files/mediapc/cars'/a.media_name.lower();shell=out/'rigid-shell'
@@ -180,7 +181,7 @@ def build(a):
  meta['conversionCoverage']=coverage(profile,meta)
  (package/'package.json').write_text(json.dumps(meta,indent=2))
  (out/'conversion-coverage.json').write_text(json.dumps(meta['conversionCoverage'],indent=2))
- subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
+ run_python('install_package',['verify','--package',str(package),'--test-root',str(root)],check=True)
  print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=meta['limitations']+['Nothing installed or launched by build']),indent=2))
 
 if __name__=='__main__':

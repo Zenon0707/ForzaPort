@@ -3,6 +3,7 @@
 import argparse, hashlib, json, subprocess, shutil, sys, zipfile, tempfile, re, os
 from pathlib import Path
 from datetime import datetime, timezone
+from worker_process import run as run_python
 
 def hashfile(path):
     h=hashlib.sha256()
@@ -112,11 +113,11 @@ def main():
     tool=Path(a.tool or Path(__file__).resolve().parent/'tool'/'ModelProbe.dll')
     if not a.skip_geometry and (not dotnet or not tool.is_file()):p.error('.NET runtime or ModelProbe.dll missing; install .NET 8 or use --skip-geometry')
     # Validate first, stage database using the v0.1 proven non-destructive component.
-    run=[sys.executable,str(Path(__file__).resolve().parent/'registration.py'),'--database',str(db),'--donor-id',str(a.donor_id),
+    run=['--database',str(db),'--donor-id',str(a.donor_id),
          '--media-name',a.media_name,'--output',str(out/'registration'),'--price',str(a.price), '--source-zip',str(source),'--donor-zip',str(donor)]
     if a.car_id is not None:run+=['--car-id',str(a.car_id)]
     out.mkdir(parents=True)
-    proc=subprocess.run(run,capture_output=True,text=True)
+    proc=run_python('registration',run,capture_output=True,text=True)
     if proc.returncode:
         (out/'registration-error.txt').write_text(proc.stderr+'\n'+proc.stdout)
         raise RuntimeError('Registration failed: '+proc.stderr.strip())

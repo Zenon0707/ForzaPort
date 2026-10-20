@@ -1,0 +1,15 @@
+{
+  "status": "LOCAL_WORKSHOP_EXE_PREVIEW_BUILT",
+  "tests": 175,
+  "packagedUIStartup": "PASS",
+  "packagedArchiveWorker": "PASS: FH5 KITT 129 models",
+  "nestedFrozenRegistrationWorker": "PASS: isolated native clone produced sealed package",
+  "executableSHA256": "245aedea8d7e23c620ac7b832766558bb0b2ad8b7e350492b302424598aa8be6",
+  "limitations": [
+    "Not a complete unattended car importer",
+    "FH5 inspection only; no playable FH5 package builder",
+    "Conversion requires .NET8, a locally prepared ModelProbe tool and source/runtime assets",
+    "Entire all-supported FH6 build recipe not yet end-to-end or gameplay validated",
+    "Existing public desktop release remains older"
+  ]
+}

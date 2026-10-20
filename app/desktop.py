@@ -7,11 +7,12 @@ from roster_plan import cars,plan,locate,MODES
 
 class App:
  def __init__(self,root):
-  self.root=root;root.title('ForzaPort — roster workshop');root.geometry('1040x760');self.events=queue.Queue();self.preview=None;self.busy=False
+  self.root=root;root.title('ForzaPort — roster workshop');root.geometry('1100x920');self.events=queue.Queue();self.preview=None;self.busy=False;root.protocol('WM_DELETE_WINDOW',self.close)
   self.game=tk.StringVar();self.source=tk.StringVar();self.mode=tk.StringVar(value='add');self.filter=tk.StringVar();self.allcars=[]
-  frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True)
+  frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True);self.shell=frame;self.last_built=None;self.pending_package=None
   ttk.Label(frame,text='ForzaPort',font=('Segoe UI',22,'bold')).pack(anchor='w')
   ttk.Label(frame,text='Plan your roster, review a package, and undo recorded installations.').pack(anchor='w',pady=(0,12))
+  self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(self.buildtab,text='Build a car');self.tabs.add(roster,text='Roster planning');frame=roster
   for title,var,kind in [('FH2 folder',self.game,'folder'),('Decrypted FH6 database',self.source,'file')]:
    row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Label(row,text=title,width=25).pack(side='left');ttk.Entry(row,textvariable=var).pack(side='left',fill='x',expand=True);ttk.Button(row,text='Browse',command=lambda v=var,k=kind:self.browse(v,k)).pack(side='left')
   row=ttk.Frame(frame);row.pack(fill='x',pady=10)
@@ -21,7 +22,7 @@ class App:
   self.list=tk.Listbox(frame,selectmode='extended',exportselection=False,height=12);self.list.pack(fill='both',expand=True);self.filter.trace_add('write',lambda *_:self.refresh())
   row=ttk.Frame(frame);row.pack(fill='x',pady=8)
   for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
-  self.log=tk.Text(frame,height=10,wrap='word');self.log.pack(fill='both',expand=True);self.root.after(100,self.poll)
+  self.activity=ttk.Progressbar(self.shell,mode='indeterminate');self.activity.pack(fill='x',pady=(8,0));self.log=tk.Text(self.shell,height=9,wrap='word');self.log.pack(fill='both',expand=False);self.workshop();self.root.after(100,self.poll)
  def browse(self,var,kind):
   v=filedialog.askdirectory() if kind=='folder' else filedialog.askopenfilename()
   if v:var.set(v)
@@ -45,22 +46,97 @@ class App:
   if not self.preview:return
   p=filedialog.asksaveasfilename(defaultextension='.json',initialfile='roster-preview.json')
   if p:Path(p).write_text(json.dumps(self.preview,indent=2),encoding='utf-8')
- def launch(self,args):
+ def launch(self,args):self.launch_module('install_package',args)
+ def launch_module(self,module,args,package=None):
   if self.busy:raise ValueError('Wait for the current operation to finish')
-  self.busy=True
+  self.busy=True;self.pending_package=package;self.activity.start(12)
   def run():
    try:
-    import tempfile
-    log=None
-    if getattr(sys,'frozen',False):
-     fd,name=tempfile.mkstemp(prefix='forzaport-worker-',suffix='.log');__import__('os').close(fd);log=Path(name);args=[*args,'--worker-log',str(log)]
-    r=subprocess.run(([sys.executable,'--installer',*args] if getattr(sys,'frozen',False) else [sys.executable,str(Path(__file__).with_name('install_package.py')),*args]),capture_output=True,text=True)
-    text=r.stdout+'\n'+r.stderr
-    if log is not None:
-     text=log.read_text(encoding='utf-8');log.unlink()
-    self.events.put((r.returncode,text))
+    from worker_process import run as worker
+    result=worker(module,args,capture_output=True);self.events.put((result.returncode,result.stdout+'\n'+result.stderr))
    except Exception as e:self.events.put((1,str(e)))
   threading.Thread(target=run,daemon=True).start()
+ def workshop(self):
+  frame=self.buildtab;self.buildvars={key:tk.StringVar() for key in ['archive','output','name','media','tool','materials','runtime','thumbnails']}
+  self.buildvars.update(game=self.game,database=self.source,mode=tk.StringVar(value='inspect'),sourceGame=tk.StringVar(value='FH6'))
+  row=ttk.Frame(frame);row.pack(fill='x',pady=4)
+  for value,label in [('inspect','Inspect archive'),('build','Build FH6 package')]:ttk.Radiobutton(row,text=label,variable=self.buildvars['mode'],value=value).pack(side='left',padx=8)
+  ttk.Label(row,text='Source game').pack(side='left',padx=(30,6));ttk.Combobox(row,textvariable=self.buildvars['sourceGame'],values=['FH5','FH6'],state='readonly',width=8).pack(side='left')
+  ttk.Label(frame,text='Inspection works without a database. Playable FH5 imports are still in development.').pack(anchor='w',pady=4)
+  labels=[('Source car ZIP','archive','file'),('FH2 game folder','game','folder'),('Readable source database','database','file'),('Name shown in game','name',None),('New car identity','media',None),('New build folder','output','new')]
+  for label,key,kind in labels:self.build_field(frame,label,key,kind)
+  row=ttk.Frame(frame);row.pack(fill='x',pady=4);ttk.Label(row,text='Native donor',width=25).pack(side='left');self.donor=tk.StringVar(value='Automatic compatible donor');self.donor_choices={};self.donor_box=ttk.Combobox(row,textvariable=self.donor,state='readonly',postcommand=self.load_donors);self.donor_box['values']=['Automatic compatible donor'];self.donor_box.pack(fill='x',expand=True)
+  advanced=ttk.LabelFrame(frame,text='Conversion resources',padding=8);advanced.pack(fill='x',pady=8)
+  for label,key,kind in [('ModelProbe tool DLL','tool','file'),('Source materials ZIP','materials','file'),('Texture runtime folder','runtime','folder'),('Source thumbnail ZIP (optional)','thumbnails','file')]:self.build_field(advanced,label,key,kind)
+  ttk.Label(frame,text='Builds stay in a new folder. Review the result before choosing Install; Undo uses a saved receipt.',wraplength=950).pack(anchor='w',pady=6)
+  row=ttk.Frame(frame);row.pack(fill='x',pady=6)
+  for label,fn in [('Review request',self.review_build),('Run inspection / build',self.build_car),('Verify built package',lambda:self.built_package('verify')),('Install built package',lambda:self.built_package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=label,command=fn).pack(side='left',padx=3)
+  row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Button(row,text='Save setup',command=self.save_setup).pack(side='left',padx=3);ttk.Button(row,text='Load setup',command=self.load_setup).pack(side='left',padx=3);ttk.Button(row,text='Open results folder',command=self.open_results).pack(side='left',padx=3)
+ def close(self):
+  if self.busy:messagebox.showinfo('Operation running','Wait for the current operation to finish before closing ForzaPort.');return
+  self.root.destroy()
+ def open_results(self):
+  def run():
+   path=getattr(self,'last_output',None)
+   if path is None or not path.is_dir():raise ValueError('Run an inspection or build first')
+   __import__('os').startfile(path)
+  self.guard(run)
+ def save_setup(self):
+  path=filedialog.asksaveasfilename(title='Save workshop setup',defaultextension='.json',initialfile='ForzaPort-setup.json')
+  if path:self.guard(lambda:Path(path).write_text(json.dumps(dict(schemaVersion=1,values={k:v.get()for k,v in self.buildvars.items()},donorId=self.donor_choices.get(self.donor.get())),indent=2),encoding='utf-8'))
+ def load_setup(self):
+  path=filedialog.askopenfilename(title='Load workshop setup',filetypes=[('Workshop setup','*.json')])
+  if not path:return
+  def run():
+   data=json.loads(Path(path).read_text(encoding='utf-8'));self.last_built=None
+   if data.get('schemaVersion')!=1 or not isinstance(data.get('values'),dict):raise ValueError('Unsupported workshop setup')
+   for key,value in data['values'].items():
+    if key in self.buildvars and isinstance(value,str):self.buildvars[key].set(value)
+   output=self.buildvars['output'].get()
+   if output and Path(output).exists():
+    import datetime
+    self.buildvars['output'].set(str(Path(output).with_name(Path(output).name+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))))
+   if data.get('donorId') is not None:
+    self.load_donors();label=next((k for k,v in self.donor_choices.items()if v==data['donorId']),None)
+    if label:self.donor.set(label)
+   self.write('Workshop setup loaded. Review the request before building.')
+  self.guard(run)
+ def build_field(self,frame,label,key,kind):
+  row=ttk.Frame(frame);row.pack(fill='x',pady=2);ttk.Label(row,text=label,width=25).pack(side='left');ttk.Entry(row,textvariable=self.buildvars[key]).pack(side='left',fill='x',expand=True)
+  if kind:ttk.Button(row,text='Browse',command=lambda:self.build_browse(key,kind)).pack(side='left',padx=(5,0))
+ def build_browse(self,key,kind):
+  if kind=='new':
+   import datetime
+   parent=filedialog.askdirectory(title='Choose where to keep new builds');value=str(Path(parent)/('ForzaPort-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))) if parent else ''
+  else:value=filedialog.askdirectory() if kind=='folder' else filedialog.askopenfilename()
+  if value:
+   self.buildvars[key].set(value)
+   if key=='archive' and not self.buildvars['media'].get():
+    import re
+    self.buildvars['media'].set(('FP_'+re.sub('[^A-Za-z0-9_]','_',Path(value).stem))[:64])
+ def load_donors(self):
+  try:
+   from workshop_request import donors
+   self.donor_choices={str(r['year'])+' '+r['media']+' ['+str(r['id'])+']':r['id'] for r in donors(self.game.get())};self.donor_box['values']=['Automatic compatible donor',*self.donor_choices]
+  except Exception as e:self.write('Choose a valid FH2 folder to list donors: '+str(e))
+ def build_request(self):
+  from workshop_request import prepare
+  values={k:v.get()for k,v in self.buildvars.items()};values['donor']=self.donor_choices.get(self.donor.get());return prepare(values)
+ def review_build(self):
+  def run():
+   request=self.build_request();self.write(request['summary']+'\nOutput: '+request['output'])
+  self.guard(run)
+ def build_car(self):
+  def run():
+   request=self.build_request();self.last_built=None;self.last_output=Path(request['output']);self.write(request['summary']);self.launch_module(request['module'],request['args'],request['package'])
+  self.guard(run)
+ def built_package(self,mode):
+  def run():
+   if not self.last_built:raise ValueError('Build a package successfully first. Archive inspection does not create an installable car.')
+   game=locate(self.game.get())
+   if mode=='install' and not messagebox.askyesno('Install built package?',str(self.last_built)+'\n\nInstall into '+str(game)+'? Close the game first. Rollback backups will be created.'):return
+   self.launch([mode,'--package',str(self.last_built),'--test-root',str(game)])
+  self.guard(run)
  def package(self,mode):
   def run():
    game=locate(self.game.get());package=filedialog.askdirectory(title='Choose a sealed package folder')
@@ -78,11 +154,20 @@ class App:
  def poll(self):
   try:
    while True:
-    code,text=self.events.get_nowait();self.busy=False;self.write(('Completed' if code==0 else 'Failed — see details')+'\n'+text)
+    code,text=self.events.get_nowait();self.busy=False;self.activity.stop()
+    if code==0 and self.pending_package and (Path(self.pending_package)/'package.json').is_file():
+     self.last_built=Path(self.pending_package);coverage=json.loads((self.last_built/'package.json').read_text()).get('conversionCoverage',{})
+     if coverage:
+      self.write('Feature report (gameplay confirmation still required):')
+      for name,feature in coverage.get('features',{}).items():self.write(name+': '+feature['status'])
+    self.pending_package=None;self.write(('Completed' if code==0 else 'Failed — see details')+'\n'+text)
   except queue.Empty:pass
   self.root.after(100,self.poll)
 if __name__=='__main__':
- if '--installer' in sys.argv:
+ if '--worker' in sys.argv:
+  from worker_process import dispatch
+  dispatch(sys.argv[sys.argv.index('--worker')+1:])
+ elif '--installer' in sys.argv:
   import contextlib,io,traceback
   import install_package
   sys.argv.remove('--installer')
