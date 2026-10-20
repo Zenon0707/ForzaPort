@@ -19,12 +19,14 @@ This page describes local development, not the older downloadable desktop releas
 
 ## Current staged GR GT work
 
-Priority is GR GT dials, lights, upgrades and cockpit. A native-compatible source dashboard layout, 19 roundtrip-verified textures, screen material and existing-tier upgrade calibration are sealed in a local 24-file package. Not installed or runtime-confirmed. Steering/animation retarget and complete source-only upgrade coverage remain unfinished. Confirmed wheels and front lights are preserved. [Details](GR_GT_COMPLETION_AND_PI.md).
+Priority is GR GT dials, lights, upgrades and cockpit. A native-compatible source dashboard layout, 19 roundtrip-verified textures, screen material and existing-tier upgrade calibration were installed with user approval in a 24-file package. Installed hashes and rollback backups verified; gameplay confirmation pending. Steering/animation retarget and complete source-only upgrade coverage remain unfinished. Confirmed wheels and front lights are preserved. [Details](GR_GT_COMPLETION_AND_PI.md).
 
-PI investigation is offline only. A tested guard now refuses mapping FH6 R into FH2's hidden beyond-X R band. Porsche catalogue is already S1; its reported owned S2 is a separate unresolved rating path. No live DB/save writes.
+PI investigation is offline only. A tested guard now refuses mapping FH6 R into FH2's hidden beyond-X R band. Porsche catalogue is already S1; its reported owned S2 is a separate unresolved rating path. The PI investigation made no live DB/save writes. A separate GR GT upgrade calibration package was subsequently installed with explicit approval.
 
 ## FH5 investigation — staged only
 
 The supplied Sesto archive parses and stages 68 models plus one scene. FH5 shadow-layout IDs and packed position transforms required explicit handling. Final geometry checks cover 1,952,787 indexed corners with zero measured position error. Materials, textures, registration, physics and animations are not yet a playable import. The supplied database output is unreadable as SQLite, with a game/decryptor documented-version mismatch. No Sesto installed. [FH5 evidence and limits](FH5_MODEL_TRIAL.md).
 
 No game has been launched by the agent. Original FH5 files and the clean B-drive FH2 copy remain untouched. Game assets, decrypted database contents and keys are not committed.
+
+Steering diagnosis: all 26 GR GT wheel/paddle draws (49,632 indexed corners) survived but are bound to static root. Source/native steering pivots differ about 0.76 m laterally. No steering patch installed; native-controller retarget and visibility checks remain pending. See `research/gr-gt-steering-binding-results.json`.

@@ -23,3 +23,9 @@ Read-only inspection of executable SHA256 `3ec04c6163fb5614e3d351ba0570d39b84604
 `app/pi_diagnostics.py` opens both databases read-only and records source raw/cached display PI, installed catalogue PI, proposed translated PI and explicitly supplied runtime observations separately. Runtime raw PI stays null until measured. The report never treats a display observation as an engine calculation. See `research/pi-provenance-results.json`.
 
 All 144 Python tests pass with temporary files located inside the writable workspace. Native screen-material substitution preserves vertex and index buffers. No game launched; no game assets or third-party native DLLs are included in this repository.
+
+## Subsequent approved installation
+
+The user approved shipping the staged package. All 24 files installed and matched expected hashes; rollback receipt `ZZ_GRGT_Shell-1792505341211289700` is retained locally. No saves changed and no game launched. Dashboard/upgrade gameplay feedback is pending. PI catalogue corrections were not included.
+
+Further steering audit found all 26 original rigid draws and 49,632 indexed corners retained, but every converted draw attached to static root instead of spindle/paddle bones. Source and donor spindle positions differ about 0.76 m laterally and 0.35 m longitudinally. This is a concrete ownership/pivot defect; it does not establish the complete cause of missing cockpit visibility. A bounded native steering-branch retarget and visibility audit are needed before the next animation patch. No steering files were changed during this audit.

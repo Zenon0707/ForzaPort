@@ -1,0 +1,43 @@
+{
+  "status": "OFFLINE_BINDING_DIAGNOSIS_NOT_A_RUNTIME_FIX",
+  "sourceDraws": 26,
+  "convertedDraws": 26,
+  "sourceIndexedCorners": 49632,
+  "convertedIndexedCorners": 49632,
+  "sourceOwnership": {
+    "bonePaddleShifterL": 3,
+    "bonePaddleShifterR": 3,
+    "boneSteeringWheelSpindle": 20
+  },
+  "convertedOwnership": {
+    "root": 26
+  },
+  "sourceSteeringPivot": [
+    -0.4076521,
+    0.6122224,
+    -0.15526557
+  ],
+  "donorSteeringPivot": [
+    0.3537534,
+    0.6505235,
+    0.19814007
+  ],
+  "pivotDelta": [
+    -0.7614055,
+    -0.03830109999999998,
+    -0.35340563999999997
+  ],
+  "findings": [
+    "All 26 source draws are rigid, not skinned.",
+    "Conversion assigned all steering/paddle draws to static root; steering ownership was lost.",
+    "Source spindle and donor spindle pivots differ, including approximately 0.76 metres laterally.",
+    "A wheel-only geometry replacement cannot restore rotation; native controller, bind pivot and per-draw ownership must agree."
+  ],
+  "nextValidation": [
+    "Restore source wheel and paddle rest-world positions under the native rotating spindle.",
+    "Retarget only the steering branch while preserving native rotation axes; re-read GR2 local/inverse binds.",
+    "Audit draw visibility and scene attachment as well as embedded mesh bones.",
+    "Keep independent paddle motion explicitly unsupported until separate native channels are verified."
+  ],
+  "installation": "Dashboard/upgrade package installed separately; no steering files changed during this investigation."
+}
