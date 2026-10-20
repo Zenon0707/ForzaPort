@@ -44,3 +44,9 @@ User requested smaller imports after the dashboard crash. Installed only the upg
 ## GR GT donor visual-upgrade audit
 
 Read-only comparison found 25 existing visual choices: five stock choices and 20 non-stock donor choices lacking converted-geometry proof. Source GR GT offers race front aero and rear wing; hood, rear bumper and side skirt are stock-only in the source tables. A generic tested planner now distinguishes explicit converted-part proof from matching level/manufacturer labels. It does not delete installed selection IDs or write the database. Menu/conditional-scene migration remains staged work; current installed build is still upgrades-only. See `research/gr-gt-visual-upgrade-plan.json`.
+
+## Installed GR GT visual menu cleanup
+
+With user approval, removed 20 unconverted donor visual database choices and 19 corresponding conditional scene branches. Exact row-removal audit and 151 Python tests pass; a three-file rollback receipt is retained as `ZZ_GRGT_Shell-1792506766544351800`. Working stock shell and mechanical calibration preserved. Source race front aero/rear wing are not yet imported. Existing saves were not edited or migrated. Runtime feedback pending.
+
+A separate three-file minimal native display test is staged and passes structural verification. It uses native text/config controls without source images/storyboards and does not change the database. Not installed so menu cleanup can be tested independently.

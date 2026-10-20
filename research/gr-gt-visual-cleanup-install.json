@@ -1,0 +1,14 @@
+{
+  "status": "INSTALLED_STOCK_VISUAL_CHOICES_ONLY",
+  "removedDatabaseChoices": 20,
+  "removedSceneBranches": 19,
+  "reasonForCountDifference": "One database choice had no matching scene branch; database and scene removals tracked independently.",
+  "receipt": "ZZ_GRGT_Shell-1792506766544351800",
+  "mechanicalUpgrades": "Preserved previous upgrades-only calibration",
+  "display": "Minimal native display 3-file package staged and verified, not installed",
+  "limits": [
+    "Source race front aero/rear wing still require conversion",
+    "No save modification or migration of previously owned nonstock visual IDs",
+    "Runtime feedback pending"
+  ]
+}

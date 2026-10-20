@@ -4,6 +4,7 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==4 && args[0]=="--prune-visual-choices"){VisualChoicePruning.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-flat-finish"){WheelFinishRecovery.Flatten(args[1],args[2],short.Parse(args[3]),args[4]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-finish-recovery"){WheelFinishRecovery.Stage(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==1 && args[0]=="--test-fh5-layout-ids"){NormalRepair.TestFh5LayoutIds();return 0;}
