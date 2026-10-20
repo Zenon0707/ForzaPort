@@ -40,3 +40,7 @@ Before public release, require a focused code review and cleanup of conversion b
 ## Current isolated test: GR GT upgrades only
 
 User requested smaller imports after the dashboard crash. Installed only the upgrade-calibration database (one payload); all 23 visual file states from before the failed dashboard test were reverified unchanged. The audit identifies 12 changed rows across antisway front/rear, engine camshaft, spring/damper and tyre compound tables. Existing supported choices only; runtime test pending. Rollback receipt `ZZ_GRGT_Shell-1792505957083467900`. No dashboard/material/model/animation changes included. See `research/gr-gt-upgrades-only-results.json`.
+
+## GR GT donor visual-upgrade audit
+
+Read-only comparison found 25 existing visual choices: five stock choices and 20 non-stock donor choices lacking converted-geometry proof. Source GR GT offers race front aero and rear wing; hood, rear bumper and side skirt are stock-only in the source tables. A generic tested planner now distinguishes explicit converted-part proof from matching level/manufacturer labels. It does not delete installed selection IDs or write the database. Menu/conditional-scene migration remains staged work; current installed build is still upgrades-only. See `research/gr-gt-visual-upgrade-plan.json`.

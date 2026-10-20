@@ -1,0 +1,241 @@
+{
+  "sourceCar": 4221,
+  "targetCar": 3631,
+  "status": "PLAN_ONLY_NO_DATABASE_WRITES",
+  "choices": [
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629209,
+      "level": 0,
+      "stock": true,
+      "sourceCandidates": [],
+      "action": "preserve-stock",
+      "reason": "Source stock shell is already installed"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629210,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629211,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629212,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629213,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629214,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629215,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyFrontBumper",
+      "targetPart": 3629216,
+      "level": 3,
+      "stock": false,
+      "sourceCandidates": [
+        4221001
+      ],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyRearBumper",
+      "targetPart": 3629205,
+      "level": 0,
+      "stock": true,
+      "sourceCandidates": [],
+      "action": "preserve-stock",
+      "reason": "Source stock shell is already installed"
+    },
+    {
+      "table": "List_UpgradeCarBodyRearBumper",
+      "targetPart": 3629206,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyRearBumper",
+      "targetPart": 3629207,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyRearBumper",
+      "targetPart": 3629208,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodySideSkirt",
+      "targetPart": 3629206,
+      "level": 0,
+      "stock": true,
+      "sourceCandidates": [],
+      "action": "preserve-stock",
+      "reason": "Source stock shell is already installed"
+    },
+    {
+      "table": "List_UpgradeCarBodySideSkirt",
+      "targetPart": 3629207,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodySideSkirt",
+      "targetPart": 3629208,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodySideSkirt",
+      "targetPart": 3629209,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodySideSkirt",
+      "targetPart": 3629210,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeCarBodyHood",
+      "targetPart": 3629205,
+      "level": 0,
+      "stock": true,
+      "sourceCandidates": [],
+      "action": "preserve-stock",
+      "reason": "Source stock shell is already installed"
+    },
+    {
+      "table": "List_UpgradeCarBodyHood",
+      "targetPart": 3629206,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629010,
+      "level": 0,
+      "stock": true,
+      "sourceCandidates": [],
+      "action": "preserve-stock",
+      "reason": "Source stock shell is already installed"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629011,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629012,
+      "level": 1,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629013,
+      "level": 2,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629014,
+      "level": 3,
+      "stock": false,
+      "sourceCandidates": [
+        4221001
+      ],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    },
+    {
+      "table": "List_UpgradeRearWing",
+      "targetPart": 3629015,
+      "level": 4,
+      "stock": false,
+      "sourceCandidates": [],
+      "action": "withhold-unconverted-donor-choice",
+      "reason": "Matching level/manufacturer alone does not establish compatible geometry or aero physics"
+    }
+  ],
+  "limits": [
+    "Withholding requires a separate audited database/conditional-scene migration.",
+    "Do not delete saved selections or edit saves as part of this plan.",
+    "Source-only options need geometry, conditional bindings and physics conversion before exposure."
+  ]
+}
