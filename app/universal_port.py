@@ -4,6 +4,9 @@ from pathlib import Path
 VERSION='0.5.0'
 def connect(p):
  c=sqlite3.connect('file:'+p.resolve().as_posix()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row;return c
+def owner_column(columns):
+ return next((actual for wanted in ['Ordinal','CarBodyId','EngineID','DrivetrainID'] for actual in columns if actual.lower()==wanted.lower()),None)
+
 def plan(source_db,target_db,archive):
  s=connect(source_db);t=connect(target_db);names={x[0] for x in t.execute("select name from sqlite_master where type='table'")};media=archive.stem
  cars=s.execute('select * from Data_Car where lower(MediaName)=lower(?)',(media,)).fetchall()
@@ -22,9 +25,9 @@ def plan(source_db,target_db,archive):
   rr=[dict(x) for x in s.execute('select * from List_Upgrade'+group+' where Ordinal=?',(ordinal,))];owners[group]=sorted({x[key] for x in rr});groups[group]=rr
  inventory=[]
  for (table,) in s.execute("select name from sqlite_master where type='table' and name like 'List_Upgrade%' order by name"):
-  sc=[x[1] for x in s.execute('pragma table_info("'+table+'")')];owner=next((x for x in ['Ordinal','CarBodyId','EngineID','DrivetrainID'] if x in sc),None)
+  sc=[x[1] for x in s.execute('pragma table_info("'+table+'")')];owner=owner_column(sc)
   if not owner:continue
-  ids={'Ordinal':[ordinal],'CarBodyId':owners['CarBody'],'EngineID':owners['Engine'],'DrivetrainID':owners['Drivetrain']}[owner];rows=[dict(x) for x in s.execute('select * from "'+table+'" where "'+owner+'" in('+','.join('?' for _ in ids)+')',ids)] if ids else []
+  ids={'ordinal':[ordinal],'carbodyid':owners['CarBody'],'engineid':owners['Engine'],'drivetrainid':owners['Drivetrain']}[owner.lower()];rows=[dict(x) for x in s.execute('select * from "'+table+'" where "'+owner+'" in('+','.join('?' for _ in ids)+')',ids)] if ids else []
   if not rows:continue
   tc=[x[1] for x in t.execute('pragma table_info("'+table+'")')] if table in names else []
   r=dict(table=table,ownerColumn=owner,sourceRows=len(rows),levels=sorted({r.get('Level',0) for r in rows}),status='schema_adapter_required' if tc else 'target_table_absent',commonColumns=sorted(set(sc)&set(tc)),unrepresentedColumns=sorted(set(sc)-set(tc)),nativeOnlyColumns=sorted(set(tc)-set(sc)))

@@ -4,6 +4,11 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==6 && args[0]=="--source-visual-graph"){SourceVisualGraph.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
+if(args.Length==3 && args[0]=="--source-upgrade-inventory"){
+ var c=new CarbinFile();using(var f=File.OpenRead(args[1]))c.Load(f);
+ File.WriteAllText(args[2],JsonSerializer.Serialize(new{ordinal=c.Scene.Ordinal,media=c.Scene.MediaName,parts=c.Scene.UpgradableParts.Select(p=>new{type=p.Type.ToString(),upgrades=p.Upgrades.Select(u=>new{u.Id,u.CarBodyId,u.Level,u.IsStock,u.ParentIsStock,models=u.Models.Select(m=>new{m.Path,m.BoneName,m.BoneId,draw=m.DrawGroups.Value,lod=m.LODDetails.Value})}),shared=p.SharedModels.Select(s=>new{s.UpgradeIds,s.Model.Path})})},new JsonSerializerOptions{WriteIndented=true}));return 0;
+}
 if(args.Length==4 && args[0]=="--prune-visual-choices"){VisualChoicePruning.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-flat-finish"){WheelFinishRecovery.Flatten(args[1],args[2],short.Parse(args[3]),args[4]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-finish-recovery"){WheelFinishRecovery.Stage(args[1],args[2],args[3],args[4]);return 0;}

@@ -50,3 +50,9 @@ Read-only comparison found 25 existing visual choices: five stock choices and 20
 With user approval, removed 20 unconverted donor visual database choices and 19 corresponding conditional scene branches. Exact row-removal audit and 151 Python tests pass; a three-file rollback receipt is retained as `ZZ_GRGT_Shell-1792506766544351800`. Working stock shell and mechanical calibration preserved. Source race front aero/rear wing are not yet imported. Existing saves were not edited or migrated. Runtime feedback pending.
 
 A separate three-file minimal native display test is staged and passes structural verification. It uses native text/config controls without source images/storyboards and does not change the database. Not installed so menu cleanup can be tested independently.
+
+## Source GR GT aero now installed
+
+Source race front splitter and rear wing are installed as selectable source geometry, with two fresh upgrade IDs and two isolated aero dependencies. Three models cover 181,056 indexed corners with zero measured source/target rest-position error. Six payload files and rollback receipt `ZZ_GRGT_Shell-1792507961084785600` verified. Native material recipes remain approximate; gameplay feedback pending. Confirmed wheels, lamps and exhaust remain unchanged; no dashboard patch included.
+
+The converter now has an automatic supported front-aero/rear-wing pipeline and an `--all-supported` developer recipe. It orchestrates existing shell/cabin, stock physics/power/gears/PI, beam-colour, audio, mechanical upgrades, factory paints and vinyl adapters, and emits per-feature coverage including explicit missing steps. A standalone automatic GR GT visual-upgrade smoke run passed; the entire all-supported recipe is not yet end-to-end validated. Case-insensitive body-owner discovery fixes missing CarBodyID inventory. 161 Python tests pass. See `AUTOMATIC_CONVERSION_PIPELINE.md`.

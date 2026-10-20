@@ -1,0 +1,24 @@
+{
+  "status": "INSTALLED_SOURCE_AERO_RUNTIME_UNPROVEN",
+  "sourceCar": 4221,
+  "targetCar": 3631,
+  "parts": [
+    "Source race front splitter",
+    "Source race rear wing"
+  ],
+  "convertedModels": 3,
+  "checkedIndexedCorners": 181056,
+  "maximumPositionErrorMetres": 0,
+  "addedDatabaseChoices": 2,
+  "addedAeroDependencies": 2,
+  "installedPayloadFiles": 6,
+  "receipt": "ZZ_GRGT_Shell-1792507961084785600",
+  "automaticVisualSmoke": "Fresh local staging run completed source conversion, exact database isolation audits and source graph assembly",
+  "pythonTestsPassed": 161,
+  "limits": [
+    "Native material approximations",
+    "Source common aero fields mapped; source-only offsets not represented",
+    "Full all-supported recipe has not been end-to-end or runtime verified",
+    "Steering, driver IK, mirrors, final displays and broader visual graph types remain open"
+  ]
+}

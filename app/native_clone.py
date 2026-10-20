@@ -9,7 +9,7 @@ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def build(a):
  out=a.output.resolve();dbpath=a.database.resolve();native=a.donor_zip.resolve();mount=a.mount.resolve()
  if out.exists():raise FileExistsError(out)
- out.mkdir(parents=True);tool=Path(__file__).parent/'tool/ModelProbe.dll';s=sqlite3.connect('file:'+dbpath.as_posix()+'?mode=ro',uri=True);s.row_factory=sqlite3.Row;donor=dict(s.execute('select * from Data_Car where Id=?',(a.donor_id,)).fetchone());dm=donor['MediaName']
+ out.mkdir(parents=True);tool=Path(getattr(a,'tool',None) or Path(__file__).parent/'tool/ModelProbe.dll');s=sqlite3.connect('file:'+dbpath.as_posix()+'?mode=ro',uri=True);s.row_factory=sqlite3.Row;donor=dict(s.execute('select * from Data_Car where Id=?',(a.donor_id,)).fetchone());dm=donor['MediaName']
  subprocess.run([sys.executable,str(Path(__file__).with_name('registration.py')),'--database',str(dbpath),'--donor-id',str(a.donor_id),'--media-name',a.media_name,'--output',str(out/'registration')],check=True,capture_output=True)
  report=json.loads((out/'registration/report.json').read_text());cid=report['new_id'];dest=out/'files/mediapc/cars'/a.media_name.lower();dest.mkdir(parents=True);expected={};tables=[r[0] for r in s.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")];d=sqlite3.connect(out/'registration/gamedbRC.staged.slt');d.row_factory=sqlite3.Row
  def cols(t):return [r[1] for r in d.execute('pragma table_info("'+t+'")')]
@@ -108,4 +108,5 @@ def build(a):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for arg in ['database','mount','donor-zip','output']:p.add_argument('--'+arg,type=Path,required=True)
+ p.add_argument('--tool',type=Path)
  p.add_argument('--donor-id',type=int,required=True);p.add_argument('--media-name',required=True);p.add_argument('--display-name',required=True);p.add_argument('--source-zip',type=Path);p.add_argument('--part');build(p.parse_args())

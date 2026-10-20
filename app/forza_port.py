@@ -77,6 +77,7 @@ def prepared_zip(path, temporary, role):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--tool',type=Path)
     p.add_argument('--database',type=Path,required=True)
     p.add_argument('--donor-id',type=int,required=True)
     p.add_argument('--media-name',required=True)
@@ -108,7 +109,7 @@ def main():
     if len(parts)>a.max_parts:p.error('Selected parts exceed --max-parts; increase explicitly')
     if not parts and not a.skip_geometry:p.error('No known safe rigid panel found; specify --part explicitly')
     dotnet=shutil.which('dotnet')
-    tool=Path(__file__).resolve().parent/'tool'/'ModelProbe.dll'
+    tool=Path(a.tool or Path(__file__).resolve().parent/'tool'/'ModelProbe.dll')
     if not a.skip_geometry and (not dotnet or not tool.is_file()):p.error('.NET runtime or ModelProbe.dll missing; install .NET 8 or use --skip-geometry')
     # Validate first, stage database using the v0.1 proven non-destructive component.
     run=[sys.executable,str(Path(__file__).resolve().parent/'registration.py'),'--database',str(db),'--donor-id',str(a.donor_id),

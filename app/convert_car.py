@@ -24,6 +24,11 @@ def choose_donor(source,target,car,override=None):
  return dict(id=row[0],media=row[1],electric=electric,reason='Tesla Model S electric baseline' if electric else 'Explicit donor' if override else 'GT86 combustion test baseline')
 
 def build(a):
+ from conversion_pipeline import configure
+ configure(a)
+ tool=Path(getattr(a,"tool",None) or Path(__file__).parent/"tool/ModelProbe.dll").resolve()
+ if not tool.is_file():raise FileNotFoundError("Built ModelProbe tool missing; supply --tool or build the application bundle")
+ if getattr(a,"auto_visual_upgrades",False) and not a.rigid_shell:raise ValueError("auto-visual-upgrades requires a converted source rigid-shell")
  if getattr(a,'thumbnail_hires_archive',None) and not getattr(a,'thumbnail_archive',None):raise ValueError('thumbnail-hires-archive requires thumbnail-archive')
  if a.source_cabin and not a.rigid_shell:raise ValueError('source-cabin requires rigid-shell')
  explicit_palette=bool(getattr(a,'adapter_plan',None) and 'palette' in json.loads(a.adapter_plan.read_text()))
@@ -55,20 +60,20 @@ def build(a):
  if getattr(a,'electric_stock',False) and not donor['electric']:raise ValueError('electric-stock requires an electric source and donor')
  if not native.is_file():raise FileNotFoundError('Native donor archive missing: '+str(native))
  part=a.part or profile['parts']['recommendedFirstPiece'];out.mkdir(parents=True);package=out/'package'
- command=[sys.executable,str(Path(__file__).with_name('native_clone.py')),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
+ command=[sys.executable,str(Path(__file__).with_name('native_clone.py')),'--tool',str(tool),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  subprocess.run(command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
- if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'thumbnail_archive',None):
+ if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'auto_visual_upgrades',False) or getattr(a,'auto_livery',False) or getattr(a,'thumbnail_archive',None):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:
   if a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
   batch=out/'rigid-parts'
-  subprocess.run([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--database',str(db),'--donor-id',str(donor['id']),'--media-name',a.media_name[:48]+'_Audit','--source-zip',str(a.source_zip.resolve()),'--donor-zip',str(native),'--output',str(batch),'--all-parts','--max-parts','512','--no-output-zip'],check=False)
+  subprocess.run([sys.executable,str(Path(__file__).with_name('forza_port.py')),'--tool',str(tool),'--database',str(db),'--donor-id',str(donor['id']),'--media-name',a.media_name[:48]+'_Audit','--source-zip',str(a.source_zip.resolve()),'--donor-zip',str(native),'--output',str(batch),'--all-parts','--max-parts','512','--no-output-zip'],check=False)
   manifest=batch/'manifest.json'
   if not manifest.is_file():raise RuntimeError('Rigid inventory failed before producing a manifest')
   own=package/'files/mediapc/cars'/a.media_name.lower();shell=out/'rigid-shell'
-  subprocess.run(['dotnet',str(Path(__file__).parent/'tool/ModelProbe.dll'),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(own/(a.media_name+'.carbin')),str(a.source_zip.resolve()),str(manifest),str(shell)],check=True)
+  subprocess.run(['dotnet',str(tool),'--stage-rigid-assembly' if a.source_cabin else '--stage-rigid-shell',str(own/(a.media_name+'.carbin')),str(a.source_zip.resolve()),str(manifest),str(shell)],check=True)
   shutil.copytree(shell/'source_shell',own/'source_shell');shutil.copy2(shell/(a.media_name+'.carbin'),own/(a.media_name+'.carbin'))
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
@@ -130,6 +135,12 @@ def build(a):
    profile['upgradeCalibration']=upgrades(source,target,car['Id'],meta['newCarId'])
   meta['upgradeCalibration']=profile['upgradeCalibration'];meta['limitations']+=profile['upgradeCalibration']['limits']
   (out/'upgrade-report.json').write_text(json.dumps(profile['upgradeCalibration'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'auto_visual_upgrades',False):
+  from automatic_visual_upgrades import stage as stage_visuals
+  profile['sourceVisualUpgrades']=stage_visuals(a.source_database,a.source_zip,staged,car['Id'],meta['newCarId'],package/'files/mediapc/cars'/a.media_name.lower(),native,tool,out/'source-visual-upgrades')
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
+  meta['sourceVisualUpgrades']=profile['sourceVisualUpgrades']
  if getattr(a,'thumbnail_archive',None):
   if not a.texture_runtime:raise ValueError('Source thumbnails require texture-runtime')
   from thumbnail_adapter import source_image
@@ -139,15 +150,21 @@ def build(a):
   with zipfile.ZipFile(template_zip,'w') as z:z.write(template,'template.swatchbin')
   profile['sourceThumbnails']=[]
   for bucket_name,archive in [('RC0',a.thumbnail_archive),('RC0HiRes',a.thumbnail_hires_archive or a.thumbnail_archive)]:
-   profile['sourceThumbnails'].append(source_image(template_zip,'template.swatchbin',archive,car['Id'],meta['newCarId'],package/'files',out/('thumbnail-'+bucket_name),Path(__file__).parent/'tool/ModelProbe.dll',a.texture_runtime,bucket_name))
+   profile['sourceThumbnails'].append(source_image(template_zip,'template.swatchbin',archive,car['Id'],meta['newCarId'],package/'files',out/('thumbnail-'+bucket_name),tool,a.texture_runtime,bucket_name))
   meta['sourceThumbnails']=profile['sourceThumbnails'];(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if factory:
   from factory_paints import stage as factory_stage
   with closing(sqlite3.connect(staged)) as target,target:
-   profile['factoryPaints']=factory_stage(a.source_zip,native,a.source_materials,mount/'media/cars/_library/Materials.zip',package/'files/mediapc/cars'/a.media_name.lower(),out/'factory-paints',Path(__file__).parent/'tool/ModelProbe.dll',target,meta['newCarId'],a.media_name)
+   profile['factoryPaints']=factory_stage(a.source_zip,native,a.source_materials,mount/'media/cars/_library/Materials.zip',package/'files/mediapc/cars'/a.media_name.lower(),out/'factory-paints',tool,target,meta['newCarId'],a.media_name)
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media']);meta['factoryPaints']=profile['factoryPaints']
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ if getattr(a,'auto_livery',False):
+  if not a.texture_runtime:raise ValueError('auto-livery requires texture-runtime')
+  from livery_adapter import stage as stage_livery
+  profile['automaticLivery']=stage_livery(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'auto-livery',tool,a.texture_runtime)
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -156,14 +173,23 @@ def build(a):
  (package/'payload.json').write_text(json.dumps(rows,indent=2))
  if getattr(a,'adapter_plan',None):
   from integrate_car import apply
-  profile['adapters']=apply(package,a.source_database,a.source_zip,json.loads(a.adapter_plan.read_text()),out/'adapters',Path(__file__).parent/'tool/ModelProbe.dll',getattr(a,'texture_runtime',None))
+  profile['adapters']=apply(package,a.source_database,a.source_zip,json.loads(a.adapter_plan.read_text()),out/'adapters',tool,getattr(a,'texture_runtime',None))
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
+ from conversion_pipeline import coverage
+ meta=json.loads((package/'package.json').read_text())
+ meta['conversionCoverage']=coverage(profile,meta)
+ (package/'package.json').write_text(json.dumps(meta,indent=2))
+ (out/'conversion-coverage.json').write_text(json.dumps(meta['conversionCoverage'],indent=2))
  subprocess.run([sys.executable,str(Path(__file__).with_name('install_package.py')),'verify','--package',str(package),'--test-root',str(root)],check=True)
  print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=meta['limitations']+['Nothing installed or launched by build']),indent=2))
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--tool',type=Path,help='Built ModelProbe DLL; packaged applications use their bundled tool')
+ p.add_argument('--all-supported',action='store_true',help='Run supported shell/cabin, stock power/geometry/PI, lights, audio, mechanical upgrades, factory paints and vinyl adapters together; remaining gaps reported explicitly')
+ p.add_argument('--auto-visual-upgrades',action='store_true',help='Convert supported source front aero/rear wing geometry, database dependencies and conditional scene branches; withhold unsupported donor choices')
+ p.add_argument('--auto-livery',action='store_true',help='Stage supported source vinyl masks and projector layout; reject unknown atlas layouts')
  p.add_argument('--source-materials',type=Path,help='Source materials archive for required full-shell factory palettes')
  p.add_argument('--skip-factory-paints',action='store_true',help='Explicitly retain donor palettes for a diagnostic conversion')
  p.add_argument('--adapter-plan',type=Path,help='Explicit palette/livery/tyre/steering integration policies; no runtime hook installation')

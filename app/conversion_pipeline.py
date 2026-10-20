@@ -1,0 +1,34 @@
+"""One supported-build recipe and explicit per-feature evidence; never implies runtime parity."""
+FEATURES=('registration','name','autoshow','geometry','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
+
+def configure(args):
+    if not getattr(args,'all_supported',False):return args
+    if getattr(args,'baseline_only',False):raise ValueError('all-supported conflicts with baseline-only')
+    for key in ('name','source_materials','texture_runtime'):
+        if not getattr(args,key,None):raise ValueError('all-supported requires '+key.replace('_','-'))
+    if getattr(args,'skip_factory_paints',False):raise ValueError('all-supported cannot skip factory paints')
+    for key in ('rigid_shell','source_cabin','auto_stock','auto_lights','auto_audio','auto_upgrades','auto_livery','auto_visual_upgrades'):setattr(args,key,True)
+    return args
+
+def coverage(profile,meta):
+    report={name:dict(status='UNIMPLEMENTED',evidence=None)for name in FEATURES}
+    def mark(name,evidence,status='STAGED_RUNTIME_UNPROVEN'):report[name]=dict(status=status,evidence=evidence)
+    mark('registration',dict(carId=meta['newCarId'],media=meta['newMedia']))
+    mark('name','Native string-table registration; explicit display-name input')
+    mark('autoshow','Native donor registration; progression eligibility remains donor-derived','PARTIAL')
+    for feature,key in [('geometry','requiredGeometry'),('powertrain','automaticStock'),('factoryColours','factoryPaints'),('audio','stockAudio'),('thumbnails','sourceThumbnails'),('mechanicalUpgrades','upgradeCalibration')]:
+        if profile.get(key):mark(feature,key,'PARTIAL' if feature=='mechanicalUpgrades' else 'STAGED_RUNTIME_UNPROVEN')
+    if profile.get('automaticStock'):
+        mark('geometry','automaticStock.geometry');mark('handling','Source compatible physics fields; native-only behavior retained','PARTIAL');mark('pi','Active semantic class interpolation; owned PI not calculated','APPROXIMATION')
+    if profile.get('rigidShell'):
+        
+        if profile['rigidShell'].get('includeInterior'):mark('interior','Rigid cabin only; no animated skin/driver IK parity','PARTIAL')
+        mark('materials','Native material recipes; source PBR parity unproven','APPROXIMATION')
+    if profile.get('projectorColour'):mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
+    if profile.get('automaticLivery'):mark('vinylMasks','automaticLivery')
+    if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
+    if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')
+    for feature in ('driver','mirrors','visualUpgrades','animations','displays'):
+        if report[feature]['status']!='UNIMPLEMENTED':continue
+        report[feature]['evidence']='Dedicated conversion and validation still required; donor retention is not source conversion'
+    return dict(schemaVersion=1,status='PARTIAL_CONVERSION_RUNTIME_UNPROVEN',features=report,complete=False,limitations=['Structural verification does not establish render/drive compatibility.','All requested features are enumerated; missing steps remain explicit.'])
