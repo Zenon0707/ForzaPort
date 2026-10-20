@@ -19,3 +19,11 @@ Export/verify/install controls stay disabled until a successful package build. E
 All backend subprocesses use `process_runner.py`, which passes CREATE_NO_WINDOW on Windows and retains captured output/errors. Frozen workers dispatch through the same EXE. Prepared model/texture/Granny resources remain external and separately supplied.
 
 189 regressions and two full sealed-package audits pass. The packaged app completed an FH5 KITT build and ZIP export. The quiet build passed startup, a real .NET inspection worker and export. No game was launched by the agent.
+
+## Portable setup and appearance
+
+Settings includes a dark-mode toggle. Appearance is saved in `ForzaPort-preferences.json` beside the executable, independently of conversion inputs. The title subtitle has been removed.
+
+The local workshop build is not yet a self-contained public converter distribution. Python and the UI are bundled; ModelProbe and its dependencies, .NET 8, Granny, and the texture runtime are external. Dependency provenance and redistribution permissions still need resolving before a public bundle. Do not distribute the private local setup file, which contains machine-specific paths.
+
+A prepared `ForzaPort-setup.json` beside the EXE loads automatically. This is saved configuration, not automatic discovery. A new user must select their own FH2/Azimuth installation, converter resources and source car archive. FH6 also needs a readable source database and source materials; thumbnails are optional. FH5 donor previews do not need a readable source database. Shared paths can be saved once; subsequent imports select a car ZIP, review its name/donor, then build, export or install separately. Source archives, databases and game runtime assets are not included. Clean-machine setup and dependency packaging remain release work.

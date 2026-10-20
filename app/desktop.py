@@ -7,11 +7,10 @@ from roster_plan import cars,plan,locate,MODES
 
 class App:
  def __init__(self,root):
-  self.root=root;root.title('ForzaPort — roster workshop');root.geometry('1100x920');self.events=queue.Queue();self.preview=None;self.busy=False;root.protocol('WM_DELETE_WINDOW',self.close)
+  self.root=root;root.title('ForzaPort');root.geometry('1100x920');self.events=queue.Queue();self.preview=None;self.busy=False;root.protocol('WM_DELETE_WINDOW',self.close)
   self.game=tk.StringVar();self.source=tk.StringVar();self.mode=tk.StringVar(value='add');self.filter=tk.StringVar();self.allcars=[]
   frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True);self.shell=frame;self.last_built=None;self.pending_package=None
   ttk.Label(frame,text='ForzaPort',font=('Segoe UI',22,'bold')).pack(anchor='w')
-  ttk.Label(frame,text='Choose cars. Build in staging. Keep a way back.').pack(anchor='w',pady=(0,12))
   self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(self.buildtab,text='Single car');self.tabs.add(roster,text='Roster preview');frame=roster
   for title,var,kind in [('FH2 folder',self.game,'folder'),('Decrypted FH6 database',self.source,'file')]:
    row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Label(row,text=title,width=25).pack(side='left');ttk.Entry(row,textvariable=var).pack(side='left',fill='x',expand=True);ttk.Button(row,text='Browse',command=lambda v=var,k=kind:self.browse(v,k)).pack(side='left')
@@ -25,8 +24,29 @@ class App:
   ttk.Button(row,text='Port roster',style='Port.TButton',command=self.port_roster).pack(side='right',padx=8)
   for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
   self.activity=ttk.Progressbar(self.shell,mode='indeterminate');self.activity.pack(fill='x',pady=(8,0));self.log=tk.Text(self.shell,height=9,wrap='word');self.log.pack(fill='both',expand=False);self.workshop();self.root.after(100,self.poll)
+  self.preferences_path=(Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent)/'ForzaPort-preferences.json'
+  try:self.dark_mode.set(json.loads(self.preferences_path.read_text(encoding='utf-8')).get('darkMode',False) is True)
+  except (OSError,ValueError):pass
+  self.apply_appearance()
   preset=Path(sys.executable).parent/'ForzaPort-setup.json'
   if getattr(sys,'frozen',False) and preset.is_file():self.load_setup(str(preset))
+ def change_appearance(self):
+  self.apply_appearance()
+  try:self.preferences_path.write_text(json.dumps({'darkMode':self.dark_mode.get()},indent=2),encoding='utf-8')
+  except OSError as e:self.write('Could not save appearance preference: '+str(e))
+ def apply_appearance(self):
+  dark=self.dark_mode.get();bg='#202124' if dark else '#f0f0f0';fg='#eeeeee' if dark else '#202124';field='#303238' if dark else '#ffffff';selected='#325d88'
+  style=ttk.Style(self.root);style.theme_use('clam')
+  style.configure('.',background=bg,foreground=fg,fieldbackground=field)
+  style.configure('TEntry',fieldbackground=field,insertcolor=fg)
+  style.configure('TCombobox',fieldbackground=field,arrowcolor=fg)
+  style.map('TCombobox',fieldbackground=[('readonly',field)],foreground=[('readonly',fg)])
+  for name in ['TButton','TCheckbutton','TRadiobutton','TNotebook.Tab']:
+   style.map(name,background=[('selected',field),('active',field)],foreground=[('disabled','#999999'),('active',fg)])
+  self.root.configure(background=bg)
+  for widget in [self.log,self.list]:widget.configure(background=field,foreground=fg,selectbackground=selected,selectforeground='#ffffff',highlightbackground=bg)
+  self.log.configure(insertbackground=fg)
+  self.root.option_add('*TCombobox*Listbox.background',field);self.root.option_add('*TCombobox*Listbox.foreground',fg)
  def browse(self,var,kind):
   v=filedialog.askdirectory() if kind=='folder' else filedialog.askopenfilename()
   if v:var.set(v)
@@ -80,6 +100,8 @@ class App:
   for label,key,kind in labels:self.build_field(frame,label,key,kind)
   row=ttk.Frame(frame);row.pack(fill='x',pady=4);ttk.Label(row,text='Native donor',width=25).pack(side='left');self.donor=tk.StringVar(value='Automatic compatible donor');self.donor_choices={};self.donor_box=ttk.Combobox(row,textvariable=self.donor,state='readonly',postcommand=self.load_donors);self.donor_box['values']=['Automatic compatible donor'];self.donor_box.pack(fill='x',expand=True)
   advanced=ttk.Frame(self.tabs,padding=12);self.tabs.add(advanced,text='Settings')
+  self.dark_mode=tk.BooleanVar(value=False)
+  ttk.Checkbutton(advanced,text='Dark mode',variable=self.dark_mode,command=self.change_appearance).pack(anchor='w',pady=6)
   ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
   ttk.Label(advanced,text='FH6 uses source data where supported. FH5 builds an experimental body/cabin preview with donor physics.',wraplength=900).pack(anchor='w',pady=6)
   for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
