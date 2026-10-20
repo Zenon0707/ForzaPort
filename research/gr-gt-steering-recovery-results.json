@@ -1,0 +1,60 @@
+{
+  "status": "INSTALLED_STEERING_RUNTIME_UNPROVEN",
+  "draws": 26,
+  "checkedCorners": 49632,
+  "maxRestPositionError": 1.365714e-07,
+  "sourcePivot": [
+    1,
+    -5.6752514e-10,
+    1.7731507e-07,
+    0,
+    -3.575405e-08,
+    0.97893137,
+    0.2041903,
+    0,
+    -1.7360433e-07,
+    -0.20419033,
+    0.97893107,
+    0,
+    -0.4076521,
+    0.6122224,
+    -0.15526557,
+    1
+  ],
+  "targetPivot": [
+    0.008984787,
+    -0.27815658,
+    0.96049374,
+    0,
+    0.99995637,
+    0.0049209897,
+    -0.007928863,
+    0,
+    -0.002521172,
+    0.96052307,
+    0.27818862,
+    0,
+    -0.4076521,
+    0.6122224,
+    -0.15526557,
+    1
+  ],
+  "limitations": [
+    "Native steering axes retained at source pivot; rotation range requires runtime test",
+    "Paddles follow the wheel; independent paddle clips not translated",
+    "Driver IK and visibility require separate validation",
+    "Native GR2 bind-plan must be applied and re-read before installation"
+  ],
+  "bindValidation": {
+    "status": "STAGED_NATIVE_BIND_REPARSED_RUNTIME_UNPROVEN",
+    "changedTypedFields": 3,
+    "bones": 47,
+    "maximumWorldMatrixError": 2.0000000000575113e-07,
+    "sourceSHA256": "2bc79840e711b99bcef4f583e21f0736afce63cb62d98263c1cbb3420222298a",
+    "outputSHA256": "9310b16d10b633c378e7cb41998bfccddb062ad3f1c2ed74d1f7270eb4886d21"
+  },
+  "receipt": "ZZ_GRGT_Shell-1792509418658360400",
+  "files": 6,
+  "testsPassed": 169,
+  "driver": "IK/seat retarget not implemented; native clips retained"
+}

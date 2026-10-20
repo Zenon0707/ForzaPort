@@ -4,6 +4,7 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==6 && args[0]=="--steering-recovery"){SteeringRecovery.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==6 && args[0]=="--source-visual-graph"){SourceVisualGraph.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==3 && args[0]=="--source-upgrade-inventory"){
  var c=new CarbinFile();using(var f=File.OpenRead(args[1]))c.Load(f);

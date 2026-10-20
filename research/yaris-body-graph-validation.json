@@ -1,0 +1,251 @@
+{
+  "status": "SOURCE_BODY_GRAPH_VALIDATED_NOT_TARGET_CONVERTED",
+  "stockBody": 3629000,
+  "bodyVariants": [
+    3629000,
+    3629001,
+    3629002
+  ],
+  "selections": [
+    {
+      "body": 3629000,
+      "category": "RearWing",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000,
+        3629001,
+        3629002,
+        3629003
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\glasschmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\taillightchmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\trunk\\wing_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629001,
+      "category": "RearWing",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000,
+        3629001,
+        3629002,
+        3629003
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\glasschmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\taillightchmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\trunk\\wing_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629002,
+      "category": "RearWing",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000,
+        3629001,
+        3629002,
+        3629003
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\glasschmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\secondarylights\\taillightchmsl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\trunk\\wing_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629000,
+      "category": "FrontBumper",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000,
+        3629001
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperf_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperfbadge_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629001,
+      "category": "FrontBumper",
+      "defaultPart": 3629100,
+      "choices": [
+        3629100
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperf_b.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperfbadge_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\towhookf_race.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\towhookf_race__slod.modelbin"
+      ]
+    },
+    {
+      "body": 3629002,
+      "category": "FrontBumper",
+      "defaultPart": 3629200,
+      "choices": [
+        3629200
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperf_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperf_c.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperf\\bumperfbadge_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629000,
+      "category": "RearBumper",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\bumperr_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\glassbumperrsidemarkers_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629001,
+      "category": "RearBumper",
+      "defaultPart": 3629100,
+      "choices": [
+        3629100
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\bumperr_b.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\glassbumperrsidemarkers_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629002,
+      "category": "RearBumper",
+      "defaultPart": 3629200,
+      "choices": [
+        3629200
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\bumperr_c.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\bumperr\\glassbumperrsidemarkers_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629000,
+      "category": "Hood",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000,
+        3629100,
+        3629200
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hood_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodliner_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodliner_a__slod.modelbin"
+      ]
+    },
+    {
+      "body": 3629001,
+      "category": "Hood",
+      "defaultPart": 3629101,
+      "choices": [
+        3629101,
+        3629001,
+        3629201
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hood_b.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodpin_race.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodpin_race__slod.modelbin"
+      ]
+    },
+    {
+      "body": 3629002,
+      "category": "Hood",
+      "defaultPart": 3629202,
+      "choices": [
+        3629202,
+        3629002,
+        3629102
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hood_c.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hood_c__slod.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodliner_c.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\hood\\hoodliner_c__slod.modelbin"
+      ]
+    },
+    {
+      "body": 3629000,
+      "category": "SideSkirts",
+      "defaultPart": 3629000,
+      "choices": [
+        3629000
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtl_a.modelbin"
+      ]
+    },
+    {
+      "body": 3629001,
+      "category": "SideSkirts",
+      "defaultPart": 3629100,
+      "choices": [
+        3629100
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtl_b.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtr_b.modelbin"
+      ]
+    },
+    {
+      "body": 3629002,
+      "category": "SideSkirts",
+      "defaultPart": 3629200,
+      "choices": [
+        3629200
+      ],
+      "sharedModels": [
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtl_a.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtl_c.modelbin",
+        "game:\\media\\cars\\toy_yarisgr_21\\scene\\exterior\\sideskirts\\skirtr_c.modelbin"
+      ]
+    },
+    {
+      "body": 3629000,
+      "category": "ChassisStiffness",
+      "defaultPart": 3629001,
+      "choices": [
+        3629001,
+        3629003
+      ],
+      "sharedModels": []
+    },
+    {
+      "body": 3629001,
+      "category": "ChassisStiffness",
+      "defaultPart": 3629101,
+      "choices": [
+        3629101,
+        3629103
+      ],
+      "sharedModels": []
+    },
+    {
+      "body": 3629002,
+      "category": "ChassisStiffness",
+      "defaultPart": 3629201,
+      "choices": [
+        3629201,
+        3629203
+      ],
+      "sharedModels": []
+    }
+  ],
+  "requiresBodyOwnerMigration": true,
+  "limits": [
+    "Source selection validation only; target body/physics allocation and full graph assembly still required."
+  ]
+}

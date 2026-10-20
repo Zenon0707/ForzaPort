@@ -16,6 +16,14 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
         scene=output/'source.carbin';scene.write_bytes(z.read(entries[0]))
     inventory_path=output/'source-inventory.json';run('--source-upgrade-inventory',scene,inventory_path)
     inventory=json.loads(inventory_path.read_text());converted={};unsupported=[]
+    from bodykit_graph import analyse
+    with sqlite3.connect(Path(source_db).resolve().as_uri()+'?mode=ro',uri=True) as source:
+        body_owners=dict(source.execute('SELECT Id,CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=?',(sid,)))
+        stock=source.execute('SELECT CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=? AND IsStock=1',(sid,)).fetchall()
+    if len(stock)!=1:raise ValueError('Ambiguous source body owner')
+    body_graph=analyse(inventory,stock[0][0],body_owners)
+    (output/'source-body-graph.json').write_text(json.dumps(body_graph,indent=2))
+    if body_graph['requiresBodyOwnerMigration']:raise NotImplementedError('Source body kits require target body/physics owner migration; source-body-graph.json records validated source selections before any target mutation')
     if inventory['ordinal']!=sid:raise ValueError('Source scene/database identity mismatch')
     for part in inventory['parts']:
         if part['type'] not in TABLES:
