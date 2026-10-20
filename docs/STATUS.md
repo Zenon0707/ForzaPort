@@ -30,3 +30,9 @@ The supplied Sesto archive parses and stages 68 models plus one scene. FH5 shado
 No game has been launched by the agent. Original FH5 files and the clean B-drive FH2 copy remain untouched. Game assets, decrypted database contents and keys are not committed.
 
 Steering diagnosis: all 26 GR GT wheel/paddle draws (49,632 indexed corners) survived but are bound to static root. Source/native steering pivots differ about 0.76 m laterally. No steering patch installed; native-controller retarget and visibility checks remain pending. See `research/gr-gt-steering-binding-results.json`.
+
+## Runtime rejection and rollback
+
+The GR GT dashboard/upgrade test crashed at game+0x155b88b (null read at 0x29). The complete 24-file package was rolled back and every original hash/absence verified. Prior wheels/lights/exhaust baseline restored; saves untouched. Dashboard remains failed and quarantined pending isolated tests. See `research/gr-gt-dashboard-crash-results.json`. Offline schema and texture checks did not establish runtime compatibility.
+
+Before public release, require a focused code review and cleanup of conversion boundaries, error handling, provenance, dependency licensing, packaging and meaningful regression tests. Prototype scripts should remain outside the supported application path; release validation must distinguish structural checks from gameplay-confirmed behavior.

@@ -1,0 +1,11 @@
+{
+  "status": "FAILED_RUNTIME_ROLLED_BACK",
+  "exception": "0xc0000005",
+  "instructionOffset": "game+0x155b88b",
+  "readAddress": "0x29",
+  "rollbackFilesVerified": 24,
+  "rootCause": "Not yet isolated; dashboard layout/material/textures and upgrade calibration were shipped together.",
+  "nextTest": "Separate dashboard and upgrade changes; compare minimal native dashboard before source layout.",
+  "saveWrites": false,
+  "agentLaunchedGame": false
+}

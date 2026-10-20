@@ -29,3 +29,7 @@ All 144 Python tests pass with temporary files located inside the writable works
 The user approved shipping the staged package. All 24 files installed and matched expected hashes; rollback receipt `ZZ_GRGT_Shell-1792505341211289700` is retained locally. No saves changed and no game launched. Dashboard/upgrade gameplay feedback is pending. PI catalogue corrections were not included.
 
 Further steering audit found all 26 original rigid draws and 49,632 indexed corners retained, but every converted draw attached to static root instead of spindle/paddle bones. Source and donor spindle positions differ about 0.76 m laterally and 0.35 m longitudinally. This is a concrete ownership/pivot defect; it does not establish the complete cause of missing cockpit visibility. A bounded native steering-branch retarget and visibility audit are needed before the next animation patch. No steering files were changed during this audit.
+
+## Runtime rejection
+
+The user's test crashed. The entire 24-file dashboard/upgrade package was rolled back, with all pre-install hashes or file absences verified. The previous working visuals are restored. The source dashboard is not runtime-compatible merely because its controls/bindings appear in native layouts. The faulting instruction dereferences a null object at offset 0x29; the surrounding routine does not by itself establish which changed resource caused it. Isolate material, minimal native layout, source layout and upgrade changes before another combined deployment.
