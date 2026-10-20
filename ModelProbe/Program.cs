@@ -9,6 +9,7 @@ if(args.Length==5 && args[0]=="--native-window-recovery"){NativeWindowRecovery.B
 if(args.Length==5 && args[0]=="--native-lamp-recovery"){NativeLampRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==5 && args[0]=="--native-front-lamp-recovery"){NativeLampRecovery.Build(args[1],args[2],args[3],args[4],true);return 0;}
 if(args.Length==1 && args[0]=="--test-native-surface-guards"){NativeLampRecovery.Test();return 0;}
+if(args.Length==2 && args[0]=="--lamp-feedback-plan"){LampFeedbackRecovery.Stage(args[1]);return 0;}
 if(args.Length==1 && args[0]=="--test-preview-materials"){PreviewMaterials.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-skin-bindpose"){SkinBindPose.Test();return 0;}
 if(args.Length==5 && args[0]=="--skin-bindpose-probe"){PartProbe.Build(args[1],args[2],args[3],args[4],true);return 0;}

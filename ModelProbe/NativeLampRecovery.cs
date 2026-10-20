@@ -3,13 +3,13 @@ using System.Text.Json;
 using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 public static class NativeLampRecovery {
-static int? NativeState(object value,string rel)=>value is int state?state switch{15 or 17=>17,0=>0,32=>32,70 when rel.Contains("headlight",StringComparison.OrdinalIgnoreCase)||rel.Contains("taillight",StringComparison.OrdinalIgnoreCase)=>rel.Contains("lightl_",StringComparison.OrdinalIgnoreCase)?21:rel.Contains("lightr_",StringComparison.OrdinalIgnoreCase)?20:null,_=>null}:null;
+static int? NativeState(object value,string rel)=>value is int state?state switch{15 or 17=>17,0=>0,32=>32,1 when rel.Contains("taillight",StringComparison.OrdinalIgnoreCase)=>1,_=>null}:null;
 public static void Test(){
- if(NativeState(70,"headlightL_a.modelbin")!=21||NativeState(70,"taillightR_a.modelbin")!=20)throw new Exception("Indicator side mapping");
- foreach(var path in new[]{"taillightC_a.modelbin","wingMirrorL_a.modelbin","bumperRSidemarkers_a.modelbin"})if(NativeState(70,path)!=null)throw new Exception("Ambiguous indicator accepted");
+ if(NativeState(1,"taillightC_a.modelbin")!=1)throw new Exception("Explicit reverse mapping");
+ foreach(var path in new[]{"headlightL_a.modelbin","taillightR_a.modelbin","taillightC_a.modelbin","wingMirrorL_a.modelbin","bumperRSidemarkers_a.modelbin"})if(NativeState(70,path)!=null)throw new Exception("Masked multifunction state accepted as an indicator");
  foreach(var value in new object[]{1,13,69,71,"17"})if(NativeState(value,"headlightL_a.modelbin")!=null)throw new Exception("Unknown role accepted");
  foreach(var path in new[]{"../escape.modelbin","/escape.modelbin","C:/escape.modelbin","scene\\..\\escape.modelbin"}){bool rejected=false;try{NativeWindowRecovery.SafeRelative(path);}catch(InvalidDataException){rejected=true;}if(!rejected)throw new Exception("Unsafe source path accepted");}
- Console.WriteLine("PASS: side-specific indicator, unknown-role rejection and unsafe-source-path guards");
+ Console.WriteLine("PASS: explicit reverse, multifunction-state rejection and unsafe-source-path guards");
 }
 static string Shader(MaterialBlob m)=>m.Bundle?.Blobs.OfType<MaterialResourceBlob>().FirstOrDefault()?.Path.Replace('/','\\').ToLowerInvariant()??"";
 static IEnumerable<ShaderParameter> Params(MaterialBlob m)=>m.Bundle?.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters)??Enumerable.Empty<ShaderParameter>();

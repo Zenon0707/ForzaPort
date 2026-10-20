@@ -1,0 +1,37 @@
+{
+  "status": "STAGED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "summary": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "models": 1,
+      "geometryUnchanged": true,
+      "untargetedBlobsPreserved": true,
+      "missingVisibleInputs": 0,
+      "installed": false
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "models": 5,
+      "geometryUnchanged": true,
+      "untargetedBlobsPreserved": true,
+      "missingVisibleInputs": 0,
+      "installed": false
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "models": 1,
+      "geometryUnchanged": true,
+      "untargetedBlobsPreserved": true,
+      "missingVisibleInputs": 0,
+      "installed": false
+    }
+  ],
+  "nativeChannelMismatchRejectedBeforeWriting": true,
+  "gameLaunched": false,
+  "liveFilesChanged": false,
+  "regressions": 133,
+  "limitations": [
+    "Audi reverse material selection remains a hypothesis",
+    "GR GT mirror indicators only; other masked indicators unresolved"
+  ]
+}
