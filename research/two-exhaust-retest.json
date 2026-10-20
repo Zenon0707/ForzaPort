@@ -1,0 +1,23 @@
+{
+  "status": "INSTALLED_TWO_EXHAUST_RETEST_RUNTIME_UNPROVEN",
+  "baselineLoadingConfirmedByUser": true,
+  "changes": [
+    "GR GT fixed source exhaust",
+    "Porsche fixed source exhaust"
+  ],
+  "installs": [
+    {
+      "media": "ZZ_GRGT_Shell",
+      "files": 3,
+      "backupsVerified": true
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "files": 3,
+      "backupsVerified": true
+    }
+  ],
+  "otherExperimentsRemainRolledBack": true,
+  "gameLaunched": false,
+  "savesChanged": false
+}

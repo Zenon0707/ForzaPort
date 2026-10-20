@@ -156,6 +156,7 @@
   "research/native-surface-recovery-results.json",
   "research/reference-comparison-results.json",
   "research/trace_native_offsets.py",
+  "research/two-exhaust-retest.json",
   "research/visual-followup-results.json",
   "runtime/extra-options/BUILD.md",
   "runtime/extra-options/FORZAPORT-NOTES.md",
