@@ -12,6 +12,10 @@ The requested importer/wheel-tools comparison is complete as an offline investig
 
 ## Wheel-shop packaging repair — 20 October
 
+User retest: Audi moving stock wheels remain absent after repurchase and glass remains incorrect. Porsche wheels pass; its lights and animations remain missing. The archive-path repair did not resolve the stock rendering issue.
+
+A separate offline Audi LOD diagnostic reuses six retained LOD3 draws for the missing LOD4/5 flags. All 33 mesh audit records retain their bounds, index counts, material and bone bindings; only those six LOD flags differ. This is a staged hypothesis test, not an installed fix or motion-shader conversion. No Porsche assets are changed by this diagnostic.
+
 The converter now packages wheel AO textures under `Textures/AO`, matching the MIT importer reference. Two small asset-only repairs were installed in the C-drive development copy for Audi and Porsche, with guarded backups. Archive entry payloads are byte-identical; only AO entry paths changed. Yaris already uses the correct paths. No database, scene, geometry or texture encoding changed. This does not fix or validate the separate stock-wheel rendering path. All 124 automated tests pass. Glass, stock-wheel visibility, lights and animation remain unresolved. The unlicensed CLI source is not included in this patch.
 
 ## Latest upgrade pass

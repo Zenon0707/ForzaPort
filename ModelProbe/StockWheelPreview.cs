@@ -5,6 +5,27 @@ using ForzaTools.Bundles.Blobs;
 
 public static class StockWheelPreview
 {
+    // Explicit diagnostic only: reuse the lowest retained rigid LOD where removal
+    // of unsupported blur draws left holes. Does not translate motion shaders.
+    public static void StageLodFallback(string input,string output){
+        if(Directory.Exists(output))throw new IOException("Output exists");
+        var model=new Bundle();using(var f=File.OpenRead(input))model.Load(f);
+        var meshes=model.Blobs.OfType<MeshBlob>().ToArray();
+        if(meshes.Length==0||meshes.Any(m=>m.SkinningElementsCount!=0))throw new InvalidDataException("Rigid wheel required");
+        int coverage=meshes.Aggregate(0,(bits,m)=>bits|m.LODFlags),missing=0x7f&~coverage;
+        if(coverage!=0x1f||missing!=0x60)throw new InvalidDataException("Diagnostic requires exactly the known LOD4/5 gap");
+        int lowest=Enumerable.Range(0,7).Where(i=>(coverage&(1<<i))!=0).DefaultIfEmpty(-1).Max();
+        if(lowest<0)throw new InvalidDataException("No retained LOD");
+        var selected=meshes.Where(m=>(m.LODFlags&(1<<lowest))!=0).ToArray();
+        if(!selected.Any(m=>m.IsNotShadow))throw new InvalidDataException("No visible fallback draw");
+        foreach(var m in selected)m.LODFlags=checked((ushort)(m.LODFlags|missing));
+        MaterialBindings.Validate(model);Directory.CreateDirectory(output);
+        using(var f=File.Create(Path.Combine(output,"wheel.modelbin")))model.SerializeConverted(f);
+        var check=new Bundle();using(var f=File.OpenRead(Path.Combine(output,"wheel.modelbin")))check.Load(f);
+        MaterialBindings.Validate(check);
+        if(check.Blobs.OfType<MeshBlob>().Count()!=meshes.Length||check.Blobs.OfType<MeshBlob>().Aggregate(0,(bits,m)=>bits|m.LODFlags)!=0x7f)throw new InvalidDataException("LOD fallback readback failed");
+        File.WriteAllText(Path.Combine(output,"lod-fallback.json"),JsonSerializer.Serialize(new{status="STAGED_DIAGNOSTIC_RUNTIME_UNPROVEN",coverageBefore=coverage,missingFlags=missing,fallbackFlag=1<<lowest,changedDraws=selected.Length,meshCount=meshes.Length,limitations="Only LOD selection flags changed; no motion shader or texture correction. Static low-detail fallback may remain sharp in motion."},new JsonSerializerOptions{WriteIndented=true}));
+    }
     public static void RemapSkeleton(Bundle source,Bundle target,SkeletonBlob native){
         var sourceSkeleton=source.Blobs.OfType<SkeletonBlob>().Single();var sm=source.Blobs.OfType<MeshBlob>().ToArray();var tm=target.Blobs.OfType<MeshBlob>().ToArray();
         if(sm.Length!=tm.Length)throw new InvalidDataException("Wheel remap requires original mesh correspondence");
