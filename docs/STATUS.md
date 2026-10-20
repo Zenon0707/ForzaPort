@@ -36,3 +36,7 @@ Steering diagnosis: all 26 GR GT wheel/paddle draws (49,632 indexed corners) sur
 The GR GT dashboard/upgrade test crashed at game+0x155b88b (null read at 0x29). The complete 24-file package was rolled back and every original hash/absence verified. Prior wheels/lights/exhaust baseline restored; saves untouched. Dashboard remains failed and quarantined pending isolated tests. See `research/gr-gt-dashboard-crash-results.json`. Offline schema and texture checks did not establish runtime compatibility.
 
 Before public release, require a focused code review and cleanup of conversion boundaries, error handling, provenance, dependency licensing, packaging and meaningful regression tests. Prototype scripts should remain outside the supported application path; release validation must distinguish structural checks from gameplay-confirmed behavior.
+
+## Current isolated test: GR GT upgrades only
+
+User requested smaller imports after the dashboard crash. Installed only the upgrade-calibration database (one payload); all 23 visual file states from before the failed dashboard test were reverified unchanged. The audit identifies 12 changed rows across antisway front/rear, engine camshaft, spring/damper and tyre compound tables. Existing supported choices only; runtime test pending. Rollback receipt `ZZ_GRGT_Shell-1792505957083467900`. No dashboard/material/model/animation changes included. See `research/gr-gt-upgrades-only-results.json`.

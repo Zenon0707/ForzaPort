@@ -1,0 +1,25 @@
+{
+  "status": "INSTALLED_UPGRADES_ONLY_RUNTIME_UNPROVEN",
+  "carId": 3631,
+  "files": 1,
+  "changedRows": {
+    "List_UpgradeAntiSwayFront": 2,
+    "List_UpgradeAntiSwayRear": 2,
+    "List_UpgradeEngineCamshaft": 2,
+    "List_UpgradeSpringDamper": 3,
+    "List_UpgradeTireCompound": 3
+  },
+  "visualBaselineStatesVerified": 23,
+  "databaseMatchesFailedCombinedBuild": true,
+  "receipt": "ZZ_GRGT_Shell-1792505957083467900",
+  "test": [
+    "Enter and drive the GR GT before opening upgrades.",
+    "Browse existing upgrades, then fit one choice at a time and drive.",
+    "Report whether a crash occurs before upgrade selection or after a specific part."
+  ],
+  "limitations": [
+    "Existing mechanical choices only; missing/ambiguous source tiers retain their native choice and are reported.",
+    "No new menus, body kits, source visual upgrades, generic drift runtime, rear steering or selectable spacers.",
+    "Native-only physics fields retained; exact source suspension/differential behavior is not claimed."
+  ]
+}
