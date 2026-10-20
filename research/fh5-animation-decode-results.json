@@ -1,0 +1,17 @@
+{
+  "status": "OFFLINE_DECODE_AND_PARSE_ONLY",
+  "decoderReference": "https://github.com/eiz/pybg3",
+  "decoderCommit": "3b02e59bb4484c27e49e51ee9d83e8a9d09df4ed",
+  "license": "MIT; source remains in local research checkout, not bundled",
+  "skeletonBones": 95,
+  "clips": 13,
+  "transformTracks": 38,
+  "clipCompression": "0 (uncompressed)",
+  "skeletonCompression": "4 (BitKnit2)",
+  "limitations": [
+    "No game launch or installation.",
+    "Source curves and controller semantics have not been retargeted or validated in FH2.",
+    "FH6 compression and controller compatibility require equivalent source animation samples.",
+    "Whole-roster conversion is not implemented; Port roster currently opens a readiness review."
+  ]
+}

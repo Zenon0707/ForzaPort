@@ -4,9 +4,9 @@ The new development frontend puts supported operations behind a desktop form. Th
 
 ## User workflow
 
-1. Open ForzaPort.exe and choose **Build a car**.
+1. Open ForzaPort.exe. **Roster** is the default page; **One car** handles individual imports. The large **Port roster** button currently reviews readiness and explicitly reports that bulk conversion is incomplete. It does not install a roster.
 2. Choose **Inspect archive** for FH5/FH6 model inspection without a source database, or **Build FH6 package** for the supported database-backed conversion pipeline.
-3. Browse to your source archive, new output folder and locally prepared ModelProbe DLL. For a package build, also choose a readable source database, FH2 test folder, source materials and texture runtime. Enter the in-game name and new car identity. The donor dropdown reads native cars from the selected game database; automatic compatible donor selection is the default.
+3. Configure shared paths in **Settings**, then save your setup. On **One car**, choose the source ZIP and review the suggested in-game name. ZIP selection generates a new identity and a fresh output folder automatically. Both remain editable in Settings. For package builds, Settings needs a readable source database, FH2 test folder, source materials and texture runtime. The donor dropdown reads native cars from the selected game database; automatic compatible donor selection is the default.
 4. Review the request, then run it. Processing runs in a background worker. Results and remaining feature gaps appear in the log. **Open results folder** opens the generated reports.
 5. After a successful package build, **Verify built package** and **Install built package** are separate actions. Installation remains guarded by game-closed and baseline-hash checks and creates rollback receipts. **Undo installation** uses a selected receipt.
 

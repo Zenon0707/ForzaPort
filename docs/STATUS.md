@@ -68,3 +68,12 @@ Six asset files installed and hash-verified with receipt `ZZ_GRGT_Shell-17925094
 A new local Windows EXE preview now provides guided archive inspection and supported FH6 package-build forms, native donor selection, saved setups, feature reports and separate verify/install/undo controls. Background workers function in the packaged EXE; UI startup, KITT inspection and nested native-registration worker tests passed. 175 Python tests pass. The public release remains the older desktop preview; the source checkout requires separately prepared conversion resources. See `WORKSHOP_FRONTEND.md`.
 
 FH5 KITT archive: 129 models and one scene convert; 2,556,657 indexed rest positions verified with zero error. Scanner models exposed shared packed positions with different per-draw transforms; split streams now preserve their geometry. Source has 13 animation clips and 24 interior models. No KITT installed. The FH5 database is unavailable, and animation compression format4 currently fails decoding. The staged donor scaffold is not a playable completed conversion. See `research/fh5-kitt-trial-results.json`.
+
+
+## Roster-first workshop and FH5 animation decoding
+
+The local v2 workshop defaults to Roster, provides a prominent Port roster readiness action, and moves conversion resources and advanced identity/output controls into Settings. Single-car ZIP selection suggests a name and allocates a fresh build path. Bulk roster conversion remains incomplete: the button explicitly reports this rather than invoking the single-car installer repeatedly against conflicting database baselines.
+
+Offline KITT animation investigation successfully decoded the BitKnit2 skeleton using a locally compiled MIT pybg3 reference decoder: 95 bones parse. All 13 uncompressed motion clips parse, yielding 38 transform tracks. These are decode/parse results, not proof of FH2 playback. Bone retargeting and controller semantics remain. The previous inference that the clips themselves needed BitKnit decoding was incorrect; their sections use compression 0. No game assets, decoder binaries or third-party source were added to this repository.
+
+175 regression tests and source/frozen UI startup passed. Local EXE: outputs/ForzaPort-Workshop-v2/ForzaPort.exe. No game launched or live installation changed.

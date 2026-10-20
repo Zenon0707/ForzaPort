@@ -11,8 +11,8 @@ class App:
   self.game=tk.StringVar();self.source=tk.StringVar();self.mode=tk.StringVar(value='add');self.filter=tk.StringVar();self.allcars=[]
   frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True);self.shell=frame;self.last_built=None;self.pending_package=None
   ttk.Label(frame,text='ForzaPort',font=('Segoe UI',22,'bold')).pack(anchor='w')
-  ttk.Label(frame,text='Plan your roster, review a package, and undo recorded installations.').pack(anchor='w',pady=(0,12))
-  self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(self.buildtab,text='Build a car');self.tabs.add(roster,text='Roster planning');frame=roster
+  ttk.Label(frame,text='Choose cars. Build in staging. Keep a way back.').pack(anchor='w',pady=(0,12))
+  self.tabs=ttk.Notebook(frame);self.tabs.pack(fill='both',expand=True);self.buildtab=ttk.Frame(self.tabs,padding=8);roster=ttk.Frame(self.tabs,padding=8);self.tabs.add(roster,text='Roster');self.tabs.add(self.buildtab,text='One car');frame=roster
   for title,var,kind in [('FH2 folder',self.game,'folder'),('Decrypted FH6 database',self.source,'file')]:
    row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Label(row,text=title,width=25).pack(side='left');ttk.Entry(row,textvariable=var).pack(side='left',fill='x',expand=True);ttk.Button(row,text='Browse',command=lambda v=var,k=kind:self.browse(v,k)).pack(side='left')
   row=ttk.Frame(frame);row.pack(fill='x',pady=10)
@@ -21,6 +21,8 @@ class App:
   row=ttk.Frame(frame);row.pack(fill='x',pady=8);ttk.Button(row,text='Scan source cars',command=self.scan).pack(side='left');ttk.Entry(row,textvariable=self.filter).pack(side='left',fill='x',expand=True,padx=8);ttk.Button(row,text='Select all shown',command=lambda:self.list.selection_set(0,'end')).pack(side='left')
   self.list=tk.Listbox(frame,selectmode='extended',exportselection=False,height=12);self.list.pack(fill='both',expand=True);self.filter.trace_add('write',lambda *_:self.refresh())
   row=ttk.Frame(frame);row.pack(fill='x',pady=8)
+  ttk.Style().configure('Port.TButton',font=('Segoe UI',18,'bold'),padding=(24,14))
+  ttk.Button(row,text='Port roster',style='Port.TButton',command=self.port_roster).pack(side='right',padx=8)
   for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
   self.activity=ttk.Progressbar(self.shell,mode='indeterminate');self.activity.pack(fill='x',pady=(8,0));self.log=tk.Text(self.shell,height=9,wrap='word');self.log.pack(fill='both',expand=False);self.workshop();self.root.after(100,self.poll)
  def browse(self,var,kind):
@@ -41,6 +43,15 @@ class App:
   def run():
    self.preview=plan(self.game.get(),self.source.get(),[self.shown[i]['media'] for i in self.list.curselection()],self.mode.get());self.write(json.dumps({k:v for k,v in self.preview.items() if k!='operations'},indent=2))
   self.guard(run)
+ def port_roster(self):
+  # A roster plan is deliberately not passed to the single-package installer.
+  self.preview_roster()
+  if not self.preview:return
+  messagebox.showinfo('Roster conversion — readiness review',
+   str(self.preview['selectedCars'])+' cars selected.\n\n'+
+   'Bulk conversion is still being implemented. No cars have been ported or installed. '+
+   'Use One car to build a supported package now, or export this roster plan.\n\n'+
+   'The bulk pipeline must allocate unique IDs and compose one cumulative database before it can safely install a roster.')
  def export(self):
   self.preview_roster()
   if not self.preview:return
@@ -63,10 +74,12 @@ class App:
   for value,label in [('inspect','Inspect archive'),('build','Build FH6 package')]:ttk.Radiobutton(row,text=label,variable=self.buildvars['mode'],value=value).pack(side='left',padx=8)
   ttk.Label(row,text='Source game').pack(side='left',padx=(30,6));ttk.Combobox(row,textvariable=self.buildvars['sourceGame'],values=['FH5','FH6'],state='readonly',width=8).pack(side='left')
   ttk.Label(frame,text='Inspection works without a database. Playable FH5 imports are still in development.').pack(anchor='w',pady=4)
-  labels=[('Source car ZIP','archive','file'),('FH2 game folder','game','folder'),('Readable source database','database','file'),('Name shown in game','name',None),('New car identity','media',None),('New build folder','output','new')]
+  labels=[('Source car ZIP','archive','file'),('Name shown in game','name',None)]
   for label,key,kind in labels:self.build_field(frame,label,key,kind)
   row=ttk.Frame(frame);row.pack(fill='x',pady=4);ttk.Label(row,text='Native donor',width=25).pack(side='left');self.donor=tk.StringVar(value='Automatic compatible donor');self.donor_choices={};self.donor_box=ttk.Combobox(row,textvariable=self.donor,state='readonly',postcommand=self.load_donors);self.donor_box['values']=['Automatic compatible donor'];self.donor_box.pack(fill='x',expand=True)
-  advanced=ttk.LabelFrame(frame,text='Conversion resources',padding=8);advanced.pack(fill='x',pady=8)
+  advanced=ttk.Frame(self.tabs,padding=12);self.tabs.add(advanced,text='Settings')
+  ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
+  for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
   for label,key,kind in [('ModelProbe tool DLL','tool','file'),('Source materials ZIP','materials','file'),('Texture runtime folder','runtime','folder'),('Source thumbnail ZIP (optional)','thumbnails','file')]:self.build_field(advanced,label,key,kind)
   ttk.Label(frame,text='Builds stay in a new folder. Review the result before choosing Install; Undo uses a saved receipt.',wraplength=950).pack(anchor='w',pady=6)
   row=ttk.Frame(frame);row.pack(fill='x',pady=6)
@@ -111,10 +124,15 @@ class App:
   else:value=filedialog.askdirectory() if kind=='folder' else filedialog.askopenfilename()
   if value:
    self.buildvars[key].set(value)
-   if key=='archive' and not self.buildvars['media'].get():
+   if key=='archive':
     import re
     self.buildvars['media'].set(('FP_'+re.sub('[^A-Za-z0-9_]','_',Path(value).stem))[:64])
+    self.buildvars['name'].set(Path(value).stem.replace('_',' '))
+    import datetime
+    parent=Path.home()/'Documents'/'ForzaPort Builds';parent.mkdir(parents=True,exist_ok=True)
+    self.buildvars['output'].set(str(parent/(Path(value).stem+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
  def load_donors(self):
+  if not self.game.get().strip():return
   try:
    from workshop_request import donors
    self.donor_choices={str(r['year'])+' '+r['media']+' ['+str(r['id'])+']':r['id'] for r in donors(self.game.get())};self.donor_box['values']=['Automatic compatible donor',*self.donor_choices]
