@@ -1,0 +1,45 @@
+{
+  "status": "INSTALLED_HASH_AND_BACKUP_VERIFIED_RUNTIME_UNPROVEN",
+  "filesVerified": 12,
+  "gameLaunched": false,
+  "databaseUnchanged": true,
+  "checks": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "files": 6,
+      "checks": {
+        "wheelAliases": 4,
+        "diagnostic": {
+          "status": "AUDIT_EQUIVALENT_EXCEPT_SIX_LOD_FLAGS",
+          "meshCount": 33,
+          "changedDrawIndices": [
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        }
+      }
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "files": 3,
+      "checks": {
+        "sourcePositionErrorMetres": 0,
+        "existingSceneBindingsPreserved": 82,
+        "addedModels": 1
+      }
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "files": 3,
+      "checks": {
+        "sourcePositionErrorMetres": 0,
+        "existingSceneBindingsPreserved": 85,
+        "addedModels": 1
+      }
+    }
+  ]
+}

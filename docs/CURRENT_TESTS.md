@@ -12,9 +12,19 @@ The requested importer/wheel-tools comparison is complete as an offline investig
 
 ## Wheel-shop packaging repair — 20 October
 
+### Installed offline-validated follow-up
+
+With user authorization, the Audi LOD diagnostic and fixed source exhaust models for GR GT and Porsche were installed in the C-drive test copy. No game was launched. Twelve payload files passed installation hash checks and have guarded rollback receipts. All 124 regression tests and the bounded skin-decoding self-test pass.
+
+- Audi: four car-owned wheel aliases and the car/library archives now carry the LOD4/5 fallback. The six changed draw flags reuse existing LOD3 meshes. This remains a rendering hypothesis, not a proven moving-wheel repair.
+- GR GT: added the source exhaust as a fixed rest-pose attachment. All 82 prior scene bindings are preserved; 37,542 indexed corners match source positions with zero measured error.
+- Porsche: added its source exhaust as a fixed rest-pose attachment. All 85 prior scene bindings are preserved; 17,988 indexed corners match source positions with zero measured error.
+
+Neither exhaust has animated flex. The changes preserve database, physics, palettes and existing lighting. Glass was inspected but not patched: Audi exterior and interior panes still use the generic `gls_clear` approximation. A role-specific native window contract remains to be validated. Porsche lights and animation remain incomplete. User tests should cover moving Audi wheels and exhaust visibility on GR GT/Porsche; in-game fit and material appearance remain unverified.
+
 User retest: Audi moving stock wheels remain absent after repurchase and glass remains incorrect. Porsche wheels pass; its lights and animations remain missing. The archive-path repair did not resolve the stock rendering issue.
 
-A separate offline Audi LOD diagnostic reuses six retained LOD3 draws for the missing LOD4/5 flags. All 33 mesh audit records retain their bounds, index counts, material and bone bindings; only those six LOD flags differ. This is a staged hypothesis test, not an installed fix or motion-shader conversion. No Porsche assets are changed by this diagnostic.
+A separate Audi LOD diagnostic reuses six retained LOD3 draws for the missing LOD4/5 flags. All 33 mesh audit records retain their bounds, index counts, material and bone bindings; only those six LOD flags differ. It was subsequently installed as the follow-up above; it remains a hypothesis test, not a motion-shader conversion. The wheel diagnostic does not change Porsche wheels.
 
 The converter now packages wheel AO textures under `Textures/AO`, matching the MIT importer reference. Two small asset-only repairs were installed in the C-drive development copy for Audi and Porsche, with guarded backups. Archive entry payloads are byte-identical; only AO entry paths changed. Yaris already uses the correct paths. No database, scene, geometry or texture encoding changed. This does not fix or validate the separate stock-wheel rendering path. All 124 automated tests pass. Glass, stock-wheel visibility, lights and animation remain unresolved. The unlicensed CLI source is not included in this patch.
 
