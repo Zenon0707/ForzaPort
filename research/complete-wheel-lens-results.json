@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "status": "SUPERSEDED_AFTER_RUNTIME_FEEDBACK",
   "installs": [
     {
       "media": "ZZ_EtronGT_21",
@@ -200,5 +200,12 @@
     "Wheel visibility and finish require user test",
     "GR GT front lamps require user test; emission channels preserved",
     "No new cockpit or animation fix installed"
-  ]
+  ],
+  "runtimeFeedback": [
+    "GR GT wheel motion confirmed; finish still wrong",
+    "Audi inserts green",
+    "GR GT DRLs work; forced main lamps and brakes missing",
+    "Audi lightbar glitches at speed"
+  ],
+  "supersededBy": "flat-wheel-lamp-role-results.json"
 }

@@ -3,11 +3,12 @@ using System.Text.Json;
 using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 public static class NativeLampRecovery {
-static int? NativeState(object value,string rel)=>value is int state?state switch{17=>17,0=>0,32=>32,1 when rel.Contains("taillight",StringComparison.OrdinalIgnoreCase)=>1,_=>null}:null;
+static int? NativeState(object value,string rel)=>value is int state?state switch{17=>17,0=>0,1 when rel.Contains("taillight",StringComparison.OrdinalIgnoreCase)=>1,_=>null}:null;
 public static void Test(){
  if(NativeState(1,"taillightC_a.modelbin")!=1)throw new Exception("Explicit reverse mapping");
+ if(NativeState(32,"taillightC_a.modelbin")!=null)throw new Exception("Source32 blindly treated as native running32");
  foreach(var path in new[]{"headlightL_a.modelbin","taillightR_a.modelbin","taillightC_a.modelbin","wingMirrorL_a.modelbin","bumperRSidemarkers_a.modelbin"})if(NativeState(70,path)!=null)throw new Exception("Masked multifunction state accepted as an indicator");
- foreach(var value in new object[]{1,13,15,69,71,"17"})if(NativeState(value,"headlightL_a.modelbin")!=null)throw new Exception("Unknown or donor-dependent role accepted");
+ foreach(var value in new object[]{1,13,15,32,69,71,"17"})if(NativeState(value,"headlightL_a.modelbin")!=null)throw new Exception("Unknown or donor-dependent role accepted");
  foreach(var path in new[]{"../escape.modelbin","/escape.modelbin","C:/escape.modelbin","scene\\..\\escape.modelbin"}){bool rejected=false;try{NativeWindowRecovery.SafeRelative(path);}catch(InvalidDataException){rejected=true;}if(!rejected)throw new Exception("Unsafe source path accepted");}
  Console.WriteLine("PASS: explicit reverse, multifunction-state rejection and unsafe-source-path guards");
 }

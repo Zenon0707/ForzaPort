@@ -1,3 +1,5 @@
+Latest follow-up: GR GT DRLs and reverse are user-confirmed, but brake lights and forced main projectors fail. Native GT86 DRL15 and projector17 are separate roles. The current installed test and Audi bar LOD mismatch are documented in [neutral finish and lamp-role tests](FLAT_WHEELS_AND_LAMP_ROLES.md). Earlier staged/installed notes below are historical.
+
 # Lighting feedback follow-up — staged, not installed
 
 User confirmed normal loading, GR GT exhaust, Audi glass and front lamps, and GR GT/Porsche rear lamp improvements. Audi reverse is missing too; the earlier statement that all Audi lamps worked was corrected. GR GT front lamps, indicators and reverse lights remain incomplete. The pale Audi centre lightbar is a surface/finish issue separate from its working emission channels. Audi moving-wheel fallback has not received explicit confirmation in this feedback.

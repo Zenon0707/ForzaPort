@@ -1,0 +1,86 @@
+{
+  "status": "INSTALLED_OFFLINE_VERIFIED_RUNTIME_UNPROVEN",
+  "installs": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "payloadAndBackupHashesVerified": 7,
+      "untargetedFilesPreserved": true,
+      "archiveMatchesLoose": true
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "payloadAndBackupHashesVerified": 10,
+      "untargetedFilesPreserved": true,
+      "archiveMatchesLoose": true
+    }
+  ],
+  "modelsWithNoMissingVisibleShaderInputs": 8,
+  "invalidFlatTemplateRejected": true,
+  "rejectedColourRecipeDisabled": true,
+  "flatFinishReadbackIdempotent": true,
+  "genericSource32GuessDisabled": true,
+  "databaseUnchanged": true,
+  "gameLaunched": false,
+  "wheels": {
+    "audi": {
+      "status": "STAGED_NEUTRAL_RIM_FINISH_RUNTIME_UNPROVEN",
+      "draws": 51,
+      "flattenedMaterialIds": [
+        8,
+        7,
+        11,
+        3,
+        2,
+        4,
+        10,
+        6,
+        5
+      ],
+      "nativeShader": "game:\\media\\cars\\_library\\materials\\wheelmaterials\\aluminum_machined_satin.materialbin",
+      "geometryUnchanged": true,
+      "morphStateUnchanged": true,
+      "blurMaterialsPreserved": true,
+      "limitations": "Rim finish flattened to native satin; coloured inserts, carbon detail and badges intentionally lost. This does not merge geometry or remove wheel morphs."
+    },
+    "gr": {
+      "status": "STAGED_NEUTRAL_RIM_FINISH_RUNTIME_UNPROVEN",
+      "draws": 56,
+      "flattenedMaterialIds": [
+        5,
+        7,
+        9,
+        12,
+        13,
+        3,
+        4,
+        10,
+        11,
+        6,
+        2
+      ],
+      "nativeShader": "game:\\media\\cars\\_library\\materials\\wheelmaterials\\aluminum_machined_satin.materialbin",
+      "geometryUnchanged": true,
+      "morphStateUnchanged": true,
+      "blurMaterialsPreserved": true,
+      "limitations": "Rim finish flattened to native satin; coloured inserts, carbon detail and badges intentionally lost. This does not merge geometry or remove wheel morphs."
+    }
+  },
+  "lighting": {
+    "grgt": {
+      "drlChannelPreserved": 15,
+      "projectorChannel": 17,
+      "brakeChannel": 0,
+      "reverseChannelPreserved": 1
+    },
+    "audi": {
+      "lightbarRunningChannel": 32,
+      "lightbarColour": "native red at every emitter LOD",
+      "coverLODs": "0 through 2 only; unchanged"
+    }
+  },
+  "limitations": [
+    "Runtime rendering and light activation still need user testing",
+    "Native rim finish intentionally loses source colour and detail",
+    "No geometry, physics, database, animations or saves changed"
+  ]
+}

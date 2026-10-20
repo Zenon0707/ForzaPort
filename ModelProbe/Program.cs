@@ -4,6 +4,7 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==5 && args[0]=="--wheel-flat-finish"){WheelFinishRecovery.Flatten(args[1],args[2],short.Parse(args[3]),args[4]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-finish-recovery"){WheelFinishRecovery.Stage(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==6 && args[0]=="--stage-bindpose-part"){SkinBindPose.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==5 && args[0]=="--native-window-recovery"){NativeWindowRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
