@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_OFFLINE_VERIFIED_RUNTIME_UNPROVEN",
+  "status": "RUNTIME_REJECTED_ROLLED_BACK",
   "receiptCount": 4,
   "backupRowsVerified": 16,
   "livePathsVerified": 15,
@@ -19,5 +19,7 @@
     "Stock wheel diagnostic only; runtime disappearance not proven fixed",
     "Motion blur and morph-driven width/profile changes disabled",
     "No animation fix included"
-  ]
+  ],
+  "userFeedback": "Rims render much too small within tyres; morph removal is unsuitable for the stock-wheel path",
+  "supersededBy": "complete-wheel-lens-results.json"
 }

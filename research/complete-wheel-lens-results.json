@@ -1,0 +1,204 @@
+{
+  "status": "INSTALLED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "installs": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "payloadAndBackupHashesVerified": 6,
+      "untargetedDependenciesUnchanged": true,
+      "archiveMatchesLoose": true
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "payloadAndBackupHashesVerified": 7,
+      "untargetedDependenciesUnchanged": true,
+      "archiveMatchesLoose": true
+    }
+  ],
+  "rejectedMorphDiagnosticRolledBack": true,
+  "invalidLensRejectedBeforeOutput": true,
+  "partialWheelRejectedBeforeOutput": true,
+  "visibleShaderInputsMissing": 0,
+  "databaseUnchanged": true,
+  "gameLaunched": false,
+  "wheels": {
+    "audi": {
+      "status": "STAGED_COMPLETE_WHEEL_RUNTIME_UNPROVEN",
+      "draws": 51,
+      "geometryUnchanged": true,
+      "morphBuffersUnchanged": true,
+      "sourceNormalSamples": 15140,
+      "maximumSourceNormalComponentError": 0.00028055906,
+      "sourceNormalTolerance": 0.001,
+      "materials": [
+        {
+          "id": 9,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\blackhole.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\backfacinggeo.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native wheel cavity material"
+        },
+        {
+          "id": 0,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\wheelblur_lip.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native stock-wheel blur material; original proxy geometry and morphs retained"
+        },
+        {
+          "id": 1,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\wheelblur.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native stock-wheel blur material; original proxy geometry and morphs retained"
+        },
+        {
+          "id": 8,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.780161,
+            0.639954,
+            0.556111,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 7,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.780161,
+            0.639954,
+            0.556111,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 3,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.6239604,
+            0.6307572,
+            0.6038274,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 2,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.6239604,
+            0.6307572,
+            0.6038274,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 10,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.5583404,
+            0.5583404,
+            0.5583404,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 5,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.0700229,
+            0.374518,
+            0.0349413,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        }
+      ],
+      "limitations": "Native finish approximation; no exact source multilayer shading or verified runtime blur/visibility"
+    },
+    "gr": {
+      "status": "STAGED_COMPLETE_WHEEL_RUNTIME_UNPROVEN",
+      "draws": 56,
+      "geometryUnchanged": true,
+      "morphBuffersUnchanged": true,
+      "sourceNormalSamples": 14869,
+      "maximumSourceNormalComponentError": 0.00032123923,
+      "sourceNormalTolerance": 0.001,
+      "materials": [
+        {
+          "id": 8,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\blackframe.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\backfacinggeo.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native wheel cavity material"
+        },
+        {
+          "id": 0,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\wheelblur_lip.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native stock-wheel blur material; original proxy geometry and morphs retained"
+        },
+        {
+          "id": 1,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\specialcase\\wheelblur.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "sourceBaseColour": null,
+          "reason": "Native stock-wheel blur material; original proxy geometry and morphs retained"
+        },
+        {
+          "id": 9,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.01680738,
+            0.01680738,
+            0.01680738,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 3,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.1274377,
+            0.1274377,
+            0.1274377,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        },
+        {
+          "id": 4,
+          "source": "game:\\media\\cars\\_library\\materials\\_fmnext\\wheel\\wheelpaint.materialbin",
+          "target": "game:\\media\\cars\\_library\\materials\\basematerials\\metalpainted_001.materialbin",
+          "sourceBaseColour": [
+            0.1274377,
+            0.1274377,
+            0.1274377,
+            1.0
+          ],
+          "reason": "Source wheel base colour with native wheel-used painted-metal finish; flake/clearcoat approximated"
+        }
+      ],
+      "limitations": "Native finish approximation; no exact source multilayer shading or verified runtime blur/visibility"
+    }
+  },
+  "limitations": [
+    "Wheel visibility and finish require user test",
+    "GR GT front lamps require user test; emission channels preserved",
+    "No new cockpit or animation fix installed"
+  ]
+}

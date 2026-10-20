@@ -1,5 +1,7 @@
 # Audi static stock-wheel motion diagnostic
 
+**Runtime rejected and rolled back:** the user observed severely undersized rims inside the tyres. Retaining the named channels did not preserve the expected wheel dimensions once per-draw morphs were removed. Do not reinstall this diagnostic. The next test restores complete morph/blur geometry; see [complete wheel and lens recovery](COMPLETE_WHEEL_LENS_RECOVERY.md).
+
 The user still reports disappearing Audi wheels while moving after the LOD fallback. Lighting feedback changes were installed first, with separate receipts. The game was not opened by the agent.
 
 ## Read-only findings
