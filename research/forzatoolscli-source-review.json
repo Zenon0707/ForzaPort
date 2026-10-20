@@ -1,0 +1,30 @@
+{
+  "status": "AUDITED_MATERIAL_SUBSET_TESTED_NO_INSTALL",
+  "sourceArchive": "ForzaToolsCli_patched (1).zip",
+  "sha256": "b37018fc28780d8464345c71150a9b6e964265f9dd4ac183ad3c28139ab27545",
+  "downloadedExecutablesExecuted": false,
+  "subsetHarness": "Own .NET8 entry point allowing selftest and roundtrip only; four inspected Fix*.cs files compiled without original project/Program/build scripts.",
+  "goldenTests": {
+    "chrome": "BYTE_IDENTICAL",
+    "chrome_satin": "BYTE_IDENTICAL",
+    "otherFourPairs": "Differ; roughness texture parameters dropped in this fixture context. Acceptance only requires the two chrome pairs."
+  },
+  "roundtrips": {
+    "suppliedReferenceCar": "90/90",
+    "currentAudi": "207/207"
+  },
+  "geometry": "Original source Program calls real external ForzaTech Studio geometry services, which are not supplied by this ZIP. Source-only standalone build is incomplete.",
+  "stubs": [
+    "Swatchbin detection/metadata",
+    "GameAssetDatabase lookups",
+    "CustomZipFile entry enumeration/extraction",
+    "PathConversionService empty"
+  ],
+  "limits": [
+    "Original executable behavior not independently reproduced.",
+    "No end-to-end FH6->FH3->FH2 conversion performed; FH3 library inputs are not available in the reviewed package.",
+    "No full source-project build, TexConv launch, game install, or binary patch.",
+    "Shader/texture substitution and parameter deletion prevent treating zero unresolved references as visual equivalence.",
+    "No license file supplied; code/test assets not copied into public source repo."
+  ]
+}

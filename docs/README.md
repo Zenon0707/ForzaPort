@@ -9,6 +9,8 @@
 
 - [Existing importer/wheel tools comparison and garage-capacity research](EXISTING_TOOLS_REVIEW.md)
 
+- [FH3 CLI source review and offline tests](FH3_CLI_REVIEW.md)
+
 ## Converter implementation
 
 - [Integration and explicit adapters](INTEGRATION.md)
