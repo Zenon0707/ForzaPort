@@ -26,11 +26,13 @@ def finalize(files,media,donor):
  wheel_archive=files/'mediapc/cars/_library/scene/wheels'/(media+'.zip');wheel_archive.parent.mkdir(parents=True,exist_ok=True)
  entries={}
  for p in wheels+[p for p in root.rglob('*.swatchbin') if 'wheel' in p.name.lower() and 'ao' in p.name.lower()]:
-  key=p.name.lower()
-  if key in entries and entries[key].read_bytes()!=p.read_bytes():raise ValueError('Conflicting wheel archive entry: '+p.name)
-  entries.setdefault(key,p)
+  # Wheel-shop AO lookup uses this directory, unlike car-owned stock assets.
+  archive_path=('Textures/AO/' if p.suffix.lower()=='.swatchbin' else '')+p.name
+  key=archive_path.lower()
+  if key in entries and entries[key][0].read_bytes()!=p.read_bytes():raise ValueError('Conflicting wheel archive entry: '+p.name)
+  entries.setdefault(key,(p,archive_path))
  with zipfile.ZipFile(wheel_archive,'w',zipfile.ZIP_DEFLATED) as z:
-  for p in entries.values():z.write(p,p.name)
+  for p,archive_path in entries.values():z.write(p,archive_path)
  archive=files/'mediapc/cars'/(media+'.zip')
  with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
   for p in sorted(root.rglob('*')):

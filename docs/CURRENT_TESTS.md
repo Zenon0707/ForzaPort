@@ -10,6 +10,10 @@ The user confirmed that the e-tron loads after the motor-identity repair and tha
 
 The requested importer/wheel-tools comparison is complete as an offline investigation. No additional live files or binaries were changed. Native controls and staged shader/layout trials are documented in [the existing-tools review](EXISTING_TOOLS_REVIEW.md). No garage-capacity patch is enabled.
 
+## Wheel-shop packaging repair — 20 October
+
+The converter now packages wheel AO textures under `Textures/AO`, matching the MIT importer reference. Two small asset-only repairs were installed in the C-drive development copy for Audi and Porsche, with guarded backups. Archive entry payloads are byte-identical; only AO entry paths changed. Yaris already uses the correct paths. No database, scene, geometry or texture encoding changed. This does not fix or validate the separate stock-wheel rendering path. All 124 automated tests pass. Glass, stock-wheel visibility, lights and animation remain unresolved. The unlicensed CLI source is not included in this patch.
+
 ## Latest upgrade pass
 
 The four own entries now have supported source upgrade calibrations: 190 existing mechanical choices and 18 tyre choices. Existing IDs and unsupported tiers are retained. The Porsche now has its source 2023 thumbnail and a dark rough-plastic wing-trim approximation. Seven changed payload files and their available backups were hash verified. No new lighting or rear-steering behavior was enabled in this pass.
