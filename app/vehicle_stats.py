@@ -7,15 +7,8 @@ def adapt(s,t,sid,tid):
  if any(isinstance(x,float) and not math.isfinite(x) for x in v.values()):raise ValueError('Nonfinite showroom statistics')
  policy=None
  if 'ClassID' in a and 'ClassID' in b:
-  def bands(c):
-   cols=[r[1]for r in c.execute('pragma table_info(CarClasses)')]
-   rows=[dict(r)for r in c.execute('select * from CarClasses')]
-   label=next(k for k in cols if any(isinstance(r[k],str) and r[k].startswith('CLASS_') for r in rows))
-   # Verified schema exposes one real-valued upper performance boundary.
-   limit=next(k for k in cols if 'REAL' in next(r[2]for r in c.execute('pragma table_info(CarClasses)')if r[1]==k) and all(isinstance(r[k],(int,float)) and 0<r[k]<2 for r in rows))
-   return rows,cols[0],label,limit
-  sr,sk,sl,sb=bands(s);tr,tk,tl,tb=bands(t);sc=next(r for r in sr if r[sk]==a['ClassID']);tc=next(r for r in tr if r[tl]==sc[sl]);lo=max([r[sb] for r in sr if r[sb]<sc[sb]]or[0]);native_lo=max([r[tb]for r in tr if r[tb]<tc[tb]]or[0]);fraction=(a['PerformanceIndex']-lo)/(sc[sb]-lo)
-  if not 0<=fraction<=1:raise ValueError('Source performance index outside declared class')
-  v.update(ClassID=tc[tk],PerformanceIndex=native_lo+fraction*(tc[tb]-native_lo));policy='Source class label retained; relative position mapped into native band. This is an approximation, not a simulated FH2 PI.'
+  from pi_diagnostics import classes,translate
+  translated=translate(classes(s),classes(t),a['ClassID'],a['PerformanceIndex'])
+  v.update(ClassID=translated['classId'],PerformanceIndex=translated['rawPI']);policy=translated['policy']
  if v:t.execute('update Data_Car set '+','.join('"'+k+'"=?'for k in v)+' where Id=?',list(v.values())+[tid])
  return dict(fields=v,classPolicy=policy,limits='Source showroom statistics are cached source figures, not an FH2 physics benchmark.')

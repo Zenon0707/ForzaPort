@@ -1,0 +1,452 @@
+{
+  "status": "OFFLINE_ONLY_NO_LIVE_DATABASE_OR_SAVE_WRITES",
+  "cars": [
+    {
+      "source": {
+        "id": 3629,
+        "mediaName": "TOY_YarisGR_21",
+        "classId": 2,
+        "rawPI": 0.4611,
+        "sourceCachedDisplayPI": 558
+      },
+      "installedCatalogue": {
+        "id": 3629,
+        "mediaName": "ZZ_RegistrationProbe_95",
+        "classId": 2,
+        "rawPI": 0.59852288,
+        "sourceCachedDisplayPI": null
+      },
+      "translatedTarget": {
+        "classId": 2,
+        "classLabel": "CLASS_B",
+        "rawPI": 0.5782559324577862,
+        "policy": "Relative position within active semantic class; cached approximation, not simulated PI"
+      },
+      "translationError": null,
+      "observations": {
+        "catalogueDisplayPI": 680,
+        "ownedDisplayPI": 647,
+        "ownedClass": "B",
+        "origin": "user report"
+      },
+      "runtimeCalculatedRawPI": null,
+      "sourceClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.2874,
+          "maxDisplay": 400,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.4003,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.5069,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.6058,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.7012,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.7931,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_R",
+          "upper": 0.8862,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        }
+      ],
+      "targetClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.4345,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.525628,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.6179,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.748432,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.846368,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.997086,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_R",
+          "upper": 1.1,
+          "maxDisplay": 999,
+          "active": false
+        }
+      ],
+      "limitations": [
+        "Observed display PI is not a measured runtime raw PI.",
+        "Garage and catalogue have separate cached fields; this report does not recompute physics or edit saves.",
+        "A semantic class mapping cannot guarantee the owned car remains in that class."
+      ]
+    },
+    {
+      "source": {
+        "id": 3781,
+        "mediaName": "POR_911GT3RS_23",
+        "classId": 4,
+        "rawPI": 0.6608,
+        "sourceCachedDisplayPI": 758
+      },
+      "installedCatalogue": {
+        "id": 3633,
+        "mediaName": "ZZ_GT3RS_23",
+        "classId": 4,
+        "rawPI": 0.8048940545073375,
+        "sourceCachedDisplayPI": null
+      },
+      "translatedTarget": {
+        "classId": 4,
+        "classLabel": "CLASS_S1",
+        "rawPI": 0.8048940545073375,
+        "policy": "Relative position within active semantic class; cached approximation, not simulated PI"
+      },
+      "translationError": null,
+      "observations": {
+        "ownedClass": "S2",
+        "ownedDisplayPI": null,
+        "origin": "user reports low S2; exact number unavailable"
+      },
+      "runtimeCalculatedRawPI": null,
+      "sourceClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.2874,
+          "maxDisplay": 400,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.4003,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.5069,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.6058,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.7012,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.7931,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_R",
+          "upper": 0.8862,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        }
+      ],
+      "targetClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.4345,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.525628,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.6179,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.748432,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.846368,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.997086,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_R",
+          "upper": 1.1,
+          "maxDisplay": 999,
+          "active": false
+        }
+      ],
+      "limitations": [
+        "Observed display PI is not a measured runtime raw PI.",
+        "Garage and catalogue have separate cached fields; this report does not recompute physics or edit saves.",
+        "A semantic class mapping cannot guarantee the owned car remains in that class."
+      ]
+    },
+    {
+      "source": {
+        "id": 4221,
+        "mediaName": "TOY_Scallop_26",
+        "classId": 4,
+        "rawPI": 0.6735,
+        "sourceCachedDisplayPI": 771
+      },
+      "installedCatalogue": {
+        "id": 3631,
+        "mediaName": "ZZ_GRGT_Shell",
+        "classId": 4,
+        "rawPI": 0.8179316561844864,
+        "sourceCachedDisplayPI": null
+      },
+      "translatedTarget": {
+        "classId": 4,
+        "classLabel": "CLASS_S1",
+        "rawPI": 0.8179316561844864,
+        "policy": "Relative position within active semantic class; cached approximation, not simulated PI"
+      },
+      "translationError": null,
+      "observations": {},
+      "runtimeCalculatedRawPI": null,
+      "sourceClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.2874,
+          "maxDisplay": 400,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.4003,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.5069,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.6058,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.7012,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.7931,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_R",
+          "upper": 0.8862,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        }
+      ],
+      "targetClasses": [
+        {
+          "id": 0,
+          "label": "CLASS_D",
+          "upper": 0.4345,
+          "maxDisplay": 500,
+          "active": true
+        },
+        {
+          "id": 1,
+          "label": "CLASS_C",
+          "upper": 0.525628,
+          "maxDisplay": 600,
+          "active": true
+        },
+        {
+          "id": 2,
+          "label": "CLASS_B",
+          "upper": 0.6179,
+          "maxDisplay": 700,
+          "active": true
+        },
+        {
+          "id": 3,
+          "label": "CLASS_A",
+          "upper": 0.748432,
+          "maxDisplay": 800,
+          "active": true
+        },
+        {
+          "id": 4,
+          "label": "CLASS_S1",
+          "upper": 0.846368,
+          "maxDisplay": 900,
+          "active": true
+        },
+        {
+          "id": 5,
+          "label": "CLASS_S2",
+          "upper": 0.997086,
+          "maxDisplay": 998,
+          "active": true
+        },
+        {
+          "id": 6,
+          "label": "CLASS_X",
+          "upper": 1.0,
+          "maxDisplay": 999,
+          "active": true
+        },
+        {
+          "id": 7,
+          "label": "CLASS_R",
+          "upper": 1.1,
+          "maxDisplay": 999,
+          "active": false
+        }
+      ],
+      "limitations": [
+        "Observed display PI is not a measured runtime raw PI.",
+        "Garage and catalogue have separate cached fields; this report does not recompute physics or edit saves.",
+        "A semantic class mapping cannot guarantee the owned car remains in that class."
+      ]
+    }
+  ]
+}

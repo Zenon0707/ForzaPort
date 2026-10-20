@@ -4,18 +4,24 @@ This page describes local development, not the older downloadable desktop releas
 
 ## Installed and waiting for gameplay feedback
 
-- Audi and GR GT rims now use a native matte-black finish. Every nonmaterial wheel blob is byte-identical; no geometry, morph, LOD or animation edits. Prior coloured/metallic/satin attempts were not satisfactory.
+- User confirmed Audi and GR GT matte-black rims work and look much better. Every nonmaterial wheel blob is byte-identical; no geometry, morph, LOD or animation edits. Prior coloured/metallic/satin attempts were not satisfactory.
 - GR GT main rear bar/outline is running channel32; smaller side regions are brake0. Overlapping indicators deferred by request. Working front lamps and reverse preserved.
 - Fourteen files and rollback backups verified; database unchanged. [Test details](MATTE_WHEELS_AND_REAR_REGIONS.md).
 
 ## Latest user confirmations and open problems
 
 - GR GT front lamps now work; preserve their separate DRL15/projector17 roles.
-- GR GT wheel motion works; finish still failed before this matte test.
-- Audi glass, front lamps, two-speed EV operation and thumbnail previously passed; wheel finish remains under investigation.
+- GR GT wheel motion and latest matte finish are user-confirmed.
+- Audi glass, front lamps, two-speed EV operation and thumbnail previously passed; latest matte wheel finish is now user-confirmed.
 - GR GT/Porsche corrected exhausts load/render. Porsche cockpit fidelity, complete upgrades and animations remain open.
 - Yaris factory colours/vinyl/carbon and tested steering restoration remain the working baseline.
 - ForzaPort is not an unattended arbitrary-car converter. Desktop UI installs/undoes sealed packages but does not build full conversions.
+
+## Current staged GR GT work
+
+Priority is GR GT dials, lights, upgrades and cockpit. A native-compatible source dashboard layout, 19 roundtrip-verified textures, screen material and existing-tier upgrade calibration are sealed in a local 24-file package. Not installed or runtime-confirmed. Steering/animation retarget and complete source-only upgrade coverage remain unfinished. Confirmed wheels and front lights are preserved. [Details](GR_GT_COMPLETION_AND_PI.md).
+
+PI investigation is offline only. A tested guard now refuses mapping FH6 R into FH2's hidden beyond-X R band. Porsche catalogue is already S1; its reported owned S2 is a separate unresolved rating path. No live DB/save writes.
 
 ## FH5 investigation — staged only
 
