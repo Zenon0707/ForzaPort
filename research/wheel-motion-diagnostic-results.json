@@ -1,0 +1,23 @@
+{
+  "status": "INSTALLED_OFFLINE_VERIFIED_RUNTIME_UNPROVEN",
+  "receiptCount": 4,
+  "backupRowsVerified": 16,
+  "livePathsVerified": 15,
+  "databaseUnchanged": true,
+  "untargetedWheelDependenciesUnchanged": true,
+  "gameLaunched": false,
+  "evidence": {
+    "retainedDraws": 33,
+    "retainedDrawMorphCountBefore": 2,
+    "removedMorphBuffers": 3,
+    "bufferCountBefore": 8,
+    "bufferCountAfter": 5,
+    "namedControllerChannelsPreserved": true,
+    "positionsAndIndicesUnchanged": true
+  },
+  "limitations": [
+    "Stock wheel diagnostic only; runtime disappearance not proven fixed",
+    "Motion blur and morph-driven width/profile changes disabled",
+    "No animation fix included"
+  ]
+}

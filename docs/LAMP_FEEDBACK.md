@@ -12,7 +12,7 @@ User confirmed normal loading, GR GT exhaust, Audi glass and front lamps, and GR
 
 ## Converter policy
 
-The generic emitter adapter now accepts explicit tail reverse state 1 and refuses to assume that source multifunction state 70 is an indicator merely from a left/right filename. Known donor exceptions use a reviewed override plan rather than silently changing every lamp. The older 15/17 generic approximation still requires donor-specific review; it is not universal state equivalence.
+The generic emitter adapter now accepts explicit tail reverse state 1 and refuses to assume that source multifunction state 70 is an indicator merely from a left/right filename. Known donor exceptions use a reviewed override plan rather than silently changing every lamp. It also no longer silently maps source 15 to native 17: channel 15 requires donor-specific review and an override. Remaining channel assumptions are not universal state equivalence.
 
 `--lamp-feedback-plan PLAN_JSON` stages explicit material/donor overrides into a fresh directory. Native template channel is checked against the plan. Duplicate targets, unsafe paths, missing material IDs and mismatched donor channels are refused. Geometry buffers and all untargeted blobs are checked before and after readback. The lens override is restricted to the reviewed clear-to-red transition. This is a development staging command, not automatic masked-light translation.
 

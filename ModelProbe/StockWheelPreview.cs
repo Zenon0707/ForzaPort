@@ -5,6 +5,20 @@ using ForzaTools.Bundles.Blobs;
 
 public static class StockWheelPreview
 {
+    public static void StageRestPose(string input,string output){
+        if(Directory.Exists(output))throw new IOException("Fresh output required");var b=new Bundle();using(var f=File.OpenRead(input))b.Load(f);MaterialBindings.Validate(b);
+        var meshes=b.Blobs.OfType<MeshBlob>().ToArray();if(meshes.Length==0||meshes.Any(m=>m.SkinningElementsCount!=0))throw new InvalidDataException("Rigid wheel required");
+        if(!b.Blobs.OfType<MorphBufferBlob>().Any()||!meshes.Any(m=>m.MorphTargetCount>0))throw new InvalidDataException("No retained morph state to disable");
+        // Keep the named controller channels for the stock-wheel animation lookup,
+        // but detach these draws from their morph buffers.
+        var geometry=NativeWindowRecovery.Geometry(b);int removed=b.Blobs.RemoveAll(v=>v is MorphBufferBlob);
+        foreach(var mesh in meshes){mesh.MorphTargetCount=0;mesh.MorphDataBufferIndex=-1;mesh.IsMorphDamage=false;}
+        foreach(var header in b.Blobs.OfType<ModelBlob>())header.BuffersCount=checked((ushort)b.Blobs.Count(v=>v is VertexBufferBlob||v is IndexBufferBlob||v is MorphBufferBlob||v is SkinBufferBlob));
+        MaterialBindings.Validate(b);Directory.CreateDirectory(output);var path=Path.Combine(output,"wheel.modelbin");using(var f=File.Create(path))b.SerializeConverted(f);
+        var check=new Bundle();using(var f=File.OpenRead(path))check.Load(f);MaterialBindings.Validate(check);
+        if(check.Blobs.OfType<MeshBlob>().Count()!=meshes.Length||check.Blobs.OfType<MeshBlob>().Any(m=>m.MorphTargetCount!=0||m.MorphDataBufferIndex!=-1)||check.Blobs.Any(v=>v is MorphBufferBlob)||NativeWindowRecovery.Geometry(check)!=geometry)throw new InvalidDataException("Rest-pose readback differs");
+        File.WriteAllText(Path.Combine(output,"rest-pose-report.json"),JsonSerializer.Serialize(new{status="STAGED_STATIC_MORPH_DIAGNOSTIC_RUNTIME_UNPROVEN",draws=meshes.Length,removedMorphBlobs=removed,positionAndIndexBuffersUnchanged=true,limitations="Static stock wheel only; motion blur and morph-driven width/profile adjustments disabled. Does not prove engine visibility at speed."},new JsonSerializerOptions{WriteIndented=true}));
+    }
     // Explicit diagnostic only: reuse the lowest retained rigid LOD where removal
     // of unsupported blur draws left holes. Does not translate motion shaders.
     public static void StageLodFallback(string input,string output){

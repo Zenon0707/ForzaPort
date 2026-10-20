@@ -4,6 +4,8 @@ On 19 October 2026, the development C-drive test installation received the 2023 
 
 ## Latest repair and retest
 
+At user authorization, the staged lighting feedback patches are now installed (10 payload files), followed by a separate six-file Audi static-wheel morph diagnostic. Stock wheel draws no longer use morph buffers; named controller channels and base geometry are preserved. Test stock wheels stopped/moving before wheel-width/profile upgrades. The donor-channel finding is retained and generic 15-to-17 guessing is disabled. See [wheel diagnostic](WHEEL_MOTION_DIAGNOSTIC.md) and [honest converter readiness](CONVERTER_READINESS.md). No game was launched.
+
 Latest feedback confirms loading, GR GT exhaust, Audi glass/front lamps and GR GT/Porsche rear lamp improvements. Reverse remains missing on all three, indicators remain incomplete, GR GT front lamps fail and Audi lightbar surface is pale. Seven-model follow-up is staged only, with native shader/header checks and preservation of working materials. See [lighting feedback and limitations](LAMP_FEEDBACK.md). No additional live installation occurred in this pass.
 
 User confirmed corrected Porsche exhaust loads and renders. At their request, the remaining fixes are installed together in fresh packages: corrected GR GT exhaust, Audi role-specific glass/front emission/wheel LOD fallback, and partial GR GT/Porsche emission. The working Porsche exhaust is preserved. All 38 installed payload and backup hashes pass; database and unaffected dependencies are preserved. This combined pass awaits gameplay testing. Animation and projected beams remain unresolved.

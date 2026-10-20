@@ -5,6 +5,13 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTools.Bundles.Metadata;
 public static class WheelAudit {
+public static void Motion(string input,string output){
+ var rows=new List<object>();
+ void Inspect(Stream f,string name){var b=new Bundle();b.Load(f);rows.Add(new{file=name,headers=b.Blobs.OfType<ModelBlob>().Select(h=>new{h.MeshCount,h.BuffersCount,h.VertexLayoutCount,h.LODFlags,h.MinLOD,h.MaxLOD}),morphNames=b.Blobs.OfType<MorphBlob>().SelectMany(m=>m.Strings),morphBuffers=b.Blobs.OfType<MorphBufferBlob>().Select(m=>new{id=m.Metadatas.OfType<IdentifierMetadata>().Single().Id,m.VersionMajor,m.VersionMinor,m.Header.Length,m.Header.Stride,m.Header.SubElementCount,format=(int)m.Header.Format,hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(m.Header.GetRawData()))}),meshes=b.Blobs.OfType<MeshBlob>().Select(m=>new{names=m.Metadatas.OfType<NameMetadata>().Select(n=>n.Name),m.MaterialId,m.LODFlags,m.RigidBoneIndex,m.MorphDataBufferIndex,m.MorphTargetCount,m.IsMorphDamage,m.SourceMeshIndex,m.SkinningDataBufferIndex,m.SkinningElementsCount,m.IsNotShadow,m.IsOpaque,m.IsTransparent,m.IndexCount,m.VertexLayoutIndex})});}
+ if(input.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)){using var z=ZipFile.OpenRead(input);foreach(var e in z.Entries.Where(e=>e.FullName.EndsWith("_wheel_LF.modelbin",StringComparison.OrdinalIgnoreCase)||e.FullName.EndsWith("_wheelLF.modelbin",StringComparison.OrdinalIgnoreCase))){using var ms=new MemoryStream();using(var f=e.Open())f.CopyTo(ms);ms.Position=0;Inspect(ms,e.FullName);}}
+ else{using var f=File.OpenRead(input);Inspect(f,input);}
+ File.WriteAllText(output,JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));
+}
 public static void Run(string input,string output){
 var rows=new List<object>();
 void Inspect(Stream stream,string name){var b=new Bundle();b.Load(stream);var sk=b.Blobs.OfType<SkeletonBlob>().Single();var vb=b.Blobs.OfType<VertexBufferBlob>().ToDictionary(v=>(int)v.Metadatas.OfType<IdentifierMetadata>().Single().Id);var ib=b.Blobs.OfType<IndexBufferBlob>().ToDictionary(v=>(int)v.Metadatas.OfType<IdentifierMetadata>().Single().Id);
