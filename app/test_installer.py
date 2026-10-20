@@ -64,6 +64,20 @@ class InstallerTests(unittest.TestCase):
   with app.target_lock(self.root),self.assertRaises(FileExistsError):self.run_mode('install')
  def test_path_escape_refused(self):
   with self.assertRaises(ValueError):app.allowed('../outside','ZZ_TEST',2)
+ def test_stale_model_header_blocks_install_before_mutation(self):
+  from test_model_contract import bundle
+  target=self.files/'mediapc/cars/zz_test/exhaust.modelbin';target.write_bytes(bundle([b'Modl',b'Mesh',b'VerB'],(1,3,0,0)))
+  rows=json.loads((self.package/'payload.json').read_text());rows.append(dict(path=target.relative_to(self.files).as_posix(),sha256=app.sha(target)));(self.package/'payload.json').write_text(json.dumps(rows))
+  with self.assertRaisesRegex(ValueError,'header counts'):self.run_mode('install')
+  self.assertEqual(self.db.read_bytes(),self.before);self.assertEqual(self.receipts(),[])
+ def test_stale_archived_model_header_blocks_install(self):
+  import zipfile
+  from test_model_contract import bundle
+  target=self.files/'mediapc/cars/ZZ_TEST.zip'
+  with zipfile.ZipFile(target,'w') as z:z.writestr('exhaust.modelbin',bundle([b'Modl',b'Mesh',b'VerB'],(1,3,0,0)))
+  rows=json.loads((self.package/'payload.json').read_text());rows.append(dict(path=target.relative_to(self.files).as_posix(),sha256=app.sha(target)));(self.package/'payload.json').write_text(json.dumps(rows))
+  with self.assertRaisesRegex(ValueError,'header counts'):self.run_mode('install')
+  self.assertEqual(self.db.read_bytes(),self.before);self.assertEqual(self.receipts(),[])
 class AssetUpdateTests(InstallerTests):
  def prepare_update(self):
   self.run_mode('install')

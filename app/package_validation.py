@@ -89,4 +89,7 @@ def validate(package):
      elif key.startswith('AffectCurve'):
       if c.execute('select count(*) from List_TireAffectCurve where AffectCurveID=?',(value,)).fetchone()[0]!=1:raise ValueError('Missing tyre affect curve')
     tyres+=1
+ from model_contract import validate_payload_model
+ for row in rows:
+  if row['path'].replace('\\','/').lower().startswith('mediapc/cars/'):validate_payload_model(files/row['path'])
  return dict(status='STATIC_VALIDATION_PASSED_RUNTIME_UNVERIFIED',payloadFiles=len(rows),ownAssets=len(loose),tyreChoices=tyres,externalCarReferences=sorted(donor_refs),donorCarryovers=sorted(donor_refs),limits=['Binary scene/material parsing and source-model fidelity require ModelProbe and runtime checks','External/native library references are reported, not claimed to be source conversions'])

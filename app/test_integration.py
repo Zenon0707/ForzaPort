@@ -53,7 +53,8 @@ class TyreTests(unittest.TestCase):
 class PackageValidationTests(unittest.TestCase):
  def setUp(self):
   t=tempfile.TemporaryDirectory();self.addCleanup(t.cleanup);self.p=Path(t.name);self.files=self.p/'files';self.own=self.files/'mediapc/cars/zz_test';self.own.mkdir(parents=True)
-  (self.own/'ZZ_TEST.carbin').write_bytes(b'scene');(self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(b'wheel')
+  from test_model_contract import bundle
+  (self.own/'ZZ_TEST.carbin').write_bytes(b'scene');(self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(bundle([b'Modl'],(0,0,0,0)))
   db=self.files/'mediapc/stripped/gamedbRC.slt';db.parent.mkdir(parents=True)
   with closing(sqlite3.connect(db)) as c,c:c.execute('create table Data_Car(Id INT,MediaName TEXT)');c.execute("insert into Data_Car values(1,'ZZ_TEST')")
   (self.p/'package.json').write_text(json.dumps(dict(newMedia='ZZ_TEST',newCarId=1)))
@@ -71,7 +72,8 @@ class PackageValidationTests(unittest.TestCase):
   (self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(b'game:\\media\\cars\\OTHER\\texture.swatchbin\0');finalize(self.files,'ZZ_TEST','DONOR');self.seal()
   with self.assertRaisesRegex(ValueError,'Undeclared external'):validate(self.p)
  def test_binary_string_trailing_bytes_ignored(self):
-  (self.own/'texture.swatchbin').write_bytes(b'texture');(self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(b'game:\\media\\cars\\zz_test\\texture.swatchbin*.\x7f\0');finalize(self.files,'ZZ_TEST','DONOR');self.seal();validate(self.p)
+  from test_model_contract import bundle
+  (self.own/'texture.swatchbin').write_bytes(b'texture');(self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(bundle([b'Modl'],(0,0,0,0))+b'game:\\media\\cars\\zz_test\\texture.swatchbin*.\x7f\0');finalize(self.files,'ZZ_TEST','DONOR');self.seal();validate(self.p)
  def test_missing_texture_refused(self):
   (self.own/'ZZ_TEST_wheelLF.modelbin').write_bytes(b'game:\\media\\cars\\zz_test\\missing.swatchbin\0');finalize(self.files,'ZZ_TEST','DONOR');self.seal()
   with self.assertRaisesRegex(ValueError,'Missing own asset'):validate(self.p)

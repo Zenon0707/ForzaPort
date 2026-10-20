@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_TWO_EXHAUST_RETEST_RUNTIME_UNPROVEN",
+  "status": "ROLLED_BACK_AFTER_USER_CONFIRMED_LOADING_HANG",
   "baselineLoadingConfirmedByUser": true,
   "changes": [
     "GR GT fixed source exhaust",

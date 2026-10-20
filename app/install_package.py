@@ -95,6 +95,9 @@ def run():
   if key in targets:raise ValueError('Duplicate case-folded target')
   targets.add(key);s=inside(package/'files'/r['path'],package)
   if sha(s)!=r['sha256']:raise ValueError('Payload hash mismatch: '+r['path'])
+  if r['path'].replace('\\','/').lower().startswith('mediapc/cars/'):
+   from model_contract import validate_payload_model
+   validate_payload_model(s)
  db=mount/'mediapc/stripped/gamedbRC.slt'
  if sha(db)!=meta['baselineDatabaseSHA256']:raise RuntimeError('Target DB changed since build. Rebuild the package from current DB; never overwrite newer imports.')
  for r in meta.get('dependencyFiles',[]):

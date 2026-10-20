@@ -1,0 +1,30 @@
+{
+  "status": "CORRECTED_PORSCHE_ONLY_INSTALLED_RUNTIME_RETEST_REQUIRED",
+  "sharedDefect": "Modl buffer count retained two removed skin buffers",
+  "byteDiff": [
+    {
+      "car": "grgt",
+      "changedBytes": 1,
+      "offset": 396962,
+      "oldBuffers": 7,
+      "newBuffers": 5,
+      "allOtherBytesIdentical": true
+    },
+    {
+      "car": "porsche",
+      "changedBytes": 1,
+      "offset": 180846,
+      "oldBuffers": 8,
+      "newBuffers": 6,
+      "allOtherBytesIdentical": true
+    }
+  ],
+  "regressions": 133,
+  "oldBrokenModelsRejected": true,
+  "workingArchiveModelsAudited": 587,
+  "installedFilesVerified": 3,
+  "backupsVerified": true,
+  "grgt": "CORRECTED_STAGED_NOT_INSTALLED",
+  "gameLaunched": false,
+  "savesChanged": false
+}

@@ -53,6 +53,9 @@ public static class SkinBindPose {
   // Freeze only after every referenced vertex has passed the bounded audit.
   foreach(var mesh in b.Blobs.OfType<MeshBlob>().Where(m=>m.SkinningElementsCount!=0)){mesh.SkinningElementsCount=0;mesh.SkinningDataBufferIndex=-1;}
   b.Blobs.RemoveAll(x=>x is SkinBufferBlob);
+  // The native loader uses this count to enumerate buffers. Removed skin data
+  // must not leave phantom buffers in the model header.
+  foreach(var header in b.Blobs.OfType<ModelBlob>())header.BuffersCount=checked((ushort)b.Blobs.Count(x=>x is VertexBufferBlob||x is IndexBufferBlob||x is MorphBufferBlob||x is SkinBufferBlob));
   return new{status="EXPERIMENTAL_STATIC_BIND_POSE_ONLY",draws,checkedCorners=corners,mixedInfluenceVertices=mixed,bones=names.OrderBy(n=>n),meshes=rows,limits=new[]{"Preserves decoded source model-root rest positions; does not evaluate animated skin matrices","Steering wheel and paddles are fixed in this preview; no driver IK, steering rotation or exhaust flex","Requires visual fit confirmation before use; native materials remain approximations"}};
  }
  public static void Test(){
