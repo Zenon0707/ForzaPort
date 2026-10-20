@@ -55,6 +55,15 @@ public static class Fh5DrivingPreview {
   var template=MaterialBindings.CloneWithId(templateRows[0],0);template.Bundle!.Blobs.OfType<MaterialResourceBlob>().Single().Path=@"game:\media\cars\_library\materials\"+entry.Replace('/','\\');
   var defaults=VisualRefinement.Entry(materialLibrary,entry).Blobs.OfType<MaterialShaderParameterBlob>().Single();var wrapper=new Bundle{VersionMajor=1};wrapper.Blobs.Add(defaults);using var ms=new MemoryStream();wrapper.SerializeConverted(ms);ms.Position=0;template.Bundle.Blobs.RemoveAll(v=>v is MaterialShaderParameterBlob);template.Bundle.Blobs.Add(VisualRefinement.Read(ms).Blobs.OfType<MaterialShaderParameterBlob>().Single());return template;
  }
+ MaterialBlob Hydrate(MaterialBlob template,short id){
+  string path=Norm(Shader(template));string marker="/_library/materials/";int at=path.IndexOf(marker);
+  if(at<0)return MaterialBindings.CloneWithId(template,id);
+  string rel=path[(at+marker.Length)..];var entry=materialLibrary.Entries.SingleOrDefault(e=>Norm(e.FullName)==rel);
+  if(entry==null)return MaterialBindings.CloneWithId(template,id);
+  var hydrated=Recipe(entry.FullName);var defaults=hydrated.Bundle!.Blobs.OfType<MaterialShaderParameterBlob>().Single();
+  foreach(var p in Params(template)){int index=defaults.Parameters.ToList().FindIndex(q=>q.NameHash==p.NameHash);if(index>=0)defaults.Parameters[index]=p;else defaults.Parameters.Add(p);}
+  return MaterialBindings.CloneWithId(hydrated,id);
+ }
  MaterialBlob Pick(string shader){
   string name=Base(shader);
   if(name=="plateus_base.materialbin")return Recipe("license_plates/washington_back.materialbin");
@@ -75,11 +84,19 @@ public static class Fh5DrivingPreview {
   bool frozen=b.Blobs.OfType<MeshBlob>().Any(m=>m.SkinningElementsCount!=0);if(frozen)SkinBindPose.Prepare(b);
   var materialReport=new List<object>();
   foreach(var current in b.Blobs.OfType<MaterialBlob>().ToArray()){
-   short id=MaterialBindings.Id(current);var sm=original.Blobs.OfType<MaterialBlob>().Single(m=>MaterialBindings.Id(m)==id);string sh=Shader(sm);var template=Pick(sh);var replacement=MaterialBindings.CloneWithId(template,id);bool same=Base(sh)==Base(Shader(template));int transferred=0;
+   short id=MaterialBindings.Id(current);var sm=original.Blobs.OfType<MaterialBlob>().Single(m=>MaterialBindings.Id(m)==id);string sh=Shader(sm);var template=Pick(sh);
+   bool tintedPlastic=sh.Contains("plastic")&&!sh.Contains("alpha")&&Params(sm).Any(p=>p.NameHash==0x73A9E2DF&&p.Value is Vector4);
+   if(tintedPlastic)template=Recipe(sh.Contains("rough")||sh.Contains("rgh")?"basematerials/coloredplastic_rgh_001.materialbin":"interiorengine/plastic_smooth_colored.materialbin");
+   if(Base(sh)=="metal_nonmetalmix.materialbin"&&Params(sm).Any(p=>p.NameHash==0x698CA64F&&p.Value is TextureParameter)){
+    template=Recipe("interiorengine/plastic_embossed_alpha.materialbin");
+    // Neutral modulation for the source diffuse map; never inherit the native recipe's green preview tint.
+    foreach(var p in Params(template).Where(p=>p.NameHash==0xF51639BE&&p.Value is Vector4))p.Value=Vector4.One;
+   }
+   var replacement=Hydrate(template,id);bool same=Base(sh)==Base(Shader(template));int transferred=0;
    if(same)foreach(var p in Params(replacement)){
     var sp=Params(current).SingleOrDefault(s=>s.NameHash==p.NameHash&&s.Type==p.Type);if(sp==null)continue;
     if(sp.Value is TextureParameter st && p.Value is TextureParameter dt){string texture=Norm(st.Path),marker="/cars/"+sourceMedia.ToLowerInvariant()+"/";int ti=texture.IndexOf(marker);if(ti<0)continue;string tr=texture[(ti+marker.Length)..];var te=source.Entries.SingleOrDefault(e=>Norm(e.FullName)==tr);if(te==null)continue;string target=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_textures\"+tr.Replace('/','\\');dt.Path=target;textureRequests[te.FullName]=tr;transferred++;}
-    else if(sp.Value is float||sp.Value is int||sp.Value is Vector4){p.Value=sp.Value;transferred++;}
+    else if(sp.Value is float||sp.Value is int||sp.Value is Vector4||sp.Value is bool||sp.Value is Vector2){p.Value=sp.Value;transferred++;}
    }
    // FH5 and FH2 hashes differ for some established diffuse/normal slots.
    // Transfer only a named car-local texture into an existing native texture slot.
@@ -89,6 +106,17 @@ public static class Fh5DrivingPreview {
     var st=candidates[0];string tr=Norm(st.Path),marker="/cars/"+sourceMedia.ToLowerInvariant()+"/";int ti=tr.IndexOf(marker);if(ti<0)continue;tr=tr[(ti+marker.Length)..];var te=source.Entries.SingleOrDefault(e=>Norm(e.FullName)==tr);if(te==null)continue;
     ((TextureParameter)p.Value!).Path=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_textures\"+tr.Replace('/','\\');textureRequests[te.FullName]=tr;transferred++;
    }
+   // Explicit texture semantics also apply to compatible fallback recipes with those slots.
+   int semanticTextures=0;
+   if(!sh.Contains("digitalgauge"))foreach(var sp in Params(sm).Where(p=>p.Value is TextureParameter)){
+    uint? hash=SurfaceSemantics.NativeTexture(sp.NameHash);if(!hash.HasValue)continue;
+    var target=Params(replacement).SingleOrDefault(p=>p.NameHash==hash.Value&&p.Value is TextureParameter);if(target==null)continue;
+    string texture=Norm(((TextureParameter)sp.Value).Path),marker="/cars/"+sourceMedia.ToLowerInvariant()+"/";int offset=texture.IndexOf(marker);if(offset<0)continue;
+    string relative=texture[(offset+marker.Length)..];if(relative.Split('/').Contains(".."))throw new InvalidDataException("Unsafe texture reference");
+    var te=source.Entries.SingleOrDefault(e=>Norm(e.FullName)==relative);if(te==null)throw new InvalidDataException("Referenced source texture missing: "+relative);
+    ((TextureParameter)target.Value).Path=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_textures\"+relative.Replace('/','\\');textureRequests[te.FullName]=relative;semanticTextures++;
+   }
+   int tintTransfers=SurfaceSemantics.Tint(Params(sm),Params(replacement));
    bool plateOverlay=Base(sh) is "plateus_atlas.materialbin" or "plateus_shadow.materialbin";
    if(plateOverlay){var opacity=Params(replacement).SingleOrDefault(p=>p.NameHash==0x40CCF359);if(opacity!=null)opacity.Value=0f;foreach(var draw in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){draw.IsOpaque=false;draw.IsTransparent=true;draw.IsDecal=false;draw.IsAlphaToCoverage=false;}}
    // Native library defaults remain authoritative when newer finish semantics are unknown.
@@ -105,7 +133,7 @@ public static class Fh5DrivingPreview {
    // Use a known transparent native recipe for windows rather than importing newer opacity conventions.
    bool window=sh.Contains("glass")&&(rel.Contains("windows")||rel.Contains("interiorwindows"));
    if(window){replacement=MaterialBindings.CloneWithId(templates["gls_clear.materialbin"],id);var op=Params(replacement).SingleOrDefault(p=>p.NameHash==0x40CCF359);if(op!=null)op.Value=.22f;foreach(var mesh in b.Blobs.OfType<MeshBlob>().Where(m=>m.MaterialId==id&&m.IsNotShadow)){mesh.IsOpaque=false;mesh.IsTransparent=true;mesh.IsDecal=false;mesh.IsAlphaToCoverage=false;}}
-   b.Blobs[b.Blobs.IndexOf(current)]=replacement;materialReport.Add(new{id,source=sh,target=Shader(replacement),sharedParameters=transferred,approximation=!same});
+   b.Blobs[b.Blobs.IndexOf(current)]=replacement;materialReport.Add(new{id,source=sh,target=Shader(replacement),sharedParameters=transferred,semanticTextures,tintTransfers,approximation=true,nativeRecipeNameMatch=same});
   }
   foreach(var d in b.Blobs.OfType<MeshBlob>()){if(d.MaterialId<0&&d.IsNotShadow)d.MaterialId=0;d.MaterialGroups=new(){new short[]{d.MaterialId}};}
   StaticRigidPlacement.Bake(b,nativeSk,true);

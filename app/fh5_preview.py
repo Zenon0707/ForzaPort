@@ -76,6 +76,8 @@ def build(a):
         if a.source_id is None:raise ValueError('Explicit source thumbnail ID required')
         thumbnail=source_image(mount/'media/stripped/RC0.zip',f'Thumbnail_{a.donor_id}_Big.swatchbin',a.thumbnail_archive,a.source_id,meta['newCarId'],package/'files',output/'thumbnail',tool,a.texture_runtime)
     tool_run(tool,'--rebase-native-assets',own,meta['donorMedia'],meta['newMedia'],output/'rebase.json')
+    from cockpit_adapter import stage as cockpit_stage
+    report['cockpitDetail']=cockpit_stage(own,output/'cockpit-detail',tool)
     finalize(package/'files',meta['newMedia'],meta['donorMedia'])
     with closing(sqlite3.connect(baseline.as_uri()+'?mode=ro',uri=True)) as before,closing(sqlite3.connect(dbpath)) as after:
         for (table,) in before.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"):

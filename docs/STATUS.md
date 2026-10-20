@@ -110,3 +110,20 @@ FH5 material selection now searches the full native library after checking donor
 Animation diagnostics now list source clips and moving source bones absent from the native rig. KITT has 13 clips and 12 unmatched moving-bone names. This exposes pending retarget work; it does not enable scanner, pursuit or arbitrary source animations.
 
 189 Python regressions and native material lookup guard tests pass. Installer delta validation and installed merged archive/loose audits pass. The standalone full-package validator rejects a delta-only package because it expects a complete loose asset set; this is a validator scope limitation, not a passing full-package audit. No game launched. The Single car page now uses clearer Pick / Convert / Export-or-install wording and explains the base car.
+
+
+## Source cabin texture semantics, finishes and cockpit detail — 21 October 2026
+
+Installed reversible asset-only cabin updates for KITT (3634), the separate GR GT rebuild (3635), and GT3 RS (3633). Original GR GT is untouched. KITT now has six roundtrip-verified source cabin textures, including embossed diffuse/normal/opacity/gloss maps; its material-only stage covers 110 assignments across 17 models with all nonmaterial blobs byte-exact. Native recipe defaults are loaded before binding textures; explicit source diffuse/normal/alpha/gloss semantic pairs replace earlier filename-only transfer gaps. Source colour-group tints map only to supported diffuse-colour fields, preserving opacity and reflection fields.
+
+GR GT rebuild has 31 source plastic-tint assignments across 11 models; GT3 RS has 47 across 16. These are native smooth-coloured-plastic approximations, not complete PBR roughness/detail translation. Source carpaint, glass, wheels, exterior and emissive controllers are excluded from this FH6 pass.
+
+Dedicated high-detail cockpit variants add 16 KITT, 11 GR GT and 16 Porsche scene instances. The aggregate low-detail interior loses only cockpit draw groups; exterior/AI LODs are preserved. Variant geometry buffers, rig and materials are exact; only mesh LOD selection, mesh-count headers and cockpit references change. Animation clips are untouched. This improves cabin detail availability and preserves existing animation bindings; scanner/pursuit, full source controller playback, digital dashboards and driver IK remain open.
+
+Updates contain 39 / 24 / 35 payload files respectively, with rollback receipts, current-baseline checks, merged archive/loose-byte audits and installed hash verification. No game launched. Rendering, colour appearance and cockpit transitions need user testing.
+
+The fresh automatic FH5 KITT build also passes complete package validation with the new texture and cockpit steps; that validation-only addition is not installed. 193 Python regressions and native semantic/LOD/recipe guard tests pass. FH6 source-cabin builds now run the tint and cockpit adapters automatically. A fresh full all-supported GR GT build also completed, passed installer preflight and complete package validation, and remains staged only.
+
+[Portable export requirements](PORTABLE_EXPORT_PLAN.md) are recorded; recipient-side ID allocation/registration is not implemented. Current exports remain baseline-specific.
+
+A final KITT neutral-modulation correction updates two material-only models (original dashboard and its cockpit variant), removing a native recipe's green preview tint from source diffuse maps. The own archive was rebuilt and final installed archive/loose hashes rechecked for all three cars. The final automatic KITT build passes full package validation and remains staged only. Current local app: `outputs/ForzaPort-SingleCar-Cabin/ForzaPort.exe`; settings point to the updated local tool.

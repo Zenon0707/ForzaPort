@@ -1,3 +1,4 @@
+using ForzaTools.Bundles.Metadata;
 using System.IO.Compression;
 using System.Text.Json;
 using ForzaTools.Bundles;
@@ -5,7 +6,11 @@ using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
 if(args.Length==4 && args[0]=="--interior-material-delta"){Fh5MaterialRepair.Stage(args[1],args[2],args[3]);return 0;}
+if(args.Length==1 && args[0]=="--test-surface-semantics"){SurfaceSemantics.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-native-material-lookup"){NativeMaterialLookup.Test();return 0;}
+if(args.Length==5 && args[0]=="--finish-tint"){FinishTintPass.Stage(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==3 && args[0]=="--cockpit-detail"){CockpitLod.Stage(args[1],args[2]);return 0;}
+if(args.Length==1 && args[0]=="--test-cockpit-detail"){CockpitLod.Test();return 0;}
 if(args.Length==3 && args[0]=="--parameter-table"){using var f=File.OpenRead(args[1]);var b=VisualRefinement.Read(f);File.WriteAllText(args[2],JsonSerializer.Serialize(b.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Select(p=>new{hash=p.NameHash.ToString("X8"),type=p.Type,value=p.Value?.ToString(),texture=p.Value is TextureParameter t?t.Path:null}),new JsonSerializerOptions{WriteIndented=true}));return 0;}
 if(args.Length==6 && args[0]=="--fh5-driving-preview"){Fh5DrivingPreview.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==6 && args[0]=="--steering-recovery"){SteeringRecovery.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
@@ -71,6 +76,9 @@ if(args.Length==6 && args[0]=="--upgrade-graph-pass"){UpgradeGraphPass.Build(arg
 if(args.Length==6 && args[0]=="--lamp-glass-pass"){LampGlassPass.Build(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==6 && args[0]=="--correction-pass"){CorrectionPass.Build(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==5 && args[0]=="--day6-pass"){Day6Pass.Build(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==5 && args[0]=="--finish-tint"){FinishTintPass.Stage(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==3 && args[0]=="--cockpit-detail"){CockpitLod.Stage(args[1],args[2]);return 0;}
+if(args.Length==1 && args[0]=="--test-cockpit-detail"){CockpitLod.Test();return 0;}
 if(args.Length==3 && args[0]=="--parameter-table"){using var f=File.OpenRead(args[1]);var b=VisualRefinement.Read(f);File.WriteAllText(args[2],JsonSerializer.Serialize(b.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Select(p=>new{hash=p.NameHash.ToString("X8"),type=p.Type.ToString(),value=p.Value?.ToString(),texture=p.Value is TextureParameter t?t.Path:null})));return 0;}
 if(args.Length==3 && args[0]=="--draw-detail"){using var f=File.OpenRead(args[1]);var b=VisualRefinement.Read(f);File.WriteAllText(args[2],JsonSerializer.Serialize(new{headers=b.Blobs.OfType<ModelBlob>(),meshes=b.Blobs.OfType<MeshBlob>()},new JsonSerializerOptions{IncludeFields=true,WriteIndented=true}));return 0;}
 if(args.Length==3 && args[0]=="--scene-parts"){var sc=new CarbinFile();using(var f=File.OpenRead(args[1]))sc.Load(f);File.WriteAllText(args[2],JsonSerializer.Serialize(sc.Scene.NonUpgradableParts.Select(p=>new{type=(uint)p.Type,name=p.Type.ToString(),models=p.Part.Models.Select(m=>new{m.Path,m.DrawGroups.Value,lod=m.LODDetails.Value,m.BoneName,m.BoneId,m.IsInteriorWindshield})}),new JsonSerializerOptions{WriteIndented=true}));return 0;}

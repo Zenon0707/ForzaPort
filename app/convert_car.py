@@ -169,6 +169,17 @@ def build(a):
   profile['automaticLivery']=stage_livery(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'auto-livery',tool,a.texture_runtime)
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
+ if getattr(a,'source_cabin',False):
+  from cockpit_adapter import stage as cockpit_stage
+  finish=out/'cabin-finishes';own=package/'files/mediapc/cars'/a.media_name.lower()
+  run_process(['dotnet',str(tool),'--finish-tint',str(a.source_zip),str(native),str(own),str(finish)],check=True,capture_output=True)
+  profile['cabinFinishes']=json.loads((finish/'finish-report.json').read_text(encoding='utf-8'))
+  for path in finish.rglob('*.modelbin'):
+   target=own/path.relative_to(finish);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
+  profile['cockpitDetail']=cockpit_stage(package/'files/mediapc/cars'/a.media_name.lower(),out/'cockpit-detail',tool)
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media']);meta['cockpitDetail']=profile['cockpitDetail'];meta['cabinFinishes']=profile['cabinFinishes']
+  (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]

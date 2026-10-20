@@ -1,0 +1,41 @@
+{
+  "status": "INSTALLED_RUNTIME_UNVERIFIED",
+  "sourceTextureRoundtrips": 6,
+  "kittMaterialModels": 17,
+  "kittMaterialAssignments": 110,
+  "nativeGuardTests": "PASS",
+  "pythonTests": 193,
+  "fullFH5Build": "STATIC_VALIDATION_PASSED_RUNTIME_UNVERIFIED_NOT_INSTALLED",
+  "installed": [
+    {
+      "media": "ZZ_KITT_82",
+      "cockpitInstances": 16,
+      "aggregateCleared": 1,
+      "mergedArchiveAudit": "PASS",
+      "payloadFiles": 39,
+      "installedHashes": "PASS"
+    },
+    {
+      "media": "FP_GRGT_Rebuild_67",
+      "cockpitInstances": 11,
+      "aggregateCleared": 1,
+      "mergedArchiveAudit": "PASS",
+      "payloadFiles": 24,
+      "installedHashes": "PASS"
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "cockpitInstances": 16,
+      "aggregateCleared": 1,
+      "mergedArchiveAudit": "PASS",
+      "payloadFiles": 35,
+      "installedHashes": "PASS"
+    }
+  ],
+  "limitations": [
+    "Native finish approximations, incomplete roughness/detail, digital controllers and animation playback remain unresolved.",
+    "No game launched."
+  ],
+  "fullFH6Build": "STATIC_VALIDATION_PASSED_RUNTIME_UNVERIFIED_NOT_INSTALLED",
+  "kittNeutralModulationCorrectionModels": 2
+}

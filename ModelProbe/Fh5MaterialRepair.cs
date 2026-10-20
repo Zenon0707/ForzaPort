@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
+using ForzaTools.Bundles.Metadata;
 
 public static class Fh5MaterialRepair {
  public static void Stage(string installed,string candidateRoot,string output){
@@ -16,11 +17,14 @@ public static class Fh5MaterialRepair {
   foreach(var m in candidate.Blobs.OfType<MaterialBlob>()){
    string sh=m.Bundle!.Blobs.OfType<MaterialResourceBlob>().Single().Path.ToLowerInvariant();
    // Restrict this test to passive cabin finishes. Gauge/controller/glass/light recipes stay installed.
-   if(!(sh.Contains("leather")||sh.Contains("fabric")||sh.Contains("plastic")||sh.Contains("screw")))continue;
+   if(!(sh.Contains("leather")||sh.Contains("fabric")||sh.Contains("plastic")||sh.Contains("screw")||sh.Contains("int_symbols_emissive")||sh.Contains("interior_lod1")))continue;
    short id=MaterialBindings.Id(m);int at=before.Blobs.FindIndex(b=>b is MaterialBlob x&&MaterialBindings.Id(x)==id);if(at<0)throw new InvalidDataException("Material identity mismatch");
    var old=(MaterialBlob)before.Blobs[at];string oldShader=old.Bundle!.Blobs.OfType<MaterialResourceBlob>().Single().Path;
-   if(oldShader.Equals(sh,StringComparison.OrdinalIgnoreCase))continue;
-   before.Blobs[at]=MaterialBindings.CloneWithId(m,id);edits.Add(new{id,oldShader,target=sh});
+   var replacement=MaterialBindings.CloneWithId(m,id);
+   var oldName=old.Metadatas.OfType<NameMetadata>().SingleOrDefault();var newName=replacement.Metadatas.OfType<NameMetadata>().SingleOrDefault();if(oldName!=null&&newName!=null)newName.Name=oldName.Name;
+   byte[] Material(MaterialBlob value){var w=new Bundle{VersionMajor=1};w.Blobs.Add(value);using var stream=new MemoryStream();w.SerializeConverted(stream);return stream.ToArray();}
+   if(Material(old).SequenceEqual(Material(replacement)))continue;
+   before.Blobs[at]=replacement;edits.Add(new{id,oldShader,target=sh});
   }
   if(edits.Count==0)continue;
   MaterialBindings.Validate(before);string dest=Path.Combine(output,rel);Directory.CreateDirectory(Path.GetDirectoryName(dest)!);using(var f=File.Create(dest))before.SerializeConverted(f);
