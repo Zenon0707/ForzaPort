@@ -10,6 +10,26 @@ public static class NormalRepair
     public record OffsetState(MeshBlob.VertexBufferUsage Usage, uint Offset, uint Stride);
     public record Snapshot(List<Sample> Samples, List<OffsetState> Offsets);
     static int Id(BundleBlob b) => (int)(b.Metadatas.OfType<IdentifierMetadata>().FirstOrDefault()?.Id ?? throw new InvalidDataException("Missing blob ID"));
+    // FH5 position-only shadow layouts use the ordinal mesh index with an unsigned -1 ID.
+    // Translate only this observed case; do not guess when a named layout has another ID.
+    public static int NormalizeFh5LayoutIds(Bundle b)
+    {
+        var layouts=b.Blobs.OfType<VertexLayoutBlob>().ToArray();var changes=new List<(IdentifierMetadata,uint)>();
+        for(int i=0;i<layouts.Length;i++){
+            var layout=layouts[i];var id=layout.Metadatas.OfType<IdentifierMetadata>().Single();
+            if(id.Id==(uint)i)continue;
+            if(id.Id!=uint.MaxValue||layout.Elements.Count!=1||layout.Elements[0].SemanticNameIndex<0||layout.Elements[0].SemanticNameIndex>=layout.SemanticNames.Count||layout.SemanticNames[layout.Elements[0].SemanticNameIndex]!="POSITION"||layout.Elements[0].SemanticIndex!=0||layout.Elements[0].InputSlot!=0)throw new InvalidDataException("Unverified FH5 layout-ID mapping");
+            changes.Add((id,(uint)i));
+        }
+        if(b.Blobs.OfType<MeshBlob>().Any(m=>m.VertexLayoutIndex<0||m.VertexLayoutIndex>=layouts.Length))throw new InvalidDataException("FH5 mesh layout ordinal outside inventory");
+        foreach(var change in changes)change.Item1.Id=change.Item2;return changes.Count;
+    }
+    public static void TestFh5LayoutIds(){
+        Bundle Make(string semantic,uint id){var b=new Bundle();var v=new VertexLayoutBlob();v.SemanticNames.Add(semantic);v.Elements.Add(new D3D12_INPUT_LAYOUT_DESC{SemanticNameIndex=0,SemanticIndex=0,InputSlot=0});v.Metadatas.Add(new IdentifierMetadata{Id=id});b.Blobs.Add(v);b.Blobs.Add(new MeshBlob{VertexLayoutIndex=0});return b;}
+        var good=Make("POSITION",uint.MaxValue);if(NormalizeFh5LayoutIds(good)!=1||NormalizeFh5LayoutIds(good)!=0)throw new Exception("FH5 shadow layout normalization/idempotence");
+        foreach(var bad in new[]{Make("NORMAL",uint.MaxValue),Make("POSITION",7)}){bool rejected=false;try{NormalizeFh5LayoutIds(bad);}catch(InvalidDataException){rejected=true;}if(!rejected)throw new Exception("Unverified FH5 layout accepted");}
+        Console.WriteLine("PASS: FH5 position-only sentinel layouts, idempotence and ambiguous-ID rejection");
+    }
     public static Snapshot Capture(Bundle b)
     {
         var layouts = b.Blobs.OfType<VertexLayoutBlob>().ToDictionary(x => Id(x));

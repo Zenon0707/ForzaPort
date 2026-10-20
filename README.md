@@ -12,6 +12,8 @@ Use a dedicated test copy. Installation records backups and undo receipts; later
 
 Current development test: **2023 Porsche 911 GT3 RS**, with e-tron/GR GT stock calibration updates. [What to test and known limits](docs/CURRENT_TESTS.md). These changes are not included in the older desktop preview release.
 
+**Latest development checkpoint:** [installed tests, confirmations and FH5 research](docs/STATUS.md).
+
 ## Project status
 
 | Area | Current state |

@@ -1,0 +1,36 @@
+{
+  "status": "INSTALLED_OFFLINE_VERIFIED_RUNTIME_UNPROVEN",
+  "installs": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "payloadAndBackupHashesVerified": 6,
+      "untargetedDependenciesPreserved": true,
+      "archiveMatchesLoose": true
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "payloadAndBackupHashesVerified": 8,
+      "untargetedDependenciesPreserved": true,
+      "archiveMatchesLoose": true
+    }
+  ],
+  "allNonmaterialWheelBlobsByteIdentical": true,
+  "modelsWithCompleteVisibleShaderInputs": 5,
+  "metallicSatinRecipeRejected": true,
+  "grgtFrontLampsPreserved": true,
+  "audiLampsPreserved": true,
+  "grgtReversePreserved": true,
+  "grgtRear": {
+    "mainRunning": 32,
+    "sideBrake": 0,
+    "overlappingIndicators": "deferred"
+  },
+  "databaseUnchanged": true,
+  "gameLaunched": false,
+  "limitations": [
+    "Native matte-black finish is a runtime diagnostic",
+    "Side brake-region assignment requires user confirmation",
+    "No exact overlapping indicator mask split",
+    "No geometry, morph, animation or physics changes"
+  ]
+}

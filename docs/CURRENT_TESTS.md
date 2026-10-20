@@ -4,6 +4,8 @@ On 19 October 2026, the development C-drive test installation received the 2023 
 
 ## Latest repair and retest
 
+Current checkpoint: [matte wheel finishes and revised GR GT rear regions](MATTE_WHEELS_AND_REAR_REGIONS.md) are installed (14 files), with front lamps preserved after user confirmation. No geometry changed. The previous satin finish failed gameplay feedback. Separate [FH5 Sesto model/scene trial](FH5_MODEL_TRIAL.md) is staged only, with unreadable database output; no FH5 car installed. [Concise status](STATUS.md).
+
 Newest pass: user confirms GR GT wheel motion and DRLs, but reports Audi green inserts, GR GT bad rim finish/no brakes/no forced main lamps and Audi lightbar speed glitches. Seventeen payload files now carry a neutral native satin rim finish (morphs/blur retained), separate GR GT projector17 versus DRL15, explicit brake0 and an Audi red bar emitter at all LODs. Offline checks and rollback hashes pass; runtime result is pending. See [neutral finish and lamp-role tests](FLAT_WHEELS_AND_LAMP_ROLES.md).
 
 Latest user feedback: GR GT reverse lights work, front lamps still fail; Audi morph-removal test produced tiny rims, and both wheel finishes remain wrong. The rejected Audi diagnostic is rolled back. A fresh 13-file test now restores complete source wheel draws/morphs with native blur and source-colour painted-metal finishes on Audi/GR GT, plus transparent GR GT headlamp lenses. Installed files/backups, archive equality, source geometry and visible shader contracts pass offline checks. No game launched; runtime outcome pending. See [scope and tests](COMPLETE_WHEEL_LENS_RECOVERY.md). Porsche is unchanged.

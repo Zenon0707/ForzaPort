@@ -1,0 +1,41 @@
+{
+  "status": "STAGED_MODEL_SCENE_TRIAL_NOT_INSTALLABLE",
+  "sourceGame": "FH5",
+  "sourceMedia": "LAM_SestoElemento_HE_11",
+  "sourceArchiveSHA256": "8b81c9b67bac3d8eeb44a41fa4575d64f79d8ed36ffe5dd37875296308f6bcd0",
+  "parserModels": 68,
+  "parserFailures": 0,
+  "convertedModels": 68,
+  "convertedScenes": 1,
+  "conversionFailures": 0,
+  "normalizedPositionOnlySentinelLayouts": 57,
+  "modelHeaderChecksPassed": 68,
+  "geometry": {
+    "models": 68,
+    "passed": 68,
+    "failed": 0,
+    "checkedCorners": 1952787,
+    "maximumPositionErrorMetres": 0,
+    "scope": "Indexed rest positions and rigid-bone hierarchy only; excludes evaluated skinning, morphs, shading and animation"
+  },
+  "database": {
+    "status": "REJECTED_NOT_SQLITE",
+    "outputBytes": 20148224,
+    "sqliteHeaderAnywhere": false,
+    "readOnlyOpen": "file is not a database",
+    "localGameVersion": "1.688.109.0",
+    "localCryptoToolVersion": "3.3.0.0",
+    "documentedFH5Maximum": "1.619.349.0",
+    "diagnosis": "Version mismatch is a plausible explanation, not proof of the precise decryption/deobfuscation failure",
+    "originalAndUserOutputPreserved": true
+  },
+  "installed": false,
+  "gameLaunched": false,
+  "remaining": [
+    "Material/shader translation and texture validation",
+    "Working source physics and upgrade database",
+    "Registration/donor mapping and scoped install package",
+    "Audio, lamps and animation validation"
+  ],
+  "previousTrials": "Parser-only first; early model trials rejected due missing shadow IDs and packed-position scale loss; only v3 has the geometry checks listed"
+}

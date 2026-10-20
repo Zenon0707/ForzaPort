@@ -1,5 +1,5 @@
 {
-  "status": "INSTALLED_OFFLINE_VERIFIED_RUNTIME_UNPROVEN",
+  "status": "SUPERSEDED_AFTER_RUNTIME_FEEDBACK",
   "installs": [
     {
       "media": "ZZ_EtronGT_21",
@@ -82,5 +82,12 @@
     "Runtime rendering and light activation still need user testing",
     "Native rim finish intentionally loses source colour and detail",
     "No geometry, physics, database, animations or saves changed"
-  ]
+  ],
+  "runtimeFeedback": [
+    "GR GT front lamps confirmed working",
+    "Audi/GR GT rim finish still rejected",
+    "GR GT brake regions need side assignment; indicator overlap deferred",
+    "GR GT bar flashes red at speed"
+  ],
+  "supersededBy": "matte-wheel-rear-region-results.json"
 }

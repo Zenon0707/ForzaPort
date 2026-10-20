@@ -6,6 +6,12 @@ using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
 if(args.Length==5 && args[0]=="--wheel-flat-finish"){WheelFinishRecovery.Flatten(args[1],args[2],short.Parse(args[3]),args[4]);return 0;}
 if(args.Length==5 && args[0]=="--wheel-finish-recovery"){WheelFinishRecovery.Stage(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==1 && args[0]=="--test-fh5-layout-ids"){NormalRepair.TestFh5LayoutIds();return 0;}
+string probeSourceGame="FH6";
+if(args.Length==5 && args[0]=="--probe-source-models"){
+ if(args[1] is not ("FH5" or "FH6"))throw new InvalidDataException("Explicit supported source game FH5 or FH6 required");
+ probeSourceGame=args[1];args=new[]{args[2],args[3],args[4]};
+}
 if(args.Length==6 && args[0]=="--stage-bindpose-part"){SkinBindPose.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==5 && args[0]=="--native-window-recovery"){NativeWindowRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==5 && args[0]=="--native-lamp-recovery"){NativeLampRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
@@ -309,13 +315,20 @@ foreach (var entry in zip.Entries.Where(e => e.FullName.EndsWith(".modelbin", St
         if (outputRoot != null)
         {
             var result = new ConversionResult();
+            int sourceLayoutIdsNormalized = probeSourceGame=="FH5" ? NormalRepair.NormalizeFh5LayoutIds(bundle) : 0;
             var normals = NormalRepair.Capture(bundle);
             var indexBytes = bundle.Blobs.OfType<IndexBufferBlob>().Select(b => Convert.ToHexString(b.Header.GetRawData())).ToArray();
             var meshCounts = bundle.Blobs.OfType<MeshBlob>().Select(m => (m.IndexCount, m.PrimCount)).ToArray();
             var sourceVersions = bundle.Blobs.Select(b => new { tag = $"{b.Tag:X8}", major = b.VersionMajor, minor = b.VersionMinor }).ToArray();
             new ModelbinConversionService().ConvertModelbinBundle(bundle, ForzaGameTarget.FH2, result,
-                new ConversionOptions { SourceDetectedGame = "FH6", SourceModelbinFileName = entry.FullName });
+                new ConversionOptions { SourceDetectedGame = probeSourceGame, SourceModelbinFileName = entry.FullName });
             NormalRepair.Apply(bundle,normals);
+            if(probeSourceGame=="FH5" && bundle.Blobs.OfType<MeshBlob>().Any(m=>m.IndexCount>0)){
+                // Mesh1.7 has no per-draw packed-position scale/translation. Decode before dropping them.
+                var packedSource=VisualRefinement.Entry(zip,entry.FullName);
+                PositionRepair.Apply(packedSource,bundle,null);
+                result.Log.Add("Decoded FH5 packed source positions to float3 before legacy scale/translation loss");
+            }
             result.Log.Add($"Repaired XYZ normals for {normals.Samples.Count} referenced vertices and adjusted slot-1 offsets.");
             if (result.Errors.Count > 0) throw new InvalidDataException(string.Join("; ", result.Errors));
             if (result.Log.Any(s => s.Contains("skipping", StringComparison.OrdinalIgnoreCase) || s.Contains("cannot patch", StringComparison.OrdinalIgnoreCase)))
@@ -337,7 +350,7 @@ foreach (var entry in zip.Entries.Where(e => e.FullName.EndsWith(".modelbin", St
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             using (var f = new FileStream(destination, FileMode.CreateNew)) { converted.Position = 0; converted.CopyTo(f); }
             results.Add(new { entry = entry.FullName, output = destination, status = "experimental_model_conversion_only",
-                sourceVersions, logs = result.Log, warnings = result.Warnings,
+                sourceVersions, sourceLayoutIdsNormalized, logs = result.Log, warnings = result.Warnings,
                 limitations = new[] { "Material/shader paths have not been resolved", "Textures and carbin not converted", "Animations/physics/registration not integrated", "Morph/skin/skeleton versions need target verification", "Dropped vertex semantics require review", "Count preservation does not establish visual correctness" } });
             continue;
         }
@@ -377,7 +390,7 @@ var unconverted = zip.Entries.Where(e => !e.FullName.EndsWith(".modelbin", Strin
     .Select(e => new { entry = e.FullName, status = "not converted", reason = "No verified translator for this component in this harness" }).ToArray();
 using (var report = new FileStream(args[1], FileMode.CreateNew))
     JsonSerializer.Serialize(report, new { upstream = "4f373c5fb192551ce5249e320dd79b1399b693ca",
-        scope = outputRoot == null ? "parser probe only" : "experimental models and scene only; NOT installable", failures, results, unconverted }, new JsonSerializerOptions { WriteIndented = true });
+        sourceGame = probeSourceGame, scope = outputRoot == null ? "parser probe only" : "experimental models and scene only; NOT installable", failures, results, unconverted }, new JsonSerializerOptions { WriteIndented = true });
 return failures == 0 ? 0 : 2;
 
 
