@@ -1,0 +1,52 @@
+{
+  "status": "INSTALLED_OFFLINE_VALIDATED_RUNTIME_UNPROVEN",
+  "filesVerified": 31,
+  "changedModelsWithNoMissingVisibleInputs": 28,
+  "glassModels": 16,
+  "lamps": {
+    "audi": {
+      "mappedMaterialInstances": 9,
+      "unresolvedInstances": 2
+    },
+    "grgt": {
+      "mappedMaterialInstances": 9,
+      "unresolvedInstances": 8
+    },
+    "porsche": {
+      "mappedMaterialInstances": 8,
+      "unresolvedInstances": 4
+    }
+  },
+  "installs": [
+    {
+      "media": "ZZ_EtronGT_21",
+      "payloadFilesVerified": 19,
+      "unaffectedLooseFilesVerified": 737,
+      "archiveMatchesLoose": true,
+      "backupsVerified": true
+    },
+    {
+      "media": "ZZ_GRGT_Shell",
+      "payloadFilesVerified": 6,
+      "unaffectedLooseFilesVerified": 540,
+      "archiveMatchesLoose": true,
+      "backupsVerified": true
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "payloadFilesVerified": 6,
+      "unaffectedLooseFilesVerified": 557,
+      "archiveMatchesLoose": true,
+      "backupsVerified": true
+    }
+  ],
+  "regressions": 124,
+  "animationChanged": false,
+  "gameLaunched": false,
+  "databaseChanged": false,
+  "limitations": [
+    "Glass finish and emitter activation require gameplay testing",
+    "Projected beams and animation remain unsupported",
+    "Granny skeleton parser returned header-valid but zero decoded skeletons for Porsche; not sufficient for retargeting"
+  ]
+}

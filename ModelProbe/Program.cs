@@ -5,6 +5,10 @@ using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
 if(args.Length==6 && args[0]=="--stage-bindpose-part"){SkinBindPose.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
+if(args.Length==5 && args[0]=="--native-window-recovery"){NativeWindowRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==5 && args[0]=="--native-lamp-recovery"){NativeLampRecovery.Build(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==5 && args[0]=="--native-front-lamp-recovery"){NativeLampRecovery.Build(args[1],args[2],args[3],args[4],true);return 0;}
+if(args.Length==1 && args[0]=="--test-native-surface-guards"){NativeLampRecovery.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-preview-materials"){PreviewMaterials.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-skin-bindpose"){SkinBindPose.Test();return 0;}
 if(args.Length==5 && args[0]=="--skin-bindpose-probe"){PartProbe.Build(args[1],args[2],args[3],args[4],true);return 0;}

@@ -4,6 +4,8 @@ On 19 October 2026, the development C-drive test installation received the 2023 
 
 ## Latest repair and retest
 
+Latest installed pass: Audi role-specific native glass plus shader-layout repair and headlamp-only emission; GR GT/Porsche partial native lamp emission. All 28 changed models pass visible shader-input checks; 31 payload files installed with backups. In-game appearance is unverified. Animation was audited but not changed. See [scope, evidence and remaining limitations](VISUAL_RECOVERY.md).
+
 The user confirmed that the e-tron loads after the motor-identity repair and that its thumbnail works. Future EV adaptation preserves motor/component IDs. Glass, stopped/moving wheels and cockpit steering remain unresolved; GR lights/exhaust and Porsche exhaust are still incomplete. All three factory palettes, corrected showroom statistics/class mapping, and the e-tron source thumbnail are installed. See [repair details and limits](FACTORY_PAINTS_AND_RECOVERY.md). All 122 automated tests pass; this does not prove crash-free gameplay.
 
 ## 20 October reference investigation
