@@ -1,5 +1,9 @@
 # Conversion capability matrix
 
+## Incremental registration implementation — 21 October 2026
+
+Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.
+
 **Authoritative feature-status reference.** Audited 21 October 2026 against code `6507bbb`, installed evidence and existing staged reports. This audit changed documentation only. No game, conversion, receipt or backup was modified; no new conversion or gameplay validation was performed.
 
 **Development direction:** follow the [universal converter architecture and plan](UNIVERSAL_CONVERTER_PLAN.md). Manual repairs, named profiles and archive-pinned recipes below describe current evidence/debt; they are not accepted substitutes for dynamic general conversion. The four FH6 cars are permanent regression fixtures. This matrix records implementation status; the plan defines the target architecture and priorities.

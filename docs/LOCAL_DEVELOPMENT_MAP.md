@@ -1,5 +1,9 @@
 # Chat mode handoff and local file map
 
+## Incremental registration implementation — 21 October 2026
+
+Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.
+
 ## Primary development objective
 
 Follow [UNIVERSAL_CONVERTER_PLAN](UNIVERSAL_CONVERTER_PLAN.md) for architecture and priorities, and [CONVERSION_CAPABILITY_MATRIX](CONVERSION_CAPABILITY_MATRIX.md) for actual support. Build reusable arbitrary-FH6 conversion passes; use Yaris, GR GT, Audi and Porsche as permanent regression fixtures. Existing local recipes/installed repairs are ground-truth evidence, not production dependencies. Paths and historical script order below describe current implementation, not the desired clean-target architecture. No new car installation is authorised by this plan.

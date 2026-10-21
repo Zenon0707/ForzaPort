@@ -208,7 +208,11 @@ def build(a):
  meta['conversionCoverage']=coverage(profile,meta)
  (package/'package.json').write_text(json.dumps(meta,indent=2))
  (out/'conversion-coverage.json').write_text(json.dumps(meta['conversionCoverage'],indent=2))
- run_python('install_package',['verify','--package',str(package),'--test-root',str(root)],check=True)
+ from package_validation import validate
+ validate(package)
+ from registration_delta import seal
+ seal(package,db,mount)
+ run_python('install_package',['verify','--package',str(package),'--test-root',str(root),'--tool',str(tool)],check=True)
  print(json.dumps(dict(version=VERSION,package=str(package),baseline=donor,sourcePart=profile['sourcePart'],status='READY_FOR_EXPLICIT_TEST_INSTALL_RUNTIME_UNPROVEN',limitations=meta['limitations']+['Nothing installed or launched by build']),indent=2))
 
 if __name__=='__main__':

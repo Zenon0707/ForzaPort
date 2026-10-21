@@ -45,6 +45,14 @@ def validate(package):
  allowed_external={meta.get('donorMedia','').lower()}
  unexpected=[ref for ref in donor_refs if ref.split('/cars/',1)[1].split('/',1)[0] not in allowed_external]
  if unexpected:raise ValueError('Undeclared external car dependency: '+str(sorted(unexpected)))
+ if meta.get('packageFormat')=='incremental-car-v1':
+  from registration_delta import load,validate_delta
+  delta=load(package);validate_delta(delta)
+  for row in rows:
+   if row['path'].replace('\\','/').lower().startswith('mediapc/cars/'):
+    from model_contract import validate_payload_model
+    validate_payload_model(files/row['path'])
+  return dict(status='DELTA_ASSETS_VALIDATED_RECIPIENT_REBASE_REQUIRED',payloadFiles=len(rows),ownAssets=len(loose),runtimeVerified=False)
  db=files/'mediapc/stripped/gamedbRC.slt';tyres=0
  with closing(sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True)) as c:
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')

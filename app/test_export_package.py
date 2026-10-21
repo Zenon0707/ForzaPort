@@ -4,7 +4,7 @@ from unittest.mock import patch
 from export_package import export
 class ExportTests(unittest.TestCase):
  def fixture(self):
-  tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);root=Path(tmp.name);package=root/'package';(package/'files').mkdir(parents=True);(package/'package.json').write_text('{}');(package/'payload.json').write_text('[]');(package/'files/asset.bin').write_bytes(b'asset');return root,package
+  tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);root=Path(tmp.name);package=root/'package';(package/'files').mkdir(parents=True);(package/'package.json').write_text(json.dumps({'packageFormat':'incremental-car-v1'}));(package/'payload.json').write_text('[]');(package/'files/asset.bin').write_bytes(b'asset');return root,package
  def test_validated_exact_package_only(self):
   root,package=self.fixture();(package/'private-build.log').write_text('not exported')
   with patch('export_package.validate',return_value={'status':'passed'})as check:r=export(package,root/'car.zip')

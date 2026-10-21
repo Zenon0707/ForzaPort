@@ -22,7 +22,7 @@ class App:
   row=ttk.Frame(frame);row.pack(fill='x',pady=8)
   ttk.Style().configure('Port.TButton',font=('Segoe UI',18,'bold'),padding=(24,14))
   ttk.Button(row,text='Port roster',style='Port.TButton',command=self.port_roster).pack(side='right',padx=8)
-  for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo installation',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
+  for text,fn in [('Preview roster',self.preview_roster),('Export preview',self.export),('Verify package',lambda:self.package('verify')),('Install package',lambda:self.package('install')),('Undo Car Import',self.undo)]:ttk.Button(row,text=text,command=fn).pack(side='left',padx=3)
   self.activity=ttk.Progressbar(self.shell,mode='indeterminate');self.activity.pack(fill='x',pady=(8,0));self.log=tk.Text(self.shell,height=9,wrap='word');self.log.pack(fill='both',expand=False);self.workshop();self.root.after(100,self.poll)
   self.preferences_path=(Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent)/'ForzaPort-preferences.json'
   try:self.dark_mode.set(json.loads(self.preferences_path.read_text(encoding='utf-8')).get('darkMode',False) is True)
@@ -126,9 +126,9 @@ class App:
   ttk.Label(frame,text='Export saves a ZIP for later. Install adds the built car to the FH2 folder in Settings; close the game first.',wraplength=900).pack(anchor='w',pady=4)
   row=ttk.Frame(frame);row.pack(fill='x',pady=6)
   self.package_actions=[]
-  for label,fn in [('Export package ZIP',self.export_package),('Verify',lambda:self.built_package('verify')),('Install into FH2',lambda:self.built_package('install')),('Undo installation',self.undo)]:
+  for label,fn in [('Add package ZIP',self.import_portable),('Export package ZIP',self.export_package),('Verify',lambda:self.built_package('verify')),('Add Car',lambda:self.built_package('install')),('Undo Car Import',self.undo)]:
    button=ttk.Button(row,text=label,command=fn);button.pack(side='left',padx=3)
-   if label!='Undo installation':self.package_actions.append(button)
+   if label not in ('Undo Car Import','Add package ZIP'):self.package_actions.append(button)
   self.set_result_actions(False)
   row=ttk.Frame(frame);row.pack(fill='x',pady=3);ttk.Button(row,text='Save setup',command=self.save_setup).pack(side='left',padx=3);ttk.Button(row,text='Load setup',command=self.load_setup).pack(side='left',padx=3);ttk.Button(row,text='Open results folder',command=self.open_results).pack(side='left',padx=3)
   for var in self.buildvars.values():var.trace_add('write',self.invalidate_result)
@@ -241,21 +241,34 @@ class App:
    if not self.last_built:raise ValueError('Build a package successfully first. Archive inspection does not create an installable car.')
    game=locate(self.game.get())
    if mode=='install' and not messagebox.askyesno('Install built package?',str(self.last_built)+'\n\nInstall into '+str(game)+'? Close the game first. Rollback backups will be created.'):return
-   self.launch([mode,'--package',str(self.last_built),'--test-root',str(game)])
+   self.launch([mode,'--package',str(self.last_built),'--test-root',str(game),'--tool',self.buildvars['tool'].get()])
+  self.guard(run)
+ def import_portable(self):
+  def run():
+   game=locate(self.game.get());archive=filedialog.askopenfilename(title='Add converted car package',filetypes=[('Portable car ZIP','*.zip')])
+   if archive and messagebox.askyesno('Add Car?', 'Add this car alongside the current roster? Close the game first. A rollback receipt will be saved.'):
+    self.launch_module('portable_import',['--archive',archive,'--test-root',str(game),'--tool',self.buildvars['tool'].get()])
   self.guard(run)
  def package(self,mode):
   def run():
    game=locate(self.game.get());package=filedialog.askdirectory(title='Choose a sealed package folder')
    if not package:return
    if mode=='install' and not messagebox.askyesno('Install package?',f'Install this package into:\n{game}\n\nClose the game first. A backup receipt will be created.'):return
-   self.launch([mode,'--package',package,'--test-root',str(game)])
+   self.launch([mode,'--package',package,'--test-root',str(game),'--tool',self.buildvars['tool'].get()])
   self.guard(run)
  def undo(self):
   def run():
    game=locate(self.game.get());receipt=filedialog.askopenfilename(title='Choose installation receipt',initialdir=str(game/'_forzaport-backups'),filetypes=[('Receipt','*.json')])
    if not receipt:return
    if messagebox.askyesno('Undo installation?',f'Restore the files recorded in this receipt?\n{receipt}\n\nLater file changes will block undo.'):
-    self.launch(['rollback','--test-root',str(game),'--receipt',receipt])
+    args=['rollback','--test-root',str(game),'--receipt',receipt]
+    operation=json.loads(Path(receipt).read_text())
+    if operation.get('status')=='INSTALLING':
+     self.launch(['recover','--test-root',str(game),'--receipt',receipt]);return
+    if operation.get('format')=='incremental-car-v1':
+     if not messagebox.askyesno('Confirm car is unused', 'Confirm this car is not owned or referenced by any save, tune or other mod. ForzaPort cannot prove save safety and will not edit saves. Continue with guarded removal?'):return
+     args.append('--confirm-unused-car')
+    self.launch(args)
   self.guard(run)
  def poll(self):
   if self.busy and time.monotonic()-getattr(self,'progress_at',0)>1:

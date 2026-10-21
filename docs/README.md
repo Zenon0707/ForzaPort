@@ -25,3 +25,5 @@ The [universal converter plan](UNIVERSAL_CONVERTER_PLAN.md) is authoritative for
 ## Historical investigations
 
 Dated notes describe specific experiments and may be superseded by later user feedback in STATUS. [Research](research/README.md), [older setup notes](archive/), [existing tools review](EXISTING_TOOLS_REVIEW.md), and [FH3 CLI review](FH3_CLI_REVIEW.md) are retained for provenance.
+
+- [Incremental Add Car, portable registration and guarded undo](INCREMENTAL_IMPORT.md)

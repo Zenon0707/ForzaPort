@@ -2,7 +2,7 @@
 from process_runner import run_process
 from pathlib import Path
 import sys,subprocess,tempfile,os
-MODULES={'batch_build','convert_car','native_clone','registration','forza_port','install_package','archive_inspect','fh5_preview','export_package'}
+MODULES={'portable_import','batch_build','convert_car','native_clone','registration','forza_port','install_package','archive_inspect','fh5_preview','export_package'}
 
 def command(module,args,log=None):
     if module not in MODULES:raise ValueError('Unknown worker module')

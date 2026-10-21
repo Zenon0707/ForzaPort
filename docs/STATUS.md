@@ -1,5 +1,9 @@
 # Latest checkpoint — 20 October 2026
 
+## Incremental registration implementation — 21 October 2026
+
+Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.
+
 ## Implemented universal passes - 21 October 2026
 
 0.10.0-dev1 wires dynamic source stock-wheel conversion (no private cache), audited static-skinned attachments with buffer recounting, structural donor scoring, missing manufacturer/logo registration and native-only database baselines into the normal build. The GUI adds prepared-resource checks and an isolated multi-ZIP queue. 263 Python tests passed in the last full run; 33 targeted regressions pass for this checkpoint. Two queued native-target packages pass offline; GR exhaust is no longer withheld. Yaris remains blocked by the native engine-family compatibility requirement. Independent queue packages do not implement combined batch database/install composition. No live cars were changed or installed and no new gameplay success is claimed. See the [capability matrix update](CONVERSION_CAPABILITY_MATRIX.md) for fidelity boundaries and local evidence paths.

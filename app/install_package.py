@@ -50,15 +50,27 @@ def allowed(path,media,cid):
  raise ValueError('Payload path outside own-car/shared manifest allowlist: '+v)
 def main():
  # Hold one target-wide lock across preflight, backup and mutation.
- if len(__import__('sys').argv)>1 and __import__('sys').argv[1] in ('install','rollback'):
+ if len(__import__('sys').argv)>1 and __import__('sys').argv[1] in ('install','rollback','recover'):
   argv=__import__('sys').argv
   root=Path(argv[argv.index('--test-root')+1]).resolve()
   with target_lock(root):return run()
  return run()
 
 def run():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['verify','install','rollback']);p.add_argument('--package',type=Path);p.add_argument('--test-root',type=Path,required=True);p.add_argument('--receipt',type=Path);a=p.parse_args();root=a.test_root.resolve();mount=inside(root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount',root)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['verify','install','rollback','recover']);p.add_argument('--package',type=Path);p.add_argument('--test-root',type=Path,required=True);p.add_argument('--receipt',type=Path);p.add_argument('--tool',type=Path);p.add_argument('--confirm-unused-car',action='store_true');a=p.parse_args();root=a.test_root.resolve();mount=inside(root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount',root)
  if not(root/'azimuth.exe').is_file() or not mount.is_dir():raise ValueError('Select an existing Azimuth test root')
+ if a.mode=='recover':
+  if not a.receipt:raise ValueError('Receipt required for recovery')
+  from incremental_install import recover
+  return recover(a.receipt,root)
+ if a.mode=='rollback' and a.receipt:
+  receipt=inside(a.receipt,root/'_forzaport-backups')
+  if json.loads(receipt.read_text()).get('format')=='incremental-car-v1':
+   from incremental_install import undo
+   return undo(receipt,root,mount,a.confirm_unused_car)
+ if a.mode!='rollback' and a.package and json.loads((a.package/'package.json').read_text()).get('packageFormat')=='incremental-car-v1':
+  from incremental_install import run as incremental_run
+  return incremental_run(a.package.resolve(),root,mount,a.mode,a.tool)
  if a.mode=='rollback':
   if not a.receipt:raise ValueError('receipt required')
   receipt=inside(a.receipt,root/'_forzaport-backups');m=json.loads(receipt.read_text());backup=receipt.parent

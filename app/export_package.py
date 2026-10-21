@@ -8,7 +8,9 @@ def export(package,destination):
     if destination.is_relative_to(package):raise ValueError('Export must be outside the package')
     if destination.exists():raise FileExistsError('Choose a new export ZIP; previous exports are preserved')
     result=validate(package)
+    if json.loads((package/'package.json').read_text()).get('packageFormat')!='incremental-car-v1':raise ValueError('Legacy database-snapshot exports are disabled; rebuild as an incremental car package')
     members=[package/'package.json',package/'payload.json',*sorted((package/'files').rglob('*'))]
+    if (package/'registration-delta.json').is_file():members.append(package/'registration-delta.json')
     if any(p.is_symlink() for p in members):raise ValueError('Package symlinks cannot be exported')
     created=False
     try:

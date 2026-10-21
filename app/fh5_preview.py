@@ -89,6 +89,9 @@ def build(a):
     meta.update(automaticBuildState='COMPLETE',status='FH5_DONOR_PHYSICS_DRIVING_TEST_RUNTIME_UNPROVEN',sourceCar=dict(mediaName=source.stem,sourceGame='FH5',databaseAvailable=False),fh5Preview=report,limitations=report['limits']+['Native donor wheels, brakes, collision, driver clips and cameras retained; unmapped factory finishes use nearest native paints.','FH5 KITT scanner and pursuit-mode controls are not translated.'])
     lib=mount/'media/cars/_library/Materials.zip';meta['dependencyFiles'].append(dict(path=lib.relative_to(mount).as_posix(),sha256=sha(lib)))
     (package/'package.json').write_text(json.dumps(meta,indent=2));(package/'payload.json').write_text(json.dumps([dict(path=p.relative_to(package/'files').as_posix(),sha256=sha(p),size=p.stat().st_size) for p in sorted((package/'files').rglob('*')) if p.is_file()],indent=2))
+    validate(package)
+    from registration_delta import seal
+    seal(package,baseline,mount)
     result=validate(package);(output/'validation.json').write_text(json.dumps(result,indent=2));(output/'preview-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(dict(package=str(package),status=result['status'],models=report['models'],interiorModels=report['interiorModels']),indent=2));return report
 
 if __name__=='__main__':

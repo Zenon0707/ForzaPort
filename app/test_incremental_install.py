@@ -1,0 +1,173 @@
+"""Multi-car isolated fixtures; no live game, executable or saves are accessed."""
+import contextlib
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+import incremental_install as installer
+import registration_delta as delta
+from package_validation import validate
+from asset_package import finalize
+
+class IncrementalTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.base=Path(self.tmp.name)
+        self.root=self.base/'recipient';self.root.mkdir();(self.root/'azimuth.exe').write_bytes(b'not an executable')
+        self.mount=self.root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount'
+        self.native=self.mount/'media/stripped/gamedbRC.slt';self.native.parent.mkdir(parents=True)
+        with contextlib.closing(sqlite3.connect(self.native)) as c,c:
+            c.executescript('CREATE TABLE Data_Car(Id INTEGER PRIMARY KEY, MediaName TEXT, MakeID INT, ModelId INT, StockWheelID INT, BaseCost INT, Thumbnail TEXT);'
+                'CREATE TABLE List_CarMake(ID INTEGER PRIMARY KEY, ManufacturerCode TEXT, DisplayName TEXT);'
+                'CREATE TABLE List_Wheels(ID INTEGER PRIMARY KEY,MediaName TEXT,IconPath TEXT);'
+                'CREATE TABLE List_UpgradeRearWing(Id INTEGER PRIMARY KEY, Ordinal INT, Price INT);'
+                'CREATE TABLE Data_Engine(EngineID INTEGER PRIMARY KEY, MediaName TEXT);'
+                'CREATE TABLE List_UpgradeEngine(Id INTEGER PRIMARY KEY,Ordinal INT,EngineID INT);'
+                'CREATE TABLE List_TorqueCurve(TorqueCurveID INTEGER PRIMARY KEY,TorqueScale REAL);'
+                'CREATE TABLE List_UpgradeEngineCamshaft(Id INTEGER PRIMARY KEY,EngineID INT,TorqueCurveFullThrottleID INT);'
+                'INSERT INTO List_CarMake VALUES(7,"native","native name");'
+                'INSERT INTO List_Wheels VALUES(20,"native","native");'
+                'INSERT INTO Data_Car VALUES(11,"native",7,11,20,123,"native image");')
+        self.native_bytes=self.native.read_bytes()
+        self.closed=patch('install_package.closed');self.closed.start();self.addCleanup(self.closed.stop)
+        self.scene=patch('incremental_install.rebind_scene');self.scene.start();self.addCleanup(self.scene.stop)
+
+    def package(self,name,make='native'):
+        package=self.base/name;files=package/'files';db=files/delta.DB;db.parent.mkdir(parents=True);db.write_bytes(self.native_bytes)
+        with contextlib.closing(sqlite3.connect(db)) as c,c:
+            makeid=7
+            if make!='native':c.execute('INSERT INTO List_CarMake VALUES(8,?,?)',(make,make+' name'));makeid=8
+            c.execute('INSERT INTO Data_Car VALUES(12,?,?,12,21,456,?)',(name,makeid,'game:/media/stripped/RC0/Thumbnail_12.png'))
+            c.execute('INSERT INTO List_Wheels VALUES(21,?,?)',(name,name))
+            c.execute('INSERT INTO List_UpgradeRearWing VALUES(1,12,200)')
+            c.execute('INSERT INTO Data_Engine VALUES(1,?)',(name,))
+            c.execute('INSERT INTO List_UpgradeEngine VALUES(1,12,1)')
+            c.execute('INSERT INTO List_TorqueCurve VALUES(1,1.5)')
+            c.execute('INSERT INTO List_UpgradeEngineCamshaft VALUES(1,1,1)')
+        own=files/'mediapc/cars'/name.lower();own.mkdir(parents=True)
+        (own/(name+'.carbin')).write_bytes(b'scene fixture')
+        wheel=own/'scene/_library/scene/wheels'/(name+'_wheelLF.modelbin');wheel.parent.mkdir(parents=True);wheel.write_bytes(b'burG'+b'\0'*12)
+        finalize(files,name,'native')
+        (package/'package.json').write_text(json.dumps(dict(newCarId=12,newMedia=name,donorMedia='native',sourceCar=dict(sourceGame='FH6',mediaName='SOURCE_'+name),limitations=[])))
+        delta.reseal(package);delta.seal(package,self.native,self.mount);validate(package)
+        return package
+
+    def install(self,package):
+        installer.run(package,self.root,self.mount,'install',None)
+        return next(p for p in (self.root/'_forzaport-backups').glob('*/receipt.json') if json.loads(p.read_text()).get('sourceKey')==installer.source_key(delta.load(package)))
+
+    def cars(self):
+        with contextlib.closing(delta.connect(delta.effective(self.mount,delta.DB))) as c:return list(c.execute('SELECT Id,MediaName FROM Data_Car ORDER BY Id'))
+
+    def test_repeated_import_middle_undo_fourth_import_and_all_namespaces(self):
+        packages=[self.package(n) for n in ['GR_FIXTURE','POR_FIXTURE','OTHER_FIXTURE','FOURTH_FIXTURE']]
+        receipts=[self.install(p) for p in packages[:3]]
+        self.assertEqual([n for _,n in self.cars()],['native','GR_FIXTURE','POR_FIXTURE','OTHER_FIXTURE'])
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:
+            for t,k in [('List_Wheels','ID'),('Data_Engine','EngineID'),('List_UpgradeRearWing','Id'),('List_TorqueCurve','TorqueCurveID')]:
+                values=[r[0] for r in c.execute('SELECT '+k+' FROM '+t)];self.assertEqual(len(values),len(set(values)))
+            self.assertEqual(c.execute('SELECT BaseCost FROM Data_Car WHERE Id=11').fetchone(),(123,))
+            self.assertEqual(c.execute('SELECT count(*) FROM List_UpgradeEngineCamshaft a JOIN Data_Engine e ON a.EngineID=e.EngineID JOIN List_TorqueCurve t ON a.TorqueCurveFullThrottleID=t.TorqueCurveID').fetchone(),(3,))
+        with self.assertRaisesRegex(ValueError,'explicit confirmation'):installer.undo(receipts[1],self.root,self.mount)
+        installer.undo(receipts[1],self.root,self.mount,True)
+        self.install(packages[3]);self.assertEqual([n for _,n in self.cars()],['native','GR_FIXTURE','OTHER_FIXTURE','FOURTH_FIXTURE'])
+        self.assertEqual(self.native.read_bytes(),self.native_bytes)
+
+    def test_duplicate_source_refused_and_package_has_no_database(self):
+        p=self.package('CAR_A');self.install(p)
+        with self.assertRaisesRegex(ValueError,'already imported'):self.install(p)
+        self.assertFalse((p/'files'/delta.DB).exists());self.assertIn('rows',delta.load(p))
+
+    def test_unrelated_modification_is_preserved_when_importing_again(self):
+        p=self.package('CAR_A');q=self.package('CAR_B');self.install(p)
+        with contextlib.closing(sqlite3.connect(self.mount/delta.DB)) as c,c:c.execute('UPDATE Data_Car SET BaseCost=999 WHERE Id=11')
+        self.install(q)
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:self.assertEqual(c.execute('SELECT BaseCost FROM Data_Car WHERE Id=11').fetchone(),(999,))
+
+    def test_shared_manufacturer_reuse_and_dependent_removal_refusal(self):
+        a=self.package('CAR_A','newmake');b=self.package('CAR_B','newmake');receipt=self.install(a);self.install(b)
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:self.assertEqual(c.execute('SELECT count(*) FROM List_CarMake').fetchone(),(2,))
+        with self.assertRaisesRegex(ValueError,'referenced'):installer.undo(receipt,self.root,self.mount,True)
+
+    def test_unknown_schema_and_tampered_delta_refused(self):
+        p=self.package('CAR_A');d=delta.load(p)
+        with contextlib.closing(sqlite3.connect(self.native)) as c,c:c.execute('ALTER TABLE Data_Car ADD COLUMN surprise INT')
+        with self.assertRaisesRegex(ValueError,'schema'):installer.apply_database(d,self.native,self.base/'bad.sqlite')
+        (p/'registration-delta.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'integrity'):delta.load(p)
+
+    def test_failure_restores_db_assets_and_registry(self):
+        p=self.package('CAR_A');self.install(p);q=self.package('CAR_B');before=(self.mount/delta.DB).read_bytes();reg=(self.root/'_forzaport-incremental.json').read_bytes()
+        original=installer.os.replace
+        def fail(source,target):
+            if str(target).endswith('_forzaport-incremental.json'):raise OSError('injected failure')
+            return original(source,target)
+        # Fail only the forward registry write, allow rollback to restore it.
+        fired=[]
+        def once(source,target):
+            if not fired and str(target).endswith('_forzaport-incremental.json'):fired.append(True);raise OSError('injected failure')
+            return original(source,target)
+        with patch.object(installer.os,'replace',side_effect=once),self.assertRaises(OSError):self.install(q)
+        self.assertEqual((self.mount/delta.DB).read_bytes(),before);self.assertEqual((self.root/'_forzaport-incremental.json').read_bytes(),reg)
+        self.assertFalse((self.mount/'mediapc/cars/car_b/CAR_B.carbin').exists())
+
+    def test_changed_imported_row_blocks_undo(self):
+        receipt=self.install(self.package('CAR_A'))
+        with contextlib.closing(sqlite3.connect(self.mount/delta.DB)) as c,c:c.execute('UPDATE Data_Car SET BaseCost=55 WHERE Id=12')
+        with self.assertRaisesRegex(ValueError,'changed'):installer.undo(receipt,self.root,self.mount,True)
+
+    def test_repeated_nonunique_position_groups_preserve_multiplicity(self):
+        with contextlib.closing(sqlite3.connect(self.native)) as c,c:c.execute('CREATE TABLE CarPartPositions(ID INT,Ordinal INT,PartId INT)')
+        self.native_bytes=self.native.read_bytes();p=self.package('CAR_A')
+        # Recreate a completed conversion with two equal native position rows.
+        d=delta.load(p);d['rows']['CarPartPositions']=[dict(ID=1,Ordinal=12,PartId=0)]*2;d['keys']['CarPartPositions']='ID'
+        with contextlib.closing(delta.connect(self.native)) as c:d['links']['CarPartPositions']={k:list(v) for k,v in delta.links(c,'CarPartPositions').items()}
+        raw=json.dumps(d).encode();(p/'registration-delta.json').write_bytes(raw);m=json.loads((p/'package.json').read_text());m['registrationDelta']['sha256']=__import__('hashlib').sha256(raw).hexdigest();(p/'package.json').write_text(json.dumps(m))
+        receipt=self.install(p)
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:self.assertEqual(c.execute('SELECT count(*) FROM CarPartPositions').fetchone(),(2,))
+        installer.undo(receipt,self.root,self.mount,True)
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:self.assertEqual(c.execute('SELECT count(*) FROM CarPartPositions').fetchone(),(0,))
+
+    def test_interrupted_journal_recovery_and_scope_guard(self):
+        receipt=self.install(self.package('CAR_A'));m=json.loads(receipt.read_text());m['status']='INSTALLING';receipt.write_text(json.dumps(m))
+        with self.assertRaisesRegex(RuntimeError,'Interrupted'):installer.no_pending(self.root)
+        installer.recover(receipt,self.root)
+        self.assertEqual(self.cars(),[(11,'native')]);self.assertEqual(self.native.read_bytes(),self.native_bytes)
+        m['files'][0]['path']='azimuth.exe';receipt.write_text(json.dumps(m))
+        with self.assertRaisesRegex(ValueError,'scope'):installer.recover(receipt,self.root)
+
+    def test_portable_export_and_extraction_exclude_database(self):
+        from export_package import export
+        from portable_import import extract
+        p=self.package('CAR_A');archive=self.base/'export.zip';export(p,archive)
+        with zipfile.ZipFile(archive) as z:
+            self.assertIn('registration-delta.json',z.namelist());self.assertFalse(any(n.endswith('.slt') for n in z.namelist()))
+        dest=self.base/'extracted';extract(archive,dest);validate(dest);self.install(dest)
+        bad=self.base/'bad.zip'
+        with zipfile.ZipFile(bad,'w') as z:z.writestr('../outside','bad')
+        with self.assertRaisesRegex(ValueError,'Unsafe'):extract(bad,self.base/'bad')
+
+    def test_locale_collision_rebase_and_middle_key_removal(self):
+        from string_table_codec import hash16,add,read
+        name='BASE';k=hash16(name);pool='Native\0\0'.encode('utf-16le')
+        chunks=[struct.pack('<IIHIHI',8+12+len(pool),1,k,0,65535,7)+pool,
+                struct.pack('<IIHHI',8+8+5,1,k,0,0)+b'BASE\0',struct.pack('<II',8,0),struct.pack('<IIH',10,1,k)]
+        header=bytearray(36);header[:4]=b'LSB2';struct.pack_into('<II',header,12,36,4);pos=36
+        for i,c in enumerate(chunks):struct.pack_into('<I',header,20+4*i,pos);pos+=len(c)
+        native=bytes(header)+b''.join(chunks);read(native)
+        relative=delta.LOCALES[0];source=self.mount/relative.replace('mediapc/','media/');source.parent.mkdir(parents=True,exist_ok=True)
+        with zipfile.ZipFile(source,'w') as z:z.writestr('Data_Car.str',native)
+        token='_&'+str(hash16('Data_Car')<<16|hash16('BASE'))
+        d=dict(strings={relative:{'Data_Car.str':{'BASE':'Imported'}}})
+        files=self.base/'strings';tokens,added=delta.merge_strings(d,self.mount,files)
+        self.assertNotEqual(tokens[token],token)
+        with zipfile.ZipFile(files/relative) as z:
+            data=z.read('Data_Car.str');later,_=add(data,{'LATER':'Keep later import'})
+            removed=installer.remove_strings(later,added[relative]['Data_Car.str']);state=read(removed)
+            self.assertEqual(state['values'][hash16('BASE')],'Native');self.assertEqual(state['values'][hash16('LATER')],'Keep later import')
+
+if __name__=='__main__':unittest.main()

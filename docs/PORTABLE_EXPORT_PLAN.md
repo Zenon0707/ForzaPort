@@ -1,3 +1,9 @@
+# Incremental export implementation
+
+New builds now export database-free registration deltas and use recipient-side registration. See [INCREMENTAL_IMPORT](INCREMENTAL_IMPORT.md) for actual behaviour, guarded undo and validation limits. Legacy snapshot exports are refused; rebuild them. Redistribution rights and separately supplied runtime dependencies remain unresolved public-release work.
+
+## Historical requirements (superseded status)
+
 # Portable export requirements
 
 Current exported car packages contain a database built against one installation and require that exact baseline. They are private development artifacts, not general Discord installers.
