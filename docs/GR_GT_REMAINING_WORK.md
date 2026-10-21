@@ -1,4 +1,6 @@
-# GR GT remaining work — 20 October 2026
+> Original GR GT and **GR GT REBUILD TEST** are separate additions. For the latest rebuild changes and remaining driver/display gaps, see [TEST_NOW](TEST_NOW.md). This checklist predates that follow-up.
+
+# GR GT remaining work â€” 20 October 2026
 
 FH6 remains the main target. KITT is a bounded FH5 driving/animation experiment, not a replacement for that work.
 

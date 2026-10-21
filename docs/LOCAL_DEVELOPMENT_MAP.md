@@ -1,0 +1,70 @@
+# Chat mode handoff and local file map
+
+Updated 21 October 2026. This page describes Sham's development PC, **not** a portable installation layout. Chat mode can read the GitHub documentation when available; it cannot inspect these local files or claim a local command ran. Ask the coding task for a compact report when evidence is missing.
+
+## Read these first
+
+1. [TEST_NOW](TEST_NOW.md): installed changes and user test checklist.
+2. [STATUS](STATUS.md): chronological evidence; later user feedback overrides older claims.
+3. [CONVERTER_READINESS](CONVERTER_READINESS.md) and [portable export limits](PORTABLE_EXPORT_PLAN.md).
+4. This map for paths and script order. Historical experiment scripts are not the production pipeline.
+
+## Local paths
+
+Workspace root:
+`C:\Users\Sham\Documents\Codex\2026-10-14\files-pasted-by-the-user-project`
+
+| Relative to workspace | Purpose |
+|---|---|
+| `outputs/ForzaPort-github` | Authoritative Git checkout: app, wrapper sources, tests and docs. Run Git here |
+| `outputs/ModelProbe` | Prepared local helper build tree, including separately obtained parser source; not a second app checkout |
+| `outputs/day71-feedback/tool/ModelProbe.dll` | Current prepared ModelProbe helper; Granny DLL sits beside it |
+| `outputs/ForzaPort-SingleCar-Feedback/ForzaPort.exe` | Current local app; setup JSON beside it holds machine-specific resource paths |
+| `inputs/fh2-test` | FH2 test root containing `azimuth.exe`; never launch the game from automation |
+| `inputs/fh2-test/Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount` | Game content root; native assets under `media`, overrides under `mediapc` |
+| `inputs/fh2-test/_forzaport-backups` | Installation receipts and rollback files; preserve them |
+| `inputs/fh2-test/_forzaport-imports.json` | Recorded installed additions |
+| `inputs/fh2-test/_forzaport-recipes/wheels` | Private, source-archive-hash-keyed verified wheel recipes; user game assets, never commit/share |
+| `inputs/gamedbRC.decrypted.sqlite` | Readable FH6 source database |
+| `inputs/FH5 gamedbRC_decrypted.sqlite` | Unreadable FH5 attempt; successful decryptor message did not make it a usable SQLite database |
+| `inputs/TOY_Scallop_26.zip` | Original GR GT source archive; retain unchanged |
+| `work/texture-runtime` | Prepared local native texture dependencies |
+| `work/app-build/Scripts/python.exe` | Existing Python environment for frozen desktop builds |
+| `outputs/day72-grgt` | Latest GR GT wheel/steering/locator repair evidence and validation-only fresh build |
+| `outputs/day73-app-feedback` | App-summary/cache tests, full build logs and smoke evidence for this pass |
+
+Other source game content is read from `B:/SteamLibrary/steamapps/common/ForzaHorizon5/media` or `ForzaHorizon6/media`. Do not copy entire source trees into Git. New GUI builds default to `C:\Users\Sham\Documents\Codex\ForzaPort Builds` with a fresh per-build folder.
+
+## Normal script order
+
+Use the Single car app rather than manually replaying experimental repair scripts:
+
+1. `app/workshop_request.py:prepare` validates the archive, resources and settings. It chooses `convert_car` for FH6, `fh5_preview` for FH5, or `archive_inspect` for inspection only.
+2. `app/worker_process.py` runs that backend in a hidden worker. `app/process_runner.py` keeps helper consoles hidden.
+3. FH6: `app/convert_car.py:build` owns orchestration. `conversion_pipeline.configure` enables supported adapters; native registration/cloning and supported body/physics/lights/audio/upgrades/paint/vinyl stages run in that function's order. The source-cabin stage applies verified wheel recipes, source cockpit locators, steering recovery, finish translation and cockpit LODs. Do not run each historical day script over its output.
+4. FH5: `app/fh5_preview.py:build` owns its separate donor-physics preview workflow. A missing source database is explicit; never describe retained donor physics/wheels/driver clips as source conversion.
+5. `app/asset_package.py:finalize` rebuilds own archives/aliases. Payload hashes, feature coverage and installer preflight are sealed by the backend. Build **does not install**.
+6. `app/build_feedback.py` uses shared `app/json_digest.py` to show bounded results in the app console and retain complete worker logs under the build's `logs` directory. `tools/json_digest.py` remains the CLI entry point.
+7. App Verify / `app/install_package.py verify`: check a sealed package against the current target. App Export / `app/export_package.py`: export a baseline-specific ZIP. These exports are not recipient-portable registrations.
+8. App Install / `app/install_package.py install`: fresh game-closed check, current baselines, backups, hashes and receipt. No game launch/save writes. Undo uses `install_package.py rollback` with a receipt and refuses later conflicting changes.
+
+From the Git checkout, validate code before building the desktop:
+
+```powershell
+python app/validate_all.py --output validation-results/regressions.json
+python tools/json_digest.py validation-results/regressions.json --max-lines 12
+```
+
+A full staged package can be included using `validate_all.py --package <build>/package --output <report-outside-package>.json`. Build the local desktop with the existing build environment and `scripts/build_windows.py`; smoke-test it using `ForzaPort.exe --smoke-test <marker-path>`. Resource dependencies remain locally prepared and the newer converter is not yet a self-contained public release.
+
+## What is actually solved
+
+- Porsche steering: user-confirmed working. Preserve that baseline.
+- GR GT source rims: user-confirmed original wheel reused on the rebuild, geometry unchanged. Exact-source local recipes now let future FH6 app builds repeat that repair after bone/material checks. An unknown archive still retains donor wheels and reports the gap.
+- Source cockpit camera/interaction anchors and source steering pivot: automated, staged and installed; camera movement **does not convert driver Hips/hands**.
+- Driver clips, full interior materials, digital displays and remaining source animations: still open. Never say the car is complete because package validation passes.
+- KITT cockpit: partly renders after restoring source material IDs; textures/scanner/pursuit remain incomplete.
+
+## Avoid repeating expensive investigations
+
+Read the feature report and saved recipe provenance first. Use the shared digest for large JSON. Reuse proven adapters and add regressions for new fixes. Never delete rollback evidence or replace a source archive. New wheel recipe registration is an explicit operator action after visual confirmation, not an automatic claim that any generated wheel looks correct. A cache hash/compatibility failure stops a build rather than silently replacing a verified source wheel with donor rims.

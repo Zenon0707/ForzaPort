@@ -1,5 +1,5 @@
 """ForzaPort desktop preview and existing package install/undo controls."""
-import json,subprocess,sys,threading,queue
+import json,sys,threading,queue,time
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
@@ -83,10 +83,17 @@ class App:
  def launch_module(self,module,args,package=None):
   if self.busy:raise ValueError('Wait for the current operation to finish')
   self.busy=True;self.pending_package=package;self.activity.start(12)
+  operation_output=Path(args[args.index('--output')+1]) if '--output' in args else None
+  self.operation_output=operation_output;self.progress_seen=set();self.progress_at=0
+  self.write('Starting '+module.replace('_',' ')+'. Full details will be saved to a log.')
   def run():
    try:
     from worker_process import run as worker
-    result=worker(module,args,capture_output=True);self.events.put((result.returncode,result.stdout+'\n'+result.stderr))
+    from build_feedback import save_feedback
+    result=worker(module,args,capture_output=True)
+    try:summary=save_feedback(module,result,operation_output)
+    except Exception as error:summary='Could not save build summary: '+str(error)+'\n'+(result.stderr or result.stdout or '')[-4000:]
+    self.events.put((result.returncode,summary))
    except Exception as e:self.events.put((1,str(e)))
   threading.Thread(target=run,daemon=True).start()
  def workshop(self):
@@ -226,16 +233,19 @@ class App:
     self.launch(['rollback','--test-root',str(game),'--receipt',receipt])
   self.guard(run)
  def poll(self):
+  if self.busy and time.monotonic()-getattr(self,'progress_at',0)>1:
+   from build_feedback import new_progress
+   try:
+    for line in new_progress(getattr(self,'operation_output',None),self.progress_seen):self.write(line)
+   except OSError:pass
+   self.progress_at=time.monotonic()
   try:
    while True:
     code,text=self.events.get_nowait();self.busy=False;self.activity.stop()
     if code==0 and self.pending_package and (Path(self.pending_package)/'package.json').is_file():
-     self.last_built=Path(self.pending_package);self.set_result_actions(True);self.result_status.set('Package ready: '+self.last_built.parent.name+'. Export or install separately.');coverage=json.loads((self.last_built/'package.json').read_text()).get('conversionCoverage',{})
-     if coverage:
-      self.write('Feature report (gameplay confirmation still required):')
-      for name,feature in coverage.get('features',{}).items():self.write(name+': '+feature['status'])
+     self.last_built=Path(self.pending_package);self.set_result_actions(True);self.result_status.set('Package ready: '+self.last_built.parent.name+'. Export or install separately.')
     if code!=0:self.result_status.set('Operation failed. Details below; a failed build is not installable.')
-    self.pending_package=None;self.write(('Completed' if code==0 else 'Failed — see details')+'\n'+text)
+    self.pending_package=None;self.write(text)
   except queue.Empty:pass
   self.root.after(100,self.poll)
 if __name__=='__main__':
@@ -252,7 +262,15 @@ if __name__=='__main__':
    try:install_package.main()
    except Exception:traceback.print_exc();raise SystemExit(1)
  elif '--smoke-test' in sys.argv:
-  root=tk.Tk();root.withdraw();App(root);root.update();root.destroy()
+  import tempfile
+  from build_feedback import summarise_operation
+  root=tk.Tk();root.withdraw();app=App(root)
+  with tempfile.TemporaryDirectory(prefix='forzaport-ui-smoke-') as tmp:
+   Path(tmp,'conversion-coverage.json').write_text(json.dumps({'features':{'wheels':{'status':'PARTIAL'},'driver':{'status':'UNIMPLEMENTED'}}}),encoding='utf-8')
+   app.events.put((0,summarise_operation('convert_car',0,tmp)));app.poll();root.update()
+   console=app.log.get('1.0','end')
+   if 'Wheels: partly converted' not in console or 'Driver placement: needs work' not in console:raise RuntimeError('Build feedback did not reach the console')
+  root.destroy()
   Path(sys.argv[sys.argv.index('--smoke-test')+1]).write_text('UI_STARTED_AND_CLOSED',encoding='utf-8')
  else:
   root=tk.Tk();App(root);root.mainloop()

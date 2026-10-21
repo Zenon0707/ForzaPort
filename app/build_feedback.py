@@ -1,0 +1,96 @@
+"""Bounded desktop feedback with complete logs retained outside sealed packages."""
+import json
+from datetime import datetime
+from pathlib import Path
+from json_digest import summarise,short
+
+PROGRESS_REPORTS={
+    "source-stock-report.json":"Stock physics report available",
+    "upgrade-report.json":"Upgrade report available",
+    "steering-animation/binding/report.json":"Steering geometry report available",
+    "cabin-locators/report.json":"Cockpit locator report available",
+    "cabin-finishes/finish-report.json":"Interior finish report available",
+    "conversion-coverage.json":"Feature coverage report available",
+    "validation.json":"Package validation report available",
+}
+
+
+def new_progress(output,seen):
+    rows=[]
+    if not output:return rows
+    for name,label in PROGRESS_REPORTS.items():
+        path=Path(output)/name
+        if name not in seen and path.is_file() and path.stat().st_size:
+            seen.add(name);rows.append(label)
+    return rows
+
+
+BUILD_MODULES={"convert_car","fh5_preview","archive_inspect"}
+REPORTS=("conversion-coverage.json","preview-report.json","cabin-locators/report.json",
+         "steering-animation/report.json","source-stock-report.json","upgrade-report.json","validation.json")
+
+
+def read_report(path):
+    if path.stat().st_size>16*1024*1024:raise ValueError("Report exceeds 16 MiB summary limit; see original file")
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def feature_lines(coverage):
+    features=coverage.get("features",{})
+    if not isinstance(features,dict):raise ValueError("Invalid feature report")
+    labels={"wheels":"Wheels","driver":"Driver placement","displays":"Dashboard/screens","animations":"Animations", "registration":"Registration", "name":"Name", "autoshow":"Autoshow",
+            "geometry":"Body geometry", "materials":"Materials", "interior":"Interior", "powertrain":"Powertrain",
+            "handling":"Handling", "pi":"PI/class", "mirrors":"Mirrors", "lights":"Lights",
+            "mechanicalUpgrades":"Mechanical upgrades", "visualUpgrades":"Visual upgrades",
+            "factoryColours":"Factory colours", "vinylMasks":"Vinyl masks", "thumbnails":"Thumbnails", "audio":"Audio"}
+    rows=[]
+    # Put the common problem areas first, before the successful registration details.
+    priority=("wheels","driver","displays","animations")
+    for name in [*priority,*[n for n in features if n not in priority]]:
+        item=features.get(name)
+        if not isinstance(item,dict):continue
+        state=str(item.get("status","UNKNOWN"))
+        words={"UNIMPLEMENTED":"needs work","PARTIAL":"partly converted; test required",
+               "APPROXIMATION":"approximation; test required",
+               "STAGED_RUNTIME_UNPROVEN":"built; gameplay not verified"}.get(state,state)
+        evidence=item.get("evidence")
+        rows.append(labels.get(name,name)+": "+words+(". "+short(evidence,180) if evidence else ""))
+    return rows
+
+
+def summarise_operation(module,returncode,output=None,stdout="",stderr=""):
+    rows=[("Build finished in staging; nothing installed." if module in BUILD_MODULES else "Operation completed.") if returncode==0 else "Operation failed; review the saved full log."]
+    output=Path(output) if output else None
+    if output and output.is_dir() and module in BUILD_MODULES:
+        coverage=output/"conversion-coverage.json"
+        if coverage.is_file():
+            try:rows+=feature_lines(read_report(coverage))
+            except (OSError,ValueError,TypeError,AttributeError) as error:rows.append("Feature summary unavailable: "+short(error))
+        elif module=="fh5_preview":
+            rows += ["FH5 preview: native donor physics, wheels and driver clips retained.",
+                     "Materials/animations are partial; this is not a complete source-car conversion."]
+        elif module=="archive_inspect":rows.append("Inspection only: no playable package or registration created.")
+        else:rows.append("Feature report absent; conversion completeness is unknown.")
+        for name in REPORTS:
+            path=output/name
+            if not path.is_file() or name=="conversion-coverage.json":continue
+            try:rows += [name+": "+"; ".join(summarise(read_report(path))[:4])]
+            except (OSError,ValueError,TypeError,AttributeError) as error:rows.append(name+": summary unavailable ("+short(error)+")")
+    if returncode:
+        tail=(stdout+"\n"+stderr).strip().splitlines()[-12:]
+        rows += ["Error detail:",*[short(line,240) for line in tail]]
+    elif module not in BUILD_MODULES:
+        rows += [short(line,240) for line in (stdout+"\n"+stderr).strip().splitlines()[-8:]]
+    return "\n".join(rows[:60])
+
+
+def save_feedback(module,result,output=None,log_root=None):
+    # Never put mutable logs inside the sealed payload/package.
+    folder=Path(output)/"logs" if output and Path(output).is_dir() and module in BUILD_MODULES else Path(log_root or Path.home()/"Documents/Codex/ForzaPort Logs")
+    folder.mkdir(parents=True,exist_ok=True)
+    stem=datetime.now().strftime("%Y%m%d-%H%M%S-%f")+"-"+module
+    log=folder/(stem+".log");log.write_text((result.stdout or "")+"\n[stderr]\n"+(result.stderr or ""),encoding="utf-8")
+    summary=summarise_operation(module,result.returncode,output,result.stdout or "",result.stderr or "")
+    summary+="\nFull log: "+str(log)
+    (folder/(stem+".summary.txt")).write_text(summary+"\n",encoding="utf-8")
+    return summary

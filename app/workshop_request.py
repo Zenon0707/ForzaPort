@@ -48,7 +48,7 @@ def prepare(values):
         if db.execute('SELECT count(*) FROM Data_Car WHERE lower(MediaName)=lower(?)',(archive.stem,)).fetchone()[0]!=1:raise ValueError('Car archive does not match exactly one source database entry')
     game=locate(values.get('game',''));name=values.get('name','').strip();media=values.get('media','').strip()
     if not name:raise ValueError('Enter the name to show in game')
-    if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Car identity must use 2Ã¢â‚¬â€œ64 letters, digits or underscores and start with a letter')
+    if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Car identity must use 2-64 letters, digits or underscores and start with a letter')
     materials=file(values.get('materials',''),'the source materials ZIP');runtime=Path(values.get('runtime','')).expanduser().resolve()
     if not values.get('runtime') or not runtime.is_dir():raise ValueError('Choose the texture runtime folder')
     args=['--source-database',str(source),'--source-zip',str(archive),'--test-root',str(game),'--output',str(output),'--media-name',media,'--name',name,'--source-materials',str(materials),'--texture-runtime',str(runtime),'--tool',str(tool),'--all-supported']

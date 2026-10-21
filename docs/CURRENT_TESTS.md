@@ -1,3 +1,5 @@
+> Historical checkpoint: use [TEST_NOW](TEST_NOW.md) for the currently installed pass and [STATUS](STATUS.md) for later corrections. Do not replay this page as the current build sequence.
+
 # Current development tests
 
 On 19 October 2026, the development C-drive test installation received the 2023 Porsche 911 GT3 RS import, e-tron/GR GT stock geometry/mass/powertrain/audio updates, and a separate experimental e-tron visual pass. Files and rollback backups were hash verified. The clean B-drive copy was not modified. This is a local development installation, not a new downloadable release.

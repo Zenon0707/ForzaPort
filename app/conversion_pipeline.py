@@ -1,5 +1,5 @@
 """One supported-build recipe and explicit per-feature evidence; never implies runtime parity."""
-FEATURES=('registration','name','autoshow','geometry','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
+FEATURES=('registration','name','autoshow','geometry','wheels','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
 
 def configure(args):
     if not getattr(args,'all_supported',False):return args
@@ -15,6 +15,9 @@ def coverage(profile,meta):
     def mark(name,evidence,status='STAGED_RUNTIME_UNPROVEN'):report[name]=dict(status=status,evidence=evidence)
     mark('registration',dict(carId=meta['newCarId'],media=meta['newMedia']))
     mark('name','Native string-table registration; explicit display-name input')
+    mark('wheels','Native donor rims retained by the generic build; source rim conversion is not yet automatic','PARTIAL')
+    if profile.get('stockWheels',{}).get('status')=='VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN':
+        mark('wheels','Hash-pinned previously verified source rims reused; used-bone transforms checked, geometry unchanged; gameplay regression test still required','STAGED_RUNTIME_UNPROVEN')
     mark('autoshow','Native donor registration; progression eligibility remains donor-derived','PARTIAL')
     for feature,key in [('geometry','requiredGeometry'),('powertrain','automaticStock'),('factoryColours','factoryPaints'),('audio','stockAudio'),('thumbnails','sourceThumbnails'),('mechanicalUpgrades','upgradeCalibration')]:
         if profile.get(key):mark(feature,key,'PARTIAL' if feature=='mechanicalUpgrades' else 'STAGED_RUNTIME_UNPROVEN')
@@ -31,7 +34,10 @@ def coverage(profile,meta):
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('steeringAnimation',{}).get('status')=='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN':mark('animations','Native steering at source pivot; independent source controllers/driver IK unresolved','PARTIAL')
+    if profile.get('cabinLocators',{}).get('status')=='STAGED_SOURCE_CABIN_LOCATORS_RUNTIME_UNPROVEN':
+        report['driver']['evidence']='Source camera/interaction anchors staged; driver Hips and hand clips remain donor-derived'
     for feature in ('driver','mirrors','visualUpgrades','animations','displays'):
         if report[feature]['status']!='UNIMPLEMENTED':continue
+        if report[feature]['evidence']:continue
         report[feature]['evidence']='Dedicated conversion and validation still required; donor retention is not source conversion'
     return dict(schemaVersion=1,status='PARTIAL_CONVERSION_RUNTIME_UNPROVEN',features=report,complete=False,limitations=['Structural verification does not establish render/drive compatibility.','All requested features are enumerated; missing steps remain explicit.'])

@@ -1,31 +1,22 @@
 # Documentation
 
-## Using ForzaPort
+Start with these current pages. Older investigation notes remain evidence, not instructions to replay every script.
 
-- [Current development tests and known limits](CURRENT_TESTS.md)
-- [Desktop app and undo](DESKTOP.md)
-- [Initial release scope](RELEASE_SCOPE.md)
-- [Credits](../CREDITS.md)
+| Need | Read |
+|---|---|
+| Use the single-car app | [Workshop front end](WORKSHOP_FRONTEND.md) |
+| What is installed and ready to test? | [Current test pass](TEST_NOW.md) |
+| What changed, with evidence? | [Development log](STATUS.md) |
+| Chat mode: local paths and script order | [Local development map](LOCAL_DEVELOPMENT_MAP.md) |
+| What is not finished? | [Readiness](CONVERTER_READINESS.md), [GR GT remaining work](GR_GT_REMAINING_WORK.md) |
+| Share/export a car | [Portable export limitations](PORTABLE_EXPORT_PLAN.md) |
+| Work on the code | [Contributing](../CONTRIBUTING.md) |
+| Dependencies and licensing | [Credits](../CREDITS.md) |
 
-- [Existing importer/wheel tools comparison and garage-capacity research](EXISTING_TOOLS_REVIEW.md)
+## Adapter references
 
-- [FH3 CLI source review and offline tests](FH3_CLI_REVIEW.md)
+[Automatic pipeline](AUTOMATIC_CONVERSION_PIPELINE.md) · [Physics/mass](PHYSICS_MASS.md) · [Lights](LIGHTING.md) · [Upgrades](UPGRADES.md) · [Paints](FACTORY_PAINTS_AND_RECOVERY.md) · [Steering](steering-converter.md) · [Wheel diagnosis](WHEEL_MOTION_DIAGNOSTIC.md) · [FH5 KITT](FH5_KITT_DRIVING_TEST.md).
 
-## Converter implementation
+## Historical investigations
 
-- [Integration and explicit adapters](INTEGRATION.md)
-- [Mandatory stock mass/centre-of-mass mapping](PHYSICS_MASS.md)
-- [Automatic stock powertrain, audio and geometry tests](AUTOMATIC_STOCK_TEST.md)
-- [Factory paints, showroom metadata and EV recovery](FACTORY_PAINTS_AND_RECOVERY.md)
-- [Supported upgrade calibration and thumbnails](UPGRADES.md)
-- [Electric powertrain](ELECTRIC.md)
-- [Static skinning previews and animation limits](SKIN_BINDPOSE.md)
-- [Independent lighting contract and current evidence](LIGHTING.md)
-- [Body paint groups](PAINT_GROUPS.md)
-- [Rigid cabin and moving models](FULL_MODEL_PASS.md)
-- [Tyres](tyre-adapter.md) and [steering](steering-converter.md)
-- [Validation and championship research](VALIDATION_AND_CHAMPIONSHIPS.md)
-
-## Research history
-
-[Anti-lag/backfire experiments](research/README.md) remain outside initial release scope. [Older setup notes](archive/) are retained for reference, not current installation instructions.
+Dated notes describe specific experiments and may be superseded by later user feedback in STATUS. [Research](research/README.md), [older setup notes](archive/), [existing tools review](EXISTING_TOOLS_REVIEW.md), and [FH3 CLI review](FH3_CLI_REVIEW.md) are retained for provenance.

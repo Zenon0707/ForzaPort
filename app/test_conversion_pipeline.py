@@ -24,3 +24,7 @@ class PipelineTests(unittest.TestCase):
  def test_native_steering_does_not_claim_complete_animation_support(self):
   r=coverage({'steeringAnimation':{'status':'PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN'}},dict(newCarId=1,newMedia='OWN'))
   self.assertEqual(r['features']['animations']['status'],'PARTIAL');self.assertEqual(r['features']['driver']['status'],'UNIMPLEMENTED');self.assertFalse(r['complete'])
+
+ def test_camera_transfer_never_claims_driver_clip_conversion(self):
+  r=coverage({'cabinLocators':{'status':'STAGED_SOURCE_CABIN_LOCATORS_RUNTIME_UNPROVEN'}},dict(newCarId=1,newMedia='OWN'))
+  self.assertEqual(r['features']['driver']['status'],'UNIMPLEMENTED');self.assertIn('Hips',r['features']['driver']['evidence']);self.assertEqual(r['features']['wheels']['status'],'PARTIAL')

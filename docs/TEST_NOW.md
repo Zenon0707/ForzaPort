@@ -18,3 +18,6 @@ A separate full automatic KITT build proves the material-binding fix is reproduc
 Latest feedback: Porsche steering works and looks good; KITT cockpit now partly renders but still misses textures. The GR GT rebuild retained M5 wheel geometry and cockpit locators. Its rim repair copies the known working converted wheel byte for byte after used-bone world-transform checks. Four source root-attached locators replace only their native transform fields, preserving GUIDs and unrelated anchors. This camera correction does not retarget the driver animation.
 
 The source-cabin converter now performs this locator step automatically; a fresh all-supported GR GT staging build completed with it. Wheel reuse is an explicit repair helper, not a claim that generic FH6 wheel conversion is finished.
+
+
+The refreshed Feedback app now shows compact build results and keeps full logs beside each build. The known GR GT wheel repair was reproduced automatically in a fresh validation-only build using a local exact-source recipe. This follow-up does not install another GR GT or change the current gameplay test target. Driver animation remains unresolved; do not mistake source camera anchors for retargeted Hips/hands. See [local paths and script order](LOCAL_DEVELOPMENT_MAP.md).

@@ -26,6 +26,8 @@ ForzaPort is an experimental workshop for adding newer Forza vehicles to an FH2 
 
 [Current test details](docs/TEST_NOW.md) · [Latest confirmed versus staged work](docs/STATUS.md)
 
+See the [documentation index](docs/README.md), [Chat mode / local script map](docs/LOCAL_DEVELOPMENT_MAP.md), and [contribution guide](CONTRIBUTING.md).
+
 ## Get started
 
 **The newer single-car app is a local development build.** It is not yet a self-contained public converter ZIP. It needs your own game installation, source archives and prepared conversion resources. Python is included in packaged desktop builds; ModelProbe, .NET and native conversion dependencies remain separately prepared. See the [workshop guide](docs/WORKSHOP_FRONTEND.md).

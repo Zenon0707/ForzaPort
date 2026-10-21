@@ -155,3 +155,14 @@ Installed two scoped GR GT rebuild repairs with verified rollback receipts and i
 Driver Hips and hands remain donor-derived: source seat cameras were about 19 cm below and 18 cm behind the M5 locations, but moving cameras alone is not driver retargeting. Source digital gauge and infotainment/controller conversion remain open; the earlier failed combined dashboard package remains quarantined. Porsche was not modified in this follow-up.
 
 Automatic FH6 source-cabin builds now stage those bounded source locator transforms and refresh an existing cockpit steering copy after retargeting. A fresh all-supported GR GT build passes installer preflight; it is validation-only and not installed. The explicit wheel-reuse helper is a guarded repair path, not generic raw-wheel conversion. 206 Python tests pass. The refreshed local Feedback app passes UI launch-and-close smoke validation; it still needs locally prepared conversion dependencies.
+
+
+## App feedback, repeatable wheel reuse and Chat mode handoff
+
+The user-provided JSON digest now lives in `app/json_digest.py`, shared by the desktop and compatible `tools/json_digest.py` CLI wrapper. `build_feedback.py` owns bounded result summaries and full-log retention outside sealed packages. The UI reports available phase artifacts while running, then puts wheels, driver placement, displays and animations first. Worker output no longer dumps thousands of JSON lines into the bottom console. Full `.log` and `.summary.txt` files remain beside the build; installer/export logs use the local ForzaPort Logs folder.
+
+Generic wheel and driver gaps are explicit in feature coverage. Source cockpit locators do not mark driver clips converted. A local hash-pinned wheel recipe stores the already user-confirmed original GR GT matte rim; a fresh complete FH6 conversion automatically reused its 56 draws with geometry unchanged after used-bone checks. Aliases must agree and a bad cache fails closed. This is reproducible known-source repair reuse, not arbitrary raw FH6 wheel conversion. Unknown archives retain donor wheels and report that fact.
+
+218 Python regressions and two full staged packages pass. The rebuilt local Feedback app passes UI launch-and-close smoke validation. The new cache demonstration car remains staged only, with no database/save install in this pass. Existing installed test cars are preserved.
+
+Repository cleanup removes duplicated digest implementation, separates build presentation from UI/process orchestration, repairs a malformed visible validation message and provides a current documentation index/contribution guide. A broad native-wrapper/orchestrator rewrite is still future work, not silently bundled with compatibility repairs. [Chat mode's local map](LOCAL_DEVELOPMENT_MAP.md) records exact PC paths, current tools/app, backups, cache ownership, script order and evidence limits.

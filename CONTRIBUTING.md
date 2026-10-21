@@ -1,0 +1,24 @@
+# Contributing
+
+ForzaPort is experimental. Prefer one bounded adapter change with evidence over another one-off repair script.
+
+## Where code belongs
+
+- `app/convert_car.py` and `app/fh5_preview.py`: the two build orchestrators.
+- `app/*_adapter.py` and focused modules: independently tested conversion/staging steps.
+- `app/desktop.py`: UI controls and event handling; keep summary/report logic in `build_feedback.py`.
+- `app/json_digest.py`: shared bounded JSON summariser; `tools/json_digest.py` is its compatible CLI wrapper.
+- `ModelProbe/`: project-owned native-format wrappers. Upstream parsers/dependencies are separately supplied; do not add unlicensed source/binaries.
+- `research/` and historical docs: evidence, not extra production entry points.
+
+## Verification
+
+Run `python app/validate_all.py --output validation-results/regressions.json`. Add meaningful rejection/regression tests when fixing bindings, geometry, aliases or dependency translation. Use `--package` for a fresh full staged package and retain reports outside its sealed files. Desktop changes also need the frozen app's `--smoke-test` check. Both Windows and Linux Python checks run in CI.
+
+Preserve source archives, installed IDs and rollback receipts. Stage before install, verify byte/bone/material assumptions, and report donor retention separately from source conversion. A successful offline check never establishes rendered or driving parity.
+
+## Repository hygiene
+
+Commit reusable code, tests, small sanitized evidence and current documentation. Do not commit game archives/assets/databases, saves, native DLLs, private presets or absolute dependency dumps. Keep unresolved behavior in feature coverage and [TEST_NOW](docs/TEST_NOW.md), rather than calling a partial build complete. Treat [local paths](docs/LOCAL_DEVELOPMENT_MAP.md) as one developer's environment, not default paths for other users.
+
+A larger structural cleanup remains planned: gradually split orchestration and native CLI routing by responsibility, retiring experiments only after behavior is covered. Avoid a broad rename/reformat during binary compatibility fixes.

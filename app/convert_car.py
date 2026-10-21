@@ -170,6 +170,9 @@ def build(a):
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
  if getattr(a,'source_cabin',False):
+  from wheel_recipe_cache import apply as apply_wheel_recipe
+  profile['stockWheels']=apply_wheel_recipe(root,a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),native,out/'verified-wheels',tool)
+  meta['stockWheels']=profile['stockWheels']
   from cabin_locators import stage as locator_stage
   locator_own=package/'files/mediapc/cars'/a.media_name.lower()
   locator_out=out/'cabin-locators'
