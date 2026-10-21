@@ -99,7 +99,7 @@ def commit_files(root,mount,changes,operation,expected=None):
     Individual replacements are atomic. A process crash leaves the INSTALLING
     journal for recovery; subsequent operations refuse until recovery is performed.
     """
-    from install_package import sha,inside
+    from install_package import sha,inside,prune_empty
     backup=root/'_forzaport-backups'/('incremental-'+str(time.time_ns()));backup.mkdir(parents=True)
     journal=dict(operation,status='PREPARING',root=str(root),files=[])
     for destination,source in changes:
@@ -116,7 +116,7 @@ def commit_files(root,mount,changes,operation,expected=None):
         for (destination,source),item in zip(changes,journal['files']):
             if sha(destination)!=item['before']:raise RuntimeError('Recipient changed during commit')
             done.append(item);destination.parent.mkdir(parents=True,exist_ok=True)
-            if source is None:destination.unlink(missing_ok=True)
+            if source is None:destination.unlink(missing_ok=True);prune_empty(destination.parent,mount)
             else:
                 temp=destination.with_name(destination.name+'.forzaport-incremental')
                 try:shutil.copy2(source,temp);os.replace(temp,destination)
@@ -129,8 +129,9 @@ def commit_files(root,mount,changes,operation,expected=None):
             destination=root/item['path']
             if sha(destination)==item['before']:continue
             if item['before']:
+                destination.parent.mkdir(parents=True,exist_ok=True)
                 temp=destination.with_name(destination.name+'.forzaport-restore');shutil.copy2(backup/'before'/item['path'],temp);os.replace(temp,destination)
-            else:destination.unlink(missing_ok=True)
+            else:destination.unlink(missing_ok=True);prune_empty(destination.parent,mount)
         journal['status']='FAILED_ROLLED_BACK';receipt.write_text(json.dumps(journal,indent=2));raise
     return receipt
 
@@ -140,7 +141,7 @@ def no_pending(root):
 
 def recover(receipt,root):
     """Restore an interrupted journal only when no later edits can be overwritten."""
-    from install_package import inside,sha,closed
+    from install_package import inside,sha,closed,prune_empty
     receipt=inside(receipt,root/'_forzaport-backups');operation=json.loads(receipt.read_text())
     if operation.get('status')!='INSTALLING' or Path(operation['root']).resolve()!=root:raise ValueError('Not an interrupted operation for this target')
     if operation.get('format')=='incremental-undo-v1' and 'mediaName' not in operation:
@@ -156,8 +157,9 @@ def recover(receipt,root):
     closed()
     for destination,backup,row in reversed(checked):
         if row['before']:
+            destination.parent.mkdir(parents=True,exist_ok=True)
             temp=destination.with_name(destination.name+'.forzaport-recover');shutil.copy2(backup,temp);os.replace(temp,destination)
-        else:destination.unlink(missing_ok=True)
+        else:destination.unlink(missing_ok=True);prune_empty(destination.parent,root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount')
     operation['status']='RECOVERED_ROLLED_BACK';receipt.write_text(json.dumps(operation,indent=2));print('Interrupted import restored; no saves changed.')
 
 def run(package,root,mount,mode,tool):

@@ -18,6 +18,10 @@ Updated 21 October 2026. This page describes Sham's development PC, **not** a po
 3. [CONVERTER_READINESS](CONVERTER_READINESS.md) and [portable export limits](PORTABLE_EXPORT_PLAN.md).
 4. This map for paths and script order. Historical experiment scripts are not the production pipeline.
 
+## Incremental desktop artifact
+
+`outputs/ForzaPort-Incremental-v2/ForzaPort.exe` and the app-only `outputs/ForzaPort-Incremental-v2.zip` contain the recipient-delta importer. Use the matching `outputs/day75-universal/tool-final5/ModelProbe.dll` and separately supplied runtime dependencies. No developer setup file or game assets are included in the ZIP. `outputs/day76-incremental/native-sequence-result.json` records the three-import/middle-undo/fourth-ZIP-import evidence; all targets for that task were isolated under that output directory. Older app paths below are historical.
+
 ## Current implementation checkpoint
 
 `outputs/day75-universal` holds source-wheel, attachment, native-only target and queue regressions. `outputs/ForzaPort-Universal-Checkpoint/ForzaPort.exe` is the refreshed development app (built from clean commit `c149bee`); select the matching prepared `outputs/day75-universal/tool-final5/ModelProbe.dll` in Settings and use **Check conversion setup**. The earlier app/tool and installed cars are preserved. The normal FH6 source-cabin path now converts source stock wheels dynamically, not through `wheel_recipe_cache`; the cache remains historical ground-truth evidence. Supported skinned parts use explicit static bind-pose approximation. Queue outputs are independent packages, not a merged batch installer. Refer to the capability matrix implementation update for current limitations.

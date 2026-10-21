@@ -194,4 +194,9 @@ class IncrementalTests(unittest.TestCase):
             with target_lock(self.root,recover_stale=True):self.assertTrue(lock.exists())
         self.assertFalse(lock.exists())
 
+    def test_removed_car_can_be_imported_again_without_stale_asset_directories(self):
+        p=self.package('CAR_A');receipt=self.install(p);installer.undo(receipt,self.root,self.mount,True)
+        self.assertFalse((self.mount/'mediapc/cars/car_a').exists());self.install(p)
+        self.assertEqual([name for _,name in self.cars()],['native','CAR_A'])
+
 if __name__=='__main__':unittest.main()
