@@ -1,5 +1,22 @@
 # Chat mode handoff and local file map
 
+## Final weekly release candidate — 21 October 2026
+
+Preserved evaluation artifacts (relative to the workspace, not this Git checkout):
+
+- **EXE:** `outputs/ForzaPort-RC1/ForzaPort.exe`
+- **App ZIP:** `outputs/ForzaPort-RC1.zip` — application/Python/notices only; no game assets, private setup, helper or vendor DLLs.
+- **Exact build identity/native inventory:** `outputs/ForzaPort-RC1/BUILD.json` and `DEPENDENCIES.json`. EXE built from clean commit `9859b2a`; SHA-256 `8ad34952a834eab431b4f74e5ea99ffaf55a3fad89a7c7b09bd687d33587acc7`.
+- **Matching external helper:** `outputs/day78-rc/ModelProbe-helper/ModelProbe.dll`. Preserve the complete folder (runtimeconfig/deps JSON, managed DLLs, profiles and the locally supplied Granny DLL). It is copied byte-for-byte from the verified day77 helper; `outputs/day78-rc/helper-hashes.json` records every file hash. This private helper folder is not cleared for public redistribution.
+- **Full-suite report:** `outputs/day78-rc/complete-suite.json` — 285 tests and one existing package passed. Four targeted first-run preflight tests passed after the final setup changes. Do not rerun the whole suite merely for a handoff.
+- **Packaged smoke report/logs:** `outputs/day78-rc/rc-smoke.json` and `*-smoke.log`. The test target is exclusively `outputs/day78-rc/isolated-recipient`; no live game/saves/imports were changed. Recovery is simulated by marking an isolated completed-operation journal interrupted.
+- **Driver/geometry ground truth:** previous `outputs/day77-driver` and `outputs/day75-universal` artifacts/receipts are preserved. No fresh full vehicle conversion was rerun for the final RC; packaged recipient tests use the existing Honda delta package.
+
+First run: open EXE → Settings → select your extracted FH2/Azimuth folder, readable FH6 SQLite DB, source Materials.zip, full matching ModelProbe folder and texture runtime → Check conversion setup → choose a car ZIP → Build car → review coverage → Export/Add Car. Save setup locally. The EXE includes Python; supply .NET 8 x64, `granny2_x64.dll` and the texture runtime `xg_x.dll`/`kernelx.dll` separately. Thumbnail archives are optional. Local resource paths are not automatically configured in a stranger's ZIP.
+
+**Release blockers:** original-code public license and helper/parser redistribution/build provenance unresolved; proprietary DLLs/game assets remain external; unsigned EXE and independent clean-machine acceptance outstanding. Driver Hips translation is partial (hand IK/posture/scaling unverified); universal vehicle controllers, complete materials/displays, wheel variants, some engine families, runtime PI/physics and whole-roster limits remain gaps. No arbitrary-car, rendering/driving, save/reload or gameplay compatibility is claimed. See [RC setup/build/blockers](RELEASE_CANDIDATE.md). Do not alter the live installation during the reset interval.
+
+
 Current driver preview: `outputs/ForzaPort-Driver-Preview/ForzaPort.exe` (app-only ZIP alongside the folder). It is built from clean source commit `daf4cea` and passes UI/frozen-worker smoke checks. Select `outputs/day77-driver/tool/ModelProbe.dll`; its new driver capability is required. External native runtime dependencies remain separately supplied. No cars were installed by this increment.
 
 Driver development outputs are under `outputs/day77-driver`. The matching prepared helper is `outputs/day77-driver/tool/ModelProbe.dll`, with the separately supplied Granny DLL alongside it. This driver increment is source code/helper staging; older frozen apps do not include the new pass until rebuilt. Four fixture clip stages are offline evidence only, not repairs installed in the live game.

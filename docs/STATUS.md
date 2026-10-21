@@ -1,5 +1,9 @@
 # Latest checkpoint — 20 October 2026
 
+## Final weekly RC checkpoint
+
+Feature work frozen. Windows 0.10.0-rc1 evaluation EXE and app-only ZIP are preserved in `outputs/ForzaPort-RC1`; matching private helper/report directories are documented in LOCAL_DEVELOPMENT_MAP. The complete 285-test suite passed once; final setup checks passed targeted regressions. The packaged GUI, conversion worker, matching helper, ZIP export, recipient Add Car, undo and simulated interrupted-operation recovery all passed on isolated fixtures. No live game, saves or installed cars were changed. External dependencies remain required; this is not a public-release-cleared bundle. See [RC instructions and blockers](RELEASE_CANDIDATE.md).
+
 ## Driver root checkpoint — 21 October 2026
 
 The normal FH6 source-cabin pipeline now translates supported native Hips animation controls to the source `anchor_butt` bone. Four fixture passes each validate 13 clips with unrelated animation bytes preserved. 36 targeted Python regressions and one C# driver self-test pass. Camera movement is not used as driver proof. Native body orientation/scale and limb motion remain; source hand IK and runtime seating fit are unverified. Nothing installed. See the [capability matrix](CONVERSION_CAPABILITY_MATRIX.md) for the precise boundary.

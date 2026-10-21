@@ -1,0 +1,36 @@
+{
+  "version": "0.10.0-rc1",
+  "scope": "APP_ONLY_EVALUATION_NOT_PUBLIC_RELEASE_CLEARED",
+  "build": {
+    "sourceRevision": "9859b2a041626c86c4ce261d0f0c2d4288a4b81c",
+    "workingTreeModified": false,
+    "executableSha256": "8ad34952a834eab431b4f74e5ea99ffaf55a3fad89a7c7b09bd687d33587acc7",
+    "scope": "Development app only; conversion dependencies separately supplied"
+  },
+  "fullSuite": {
+    "status": "PASSED_RUNTIME_UNVERIFIED",
+    "tests": 285,
+    "packageAudits": 1
+  },
+  "focusedSetupTests": 4,
+  "packagedChecks": {
+    "gui": "PASS",
+    "conversionWorker": "PASS",
+    "matchingHelper": "PASS",
+    "zipExport": "PASS",
+    "recipientAddCar": "PASS",
+    "undo": "PASS",
+    "simulatedInterruptedRecovery": "PASS"
+  },
+  "artifacts": {
+    "executable": "outputs/ForzaPort-RC1/ForzaPort.exe",
+    "archive": "outputs/ForzaPort-RC1.zip",
+    "externalHelper": "outputs/day78-rc/ModelProbe-helper/ModelProbe.dll",
+    "reports": "outputs/day78-rc"
+  },
+  "limitations": [
+    "Isolated native fixture only; no game launch, gameplay or save validation",
+    "Existing converted Honda package used for recipient workflow smoke; no full car conversion was rerun",
+    "All unresolved helper/vendor/game dependencies remain external"
+  ]
+}
