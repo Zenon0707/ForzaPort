@@ -3,6 +3,7 @@
 
 This is deliberately NOT a full FH6 -> FH2 converter or installer.
 """
+from input_paths import resolve_input
 import argparse
 from collections import Counter
 from contextlib import closing
@@ -51,7 +52,7 @@ def inventory(path):
                 'swatchbin_count':sum(x.lower().endswith('.swatchbin') for x in z.namelist())}
 def main():
     a=parse()
-    db=a.database.resolve(strict=True)
+    db=resolve_input(a.database)
     out=a.output.resolve()
     if out.exists():raise ValueError('Output directory already exists: use a NEW directory')
     if out==db.parent or db in out.parents:raise ValueError('Staging directory must not contain source database')
@@ -79,7 +80,7 @@ def main():
         source_hash=sha(db)
         asset_info={}
         for kind,path in [('source',a.source_zip),('donor',a.donor_zip)]:
-            if path:asset_info[kind]=inventory(path.resolve(strict=True))
+            if path:asset_info[kind]=inventory(resolve_input(path))
         out.mkdir(parents=True)
         staged=out/'gamedbRC.staged.slt'
         with closing(sqlite3.connect(staged)) as dst:

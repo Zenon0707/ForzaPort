@@ -5,6 +5,11 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==1 && args[0]=="--test-wheel-material-roles"){StockWheelPreview.TestMaterialRoles();return 0;}
+if(args.Length==1 && args[0]=="--test-source-palettes"){SourcePaletteCodec.Test();return 0;}
+if(args.Length==1 && args[0]=="--test-source-visual-part"){SourceVisualGraph.Test();return 0;}
+if(args.Length==1 && args[0]=="--test-owned-references"){NativeSceneClone.TestOwnedReferences();return 0;}
+if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true}));return 0;}
 if(args.Length==4 && args[0]=="--interior-material-delta"){Fh5MaterialRepair.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==1 && args[0]=="--test-surface-semantics"){SurfaceSemantics.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-native-material-lookup"){NativeMaterialLookup.Test();return 0;}
@@ -60,7 +65,7 @@ if(args.Length==4 && args[0]=="--surface-bindings"){
  rows.Add(new{path=e.FullName,materials=b.Blobs.OfType<MaterialBlob>().Select((m,i)=>new{position=i,id=MaterialBindings.Id(m),shader=m.Bundle?.Blobs.OfType<MaterialResourceBlob>().FirstOrDefault()?.Path,names=m.Metadatas.OfType<ForzaTools.Bundles.Metadata.NameMetadata>().Select(n=>n.Name)}),meshes=b.Blobs.OfType<MeshBlob>().Select(m=>new{m.MaterialId,m.MaterialIds,m.MaterialGroups,m.IsOpaque,m.IsTransparent,m.IsDecal,m.IsAlphaToCoverage,m.IsShadow,m.IsNotShadow,m.LODFlags})});}
  File.WriteAllText(args[3],JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));return 0;}
 if(args.Length==2 && args[0]=="--manufacturer-palette-pass"){ManufacturerPalettePass.Build(args[1]);return 0;}
-if(args.Length==3 && args[0]=="--manufacturer-colors"){using var z=ZipFile.OpenRead(args[1]);var e=z.Entries.Single(e=>e.FullName.Equals("ManufacturerColors.bin",StringComparison.OrdinalIgnoreCase));using var ms=new MemoryStream();using(var f=e.Open())f.CopyTo(ms);ms.Position=0;var b=VisualRefinement.Read(ms);var colors=b.Blobs.OfType<ManufacturerColorsBlob>().Single();File.WriteAllText(args[2],JsonSerializer.Serialize(new{version=new[]{colors.VersionMajor,colors.VersionMinor},colors.Groups,trailingBytes=colors.Fh6TrailingBytes.Length},new JsonSerializerOptions{WriteIndented=true,IncludeFields=true}));return 0;}
+if(args.Length==3 && args[0]=="--manufacturer-colors"){var colors=SourcePaletteCodec.Read(args[1]);File.WriteAllText(args[2],JsonSerializer.Serialize(new{version=new[]{colors.VersionMajor,colors.VersionMinor},colors.Groups,trailingBytes=colors.Fh6TrailingBytes.Length},new JsonSerializerOptions{WriteIndented=true,IncludeFields=true}));return 0;}
 if(args.Length==5 && args[0]=="--pc-texture-from-dds"){ShellAudit.TextureFromDds(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==7 && args[0]=="--probe-material"){ShellAudit.ProbeMaterial(args[1],short.Parse(args[2]),args[3],args[4],short.Parse(args[5]),args[6]);return 0;}
 if(args.Length==4 && args[0]=="--shell-mesh-audit"){ShellAudit.Run(args[1],args[2],args[3]);return 0;}
@@ -80,6 +85,8 @@ if(args.Length==4 && args[0]=="--final-interior-pass"){FinalInteriorPass.Build(a
 if(args.Length==5 && args[0]=="--verify-wheel-flip"){GeometryEquivalence.Run(args[1],args[2],args[3],args[4],true);return 0;}
 if(args.Length==7 && args[0]=="--cockpit-motion-pass"){MotionPass.Build(args[1],args[2],args[3],args[4],args[5],args[6],true);return 0;}
 if(args.Length==4 && args[0]=="--indicator-region-pass"){IndicatorRegionPass.Build(args[1],args[2],args[3]);return 0;}
+if(args.Length==5 && args[0]=="--automatic-part-probe"){PartProbe.Build(args[1],args[2],args[3],args[4],automatic:true);return 0;}
+if(args.Length==6 && args[0]=="--convert-source-wheel"){StockWheelPreview.ConvertSource(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==5 && args[0]=="--part-probe"){PartProbe.Build(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==7 && args[0]=="--motion-pass"){MotionPass.Build(args[1],args[2],args[3],args[4],args[5],args[6]);return 0;}
 if(args.Length==3 && args[0]=="--screen-indicator-pass"){ScreenIndicatorPass.Build(args[1],args[2]);return 0;}

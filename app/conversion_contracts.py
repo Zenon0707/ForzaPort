@@ -49,6 +49,9 @@ def audit(meta,db,own):
         if {r['path'] for r in evidence}!=actual:raise ValueError('Source wheel alias evidence differs')
         for row in evidence:
             if sha(own/row['path'])!=wheels['sourceSHA256']:raise ValueError('Verified source wheel regressed to donor/changed geometry')
+    if wheels.get('status')=='SOURCE_STOCK_WHEEL_CONVERTED_RUNTIME_UNPROVEN':
+        from source_wheels import audit as audit_wheels
+        audit_wheels(wheels,own)
     visuals=meta.get('sourceVisualUpgrades')
     if visuals:
         owner=db.execute('SELECT CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=? AND IsStock=1',(cid,)).fetchall()

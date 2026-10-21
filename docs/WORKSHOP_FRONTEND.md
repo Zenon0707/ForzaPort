@@ -36,3 +36,9 @@ The cabin build adds source texture-semantic transfers, native diffuse-tint appr
 The bottom console shows short phase/report notices followed by a readable result with Wheels, Driver placement, Dashboard/screens and Animations first. Complete worker output and a text summary are retained under each build's `logs` folder, outside the sealed package. Non-build operations keep logs under `Documents/Codex/ForzaPort Logs`. The CLI `tools/json_digest.py` and desktop use one shared summariser.
 
 Known, user-confirmed converted wheels can be registered locally by the operator in `_forzaport-recipes/wheels/<source-archive-SHA256>` under the FH2 test root. Future FH6 source-cabin builds reuse those exact bytes only after cache integrity, target alias and used-bone transform checks. This cache contains user assets and is not shipped with GitHub/the public app. Changed or unknown source archives do not inherit a recipe; the app explicitly reports donor rims. Driver camera placement and actual driver clip/hand retargeting remain separate features.
+
+## 0.10.0 development workflow
+
+Use **Check conversion setup** in Settings before building: it checks .NET 8, the matching helper capabilities, the steering library and texture runtime. **Build car** now invokes dynamic source stock-wheel conversion and supported static-skinned attachment recovery. No private wheel cache is required. Unsupported features and gameplay uncertainty remain in the result report.
+
+**Build multiple ZIPs** queues FH6 archives through the same backend, isolates each output and continues after a failed car. Successful jobs remain available in the results folder. These are independent baseline-specific packages: there is no combined batch install, and installing one changes the target baseline for the others. Do not combine their databases manually. The universal converter remains incomplete; see [current capabilities](CONVERSION_CAPABILITY_MATRIX.md).

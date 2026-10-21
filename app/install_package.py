@@ -22,7 +22,10 @@ def prune_empty(path,stop):
   path=path.parent
 
 def dependencies(meta,mount):
- if sha(mount/'mediapc/stripped/gamedbRC.slt')!=meta['baselineDatabaseSHA256']:raise RuntimeError('Target DB changed since build; rebuild the package')
+ baseline=meta.get('baselineDatabasePath','mediapc/stripped/gamedbRC.slt')
+ if baseline not in ('mediapc/stripped/gamedbRC.slt','media/stripped/gamedbRC.slt'):raise ValueError('Unsupported baseline database path')
+ if baseline.startswith('media/') and (mount/'mediapc/stripped/gamedbRC.slt').exists():raise RuntimeError('Target overlay appeared since native-baseline build; rebuild the package')
+ if sha(mount/baseline)!=meta['baselineDatabaseSHA256']:raise RuntimeError('Target DB changed since build; rebuild the package')
  for r in meta.get('baselineTargets',[]):
   if sha(inside(mount/r['path'],mount))!=r['sha256']:raise RuntimeError('Update destination changed: '+r['path'])
  for r in meta.get('dependencyFiles',[]):
@@ -99,10 +102,8 @@ def run():
   if r['path'].replace('\\','/').lower().startswith('mediapc/cars/'):
    from model_contract import validate_payload_model
    validate_payload_model(s)
- db=mount/'mediapc/stripped/gamedbRC.slt'
- if sha(db)!=meta['baselineDatabaseSHA256']:raise RuntimeError('Target DB changed since build. Rebuild the package from current DB; never overwrite newer imports.')
- for r in meta.get('dependencyFiles',[]):
-  if sha(inside(mount/r['path'],mount))!=r['sha256']:raise RuntimeError('Build dependency changed: '+r['path'])
+ dependencies(meta,mount)
+ db=mount/meta.get('baselineDatabasePath','mediapc/stripped/gamedbRC.slt')
  own=mount/'mediapc/cars'/media.lower()
  if meta.get('operation') in ('update-assets','update-labels','update-calibration','update-repair','update-visual-choices','update-source-visual'):
   if not own.is_dir():raise RuntimeError('Installed own-car folder missing')

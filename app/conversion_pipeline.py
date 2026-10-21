@@ -18,21 +18,27 @@ def coverage(profile,meta):
     mark('wheels','Native donor rims retained by the generic build; source rim conversion is not yet automatic','PARTIAL')
     if profile.get('stockWheels',{}).get('status')=='VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN':
         mark('wheels','Hash-pinned previously verified source rims reused; used-bone transforms checked, geometry unchanged; gameplay regression test still required','STAGED_RUNTIME_UNPROVEN')
+    if profile.get('stockWheels',{}).get('status')=='SOURCE_STOCK_WHEEL_CONVERTED_RUNTIME_UNPROVEN':
+        mark('wheels',dict(strategy='Dynamic source stock conversion; no private recipes',unboundSourceVariants=profile['stockWheels'].get('unboundSourceVariants',[]),limits='Native finish approximation; motion/morph gameplay unproven'),'PARTIAL' if profile['stockWheels'].get('unboundSourceVariants') else 'STAGED_RUNTIME_UNPROVEN')
+    mark('thumbnails','Source thumbnail archive absent; donor image retained. This is not source model fidelity.','DONOR_RETAINED')
     mark('autoshow','Native donor registration; progression eligibility remains donor-derived','PARTIAL')
     category=profile.get('categoryTranslation',{})
     mark('category',category,'STAGED_RUNTIME_UNPROVEN' if category.get('sourceAccurate') else 'DONOR_RETAINED')
     for feature,key in [('geometry','requiredGeometry'),('powertrain','automaticStock'),('factoryColours','factoryPaints'),('audio','stockAudio'),('thumbnails','sourceThumbnails'),('mechanicalUpgrades','upgradeCalibration')]:
         if profile.get(key):mark(feature,key,'PARTIAL' if feature=='mechanicalUpgrades' else 'STAGED_RUNTIME_UNPROVEN')
+    if profile.get('factoryPaints',{}).get('recipeRequired') is False:mark('factoryColours',profile['factoryPaints'],'APPROXIMATION')
     if profile.get('automaticStock'):
         mark('geometry','automaticStock.geometry');mark('handling','Source compatible physics fields; native-only behavior retained','PARTIAL');mark('pi','Active semantic class interpolation; owned PI not calculated','APPROXIMATION')
     if profile.get('rigidShell'):
+        shell=profile['rigidShell'];models=shell.get('sourceModels',[]);static=sum(r.get('conversion',{}).get('strategy')=='STATIC_BIND_POSE_APPROXIMATION' for r in models)
+        mark('geometry',dict(sourceSceneModels=len(models),withheld=shell.get('withheld',[]),staticBindPoseApproximations=static,limits='Rest geometry and draw completeness checked; source animation/deformation not reproduced'),'PARTIAL' if shell.get('withheld') else 'APPROXIMATION' if static else 'STAGED_RUNTIME_UNPROVEN')
         
         if profile['rigidShell'].get('includeInterior'):mark('interior','Rigid cabin only; no animated skin/driver IK parity','PARTIAL')
         mark('materials','Native material recipes; source PBR parity unproven','APPROXIMATION')
     if profile.get('projectorColour'):
         if profile['projectorColour'].get('status')=='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH':mark('lights','Native projected beams retained; source RGB and visible lamp mappings unverified','APPROXIMATION')
         else:mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
-    if profile.get('automaticLivery'):mark('vinylMasks','automaticLivery')
+    if profile.get('automaticLivery'):mark('vinylMasks',profile['automaticLivery'],'APPROXIMATION' if profile['automaticLivery']['status']=='ADAPTED_WITH_EMPTY_SOURCE_MASK_APPROXIMATION' else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('steeringAnimation',{}).get('status')=='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN':mark('animations','Native steering at source pivot; independent source controllers/driver IK unresolved','PARTIAL')

@@ -4,6 +4,16 @@ using System.Text.Json;
 using ForzaTools.CarScene;
 
 public static class SourceVisualGraph {
+ public static UpgradablePart CreatePart(CCarParts type,int stockId,byte level,int bodyId,Upgrade sourceStock){
+  if(stockId<0||!sourceStock.IsStock)throw new InvalidDataException("Validated stock default required");
+  return new UpgradablePart{Version=2,Type=type,Upgrades=new(){new Upgrade{Version=2,Id=stockId,Level=level,CarBodyId=bodyId,IsStock=true,ParentIsStock=true,Bounds=sourceStock.Bounds}}};
+ }
+ public static void Test(){
+  var stock=new Upgrade{IsStock=true};var part=CreatePart(CCarParts.FrontBumper,42,3,99,stock);
+  if(part.Version!=2||part.Upgrades.Count!=1||part.Upgrades[0].Id!=42||!part.Upgrades[0].IsStock||part.Upgrades[0].CarBodyId!=99||part.Upgrades[0].Models.Count!=0)throw new Exception("Native default branch not preserved");
+  bool refused=false;try{CreatePart(CCarParts.FrontBumper,42,3,99,new Upgrade{IsStock=false});}catch(InvalidDataException){refused=true;}if(!refused)throw new Exception("Nonstock default accepted");
+  Console.WriteLine("PASS: new visual part uses native stock ID/body default; source stock models remain in stock shell");
+ }
  public static void Stage(string sourceZip,string sourceScene,string currentScene,string planPath,string output){
   if(Directory.Exists(output))throw new IOException("Fresh graph output required");
   var src=new CarbinFile();using(var f=File.OpenRead(sourceScene))src.Load(f);
@@ -13,7 +23,17 @@ public static class SourceVisualGraph {
   foreach(var binding in plan.RootElement.GetProperty("bindings").EnumerateArray()){
    string type=binding.GetProperty("type").GetString();
    var sourcePart=src.Scene.UpgradableParts.Single(p=>p.Type.ToString()==type);
-   var part=dst.Scene.UpgradableParts.Single(p=>p.Type.ToString()==type);
+   var matches=dst.Scene.UpgradableParts.Where(p=>p.Type.ToString()==type).ToArray();
+   if(matches.Length>1)throw new InvalidDataException("Ambiguous target visual part");
+   UpgradablePart part;
+   if(matches.Length==1)part=matches[0];
+   else{
+    if(!binding.TryGetProperty("targetStockPart",out var stockId)||!binding.TryGetProperty("targetStockLevel",out var stockLevel))throw new InvalidDataException("Missing native stock default for new visual part");
+    var stock=sourcePart.Upgrades.Single(u=>u.IsStock&&u.ParentIsStock);
+    part=CreatePart(sourcePart.Type,stockId.GetInt32(),checked((byte)stockLevel.GetInt32()),binding.GetProperty("carBodyId").GetInt32(),stock);
+    dst.Scene.NonUpgradableParts.RemoveAll(p=>p.Type==sourcePart.Type&&p.Part.Models.Count==0);
+    dst.Scene.UpgradableParts.Add(part);
+   }
    if(part.Upgrades.Any(u=>!u.IsStock))throw new InvalidDataException("Unresolved nonstock target branches");
    var original=sourcePart.Upgrades.Single(u=>u.Id==binding.GetProperty("sourcePart").GetInt32());
    var models=new List<CarRenderModel>();

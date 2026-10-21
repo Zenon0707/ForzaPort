@@ -34,6 +34,7 @@ def normalize_xml(data,translation):
   if face.startswith('glass_'):tree.remove(child);continue
   if face not in FACES or face in seen:raise ValueError('Unknown/duplicate projector face: '+face)
   seen.add(face)
+  if child.attrib.get('valid','true').casefold() in ('false','0'):continue
   for key in ('xorigin','left','right'):
    value=float(child.attrib[key])
    if not math.isfinite(value):raise ValueError('Nonfinite projector coordinate')
@@ -44,22 +45,33 @@ def normalize_xml(data,translation):
 def stage(source,native,own,output,tool,runtime):
  source,native,own,output,tool,runtime=map(Path,(source,native,own,output,tool,runtime))
  output.mkdir(parents=True,exist_ok=False);translations=[];rows=[]
- with zipfile.ZipFile(source) as z:xml=z.read('LiveryMasks/Masks.xml')
+ with zipfile.ZipFile(source) as z:
+  source_entries={n.lower():n for n in z.namelist()};xml=z.read(source_entries['liverymasks/masks.xml'])
+ projectors={c.tag.lower():c for c in ET.fromstring(xml)}
+ source_template=source_entries.get('liverymasks/front.swatchbin')
+ if not source_template:raise ValueError('Source livery layout has no front template')
  with zipfile.ZipFile(native) as z:native_entries={n.lower():n for n in z.namelist()}
  fallback=native_entries.get('liverymasks/front.swatchbin')
  if not fallback:raise ValueError('Native livery tiling template missing')
  for face in FACES:
   entry='LiveryMasks/'+face+'.swatchbin';dds=output/(face+'.dds')
-  run_process(['dotnet',str(tool),'--pc-texture-dds',str(source),entry,str(dds)],check=True,capture_output=True)
-  normalized,shift=normalize_dds(dds.read_bytes());translations.append(shift);dds.write_bytes(normalized)
+  original=source_entries.get(entry.lower());template_source=original or source_template
+  disabled=projectors.get(face) is not None and projectors[face].attrib.get('valid','true').casefold() in ('false','0')
+  if original is None and not disabled:raise ValueError('Active source projector atlas missing: '+face)
+  run_process(['dotnet',str(tool),'--pc-texture-dds',str(source),template_source,str(dds)],check=True,capture_output=True)
+  normalized,shift=normalize_dds(dds.read_bytes())
+  if original is None:normalized=normalized[:148]+bytes(len(normalized)-148)
+  translations.append(shift);dds.write_bytes(normalized)
   pc=output/(face+'.zip');check=output/face
-  run_process(['dotnet',str(tool),'--pc-texture-from-dds',str(source),entry,str(dds),str(pc)],check=True,capture_output=True)
+  run_process(['dotnet',str(tool),'--pc-texture-from-dds',str(source),template_source,str(dds),str(pc)],check=True,capture_output=True)
   template=native_entries.get(entry.lower(),fallback)
-  run_process(['dotnet',str(tool),'--texture-resize',str(native),str(pc),str(check),str(runtime),template,entry],check=True,capture_output=True)
+  run_process(['dotnet',str(tool),'--texture-resize',str(native),str(pc),str(check),str(runtime),template,template_source],check=True,capture_output=True)
   proof=json.loads((check/'validation.json').read_text())
   if (proof['width'],proof['height'])!=(1024,1024) or not proof['rows'] or not all(r['roundtripExact'] for r in proof['rows']):raise ValueError('Native texture roundtrip failed')
-  dest=own/entry;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(check/'converted.swatchbin',dest)
-  rows.append(dict(face=face,shift=shift,nativeTilingTemplate=template,compressedBodyBlocksPreserved=True,nativeRoundtripExact=True))
+  rows.append(dict(face=face,shift=shift,nativeTilingTemplate=template,compressedBodyBlocksPreserved=True,nativeRoundtripExact=True,sourceMaskMissing=original is None,disabled=disabled))
  if len(set(translations))!=1:raise ValueError('Inconsistent projector atlas dimensions')
- (own/'LiveryMasks/Masks.xml').write_bytes(normalize_xml(xml,translations[0]))
+ xml=normalize_xml(xml,translations[0])
+ for face in FACES:
+  dest=own/'LiveryMasks'/(face+'.swatchbin');dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(output/face/'converted.swatchbin',dest)
+ (own/'LiveryMasks/Masks.xml').write_bytes(xml)
  return dict(status='ADAPTED_RUNTIME_UNVERIFIED',masks=rows,limits=['Body masks only; glass vinyl withheld','Does not establish source paint UV or dirt compatibility for a new model'])

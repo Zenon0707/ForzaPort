@@ -20,6 +20,13 @@ PROGRESS_REPORTS={
 def new_progress(output,seen):
     rows=[]
     if not output:return rows
+    batch=Path(output)/"batch-report.json"
+    if batch.is_file():
+        try:
+            report=read_report(batch);jobs=report.get('jobs',[]);key='batch:'+str(len(jobs))
+            if key not in seen:
+                seen.add(key);rows.append(f"Queue: {len(jobs)}/{report.get('totalJobs',len(jobs))} jobs finished; successful outputs preserved.")
+        except (OSError,ValueError):pass
     for name,label in PROGRESS_REPORTS.items():
         path=Path(output)/name
         if name not in seen and path.is_file() and path.stat().st_size:
@@ -27,7 +34,7 @@ def new_progress(output,seen):
     return rows
 
 
-BUILD_MODULES={"convert_car","fh5_preview","archive_inspect"}
+BUILD_MODULES={"batch_build","convert_car","fh5_preview","archive_inspect"}
 REPORTS=("category-report.json","driver-placement-report.json","conversion-coverage.json","preview-report.json","cabin-locators/report.json",
          "steering-animation/report.json","source-stock-report.json","upgrade-report.json","validation.json")
 
@@ -63,6 +70,14 @@ def feature_lines(coverage):
 def summarise_operation(module,returncode,output=None,stdout="",stderr=""):
     rows=[("Build finished in staging; nothing installed." if module in BUILD_MODULES else "Operation completed.") if returncode==0 else "Operation failed; review the saved full log."]
     output=Path(output) if output else None
+    if module=="batch_build" and output and (output/"batch-report.json").is_file():
+        rows=["Queue finished; successful outputs preserved. Nothing installed."]
+        report=read_report(output/"batch-report.json"); jobs=report.get("jobs",[])
+        rows+=[f"Queue: {sum(j.get('status')=='BUILT_RUNTIME_UNPROVEN' for j in jobs)}/{len(jobs)} packages built.",
+               "Independent packages only; no combined batch installer. Installing a package invalidates the other baseline snapshots."]
+        rows += ["Failed: "+Path(j['archive']).name+". "+short(j.get('error','')) for j in jobs if j.get('status')=='FAILED'][:8]
+        return "\n".join(rows)
+
     if output and output.is_dir() and module in BUILD_MODULES:
         coverage=output/"conversion-coverage.json"
         if coverage.is_file():

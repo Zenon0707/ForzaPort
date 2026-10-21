@@ -46,9 +46,9 @@ class WorkshopTests(unittest.TestCase):
   v.update(archive=str(archive),mode='build',name='KITT',media='FP_KITT',runtime=str(root))
   with patch('workshop_request.locate',return_value=root),patch('workshop_request.donors',return_value=options):r=prepare(v)
   self.assertEqual(r['args'][r['args'].index('--donor-id')+1],'1045')
- def test_unknown_fh6_finish_uses_explicit_partial_recipe(self):
+ def test_unknown_fh6_uses_automatic_palette_without_named_recipe(self):
   root,v=self.fixture();db=root/'source.sqlite'
   with closing(sqlite3.connect(db))as c:c.executescript("CREATE TABLE Data_Car(MediaName TEXT);INSERT INTO Data_Car VALUES('SOURCE');");c.commit()
   materials=root/'materials.zip';materials.write_bytes(b'fixture');v.update(mode='build',sourceGame='FH6',database=str(db),name='Source',media='FP_Source',runtime=str(root),materials=str(materials))
   with patch('workshop_request.locate',return_value=root):r=prepare(v)
-  self.assertIn('--skip-factory-paints',r['args']);self.assertNotIn('--all-supported',r['args']);self.assertIn('--auto-stock',r['args'])
+  self.assertNotIn('--skip-factory-paints',r['args']);self.assertIn('--all-supported',r['args'])

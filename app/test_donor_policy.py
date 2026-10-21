@@ -1,10 +1,39 @@
-import sqlite3,unittest
-from convert_car import choose_donor
+import sqlite3,tempfile,unittest,zipfile
+from pathlib import Path
+from donor_selection import choose,score
+
 class DonorTests(unittest.TestCase):
  def setUp(self):
-  self.c=sqlite3.connect(':memory:');self.addCleanup(self.c.close);self.c.executescript("create table List_EngineConfig(ConfigID integer,EngineConfig text);insert into List_EngineConfig values(6,'E'),(3,'I');create table Data_Car(Id integer,MediaName text,EngineConfigID integer);insert into Data_Car values(2101,'TES_ModelS_14',6),(2007,'TOY_GT86_13',3);")
- def test_ev_uses_tesla(self):self.assertEqual(choose_donor(self.c,self.c,{'EngineConfigID':6})['id'],2101)
- def test_combustion_uses_gt86(self):self.assertEqual(choose_donor(self.c,self.c,{'EngineConfigID':3})['id'],2007)
- def test_ev_rejects_combustion_override(self):
-  with self.assertRaises(ValueError):choose_donor(self.c,self.c,{'EngineConfigID':6},2007)
-if __name__=='__main__':unittest.main()
+  self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
+  self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close)
+  self.db.executescript("""CREATE TABLE List_EngineConfig(ConfigID INT,EngineConfig TEXT);INSERT INTO List_EngineConfig VALUES(1,'I'),(2,'E');
+  CREATE TABLE Data_Car(Id INT,MediaName TEXT,EngineConfigID INT,CurbWeight REAL,DriveTypeID INT,EnginePlacementID INT,IsOpenWheel INT,IsOpenCockpit INT);
+  CREATE TABLE Data_Engine(EngineID INT,ConfigID INT,CylinderID INT,AspirationID_Stock INT,VariableTimingID INT);
+  CREATE TABLE List_UpgradeEngine(Ordinal INT,EngineID INT,IsStock INT);
+  CREATE TABLE Data_CarBody(Id INT,Wheelbase REAL,Width REAL,Length REAL,Height REAL);
+  CREATE TABLE List_UpgradeCarBody(Ordinal INT,CarBodyID INT,IsStock INT);""")
+  for cid,media,config,base in [(1,'UNFAMILIAR',1,3.0),(2,'WRONG_BODY',1,2.0),(3,'RIGHT_BODY',1,3.0),(4,'ELECTRIC',2,3.0)]:
+   self.db.execute('INSERT INTO Data_Car VALUES(?,?,?,1500,1,1,0,0)',(cid,media,config))
+   self.db.execute('INSERT INTO Data_CarBody VALUES(?,?,2,4,1.4)',(cid,base));self.db.execute('INSERT INTO List_UpgradeCarBody VALUES(?,?,1)',(cid,cid))
+   if config==1:
+    self.db.execute('INSERT INTO Data_Engine VALUES(?,1,4,1,1)',(cid,));self.db.execute('INSERT INTO List_UpgradeEngine VALUES(?,?,1)',(cid,cid))
+   with zipfile.ZipFile(self.root/(media+'.zip'),'w') as z:
+    for n in ['scene.carbin','scene/native_skeleton.modelbin','scene/native_skeleton.gr2','scene/rim_wheelLF.modelbin','scene/steeringwheel_a.modelbin']:z.writestr(n,b'fixture')
+  self.db.commit();self.db.row_factory=sqlite3.Row
+ def select(self,car=1,override=None):
+  row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=?',(car,)).fetchone())
+  return choose(self.db,self.db,row,self.root,self.root/(row['MediaName']+'.zip'),override)
+ def test_dimensions_select_compatible_body_not_only_engine(self):
+  self.db.execute("UPDATE Data_Car SET MediaName='ABSENT' WHERE Id=1");row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=1').fetchone());r=choose(self.db,self.db,row,self.root,self.root/'UNFAMILIAR.zip')
+  self.assertEqual(r['id'],3);self.assertIn('Wheelbase',r['scoreTerms'])
+ def test_ev_does_not_require_combustion_engine_rows(self):self.assertEqual(self.select(4)['id'],4)
+ def test_override_cannot_bypass_powertrain_constraints(self):
+  with self.assertRaisesRegex(ValueError,'structurally compatible'):self.select(4,3)
+ def test_missing_animation_bind_rejects_candidate(self):
+  with zipfile.ZipFile(self.root/'RIGHT_BODY.zip','w') as z:
+   for n in ['scene.carbin','a_skeleton.modelbin','rim_wheelLF.modelbin']:z.writestr(n,b'fixture')
+  with self.assertRaises(ValueError):self.select(1,3)
+ def test_stable_id_tiebreak_not_names(self):
+  self.db.execute('UPDATE Data_CarBody SET Wheelbase=3');self.assertEqual(self.select()['id'],1)
+ def test_nonfinite_metric_refused(self):
+  with self.assertRaisesRegex(ValueError,'Invalid'):score({'Wheelbase':float('inf')},{'Wheelbase':3})

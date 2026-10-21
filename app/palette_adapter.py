@@ -3,6 +3,17 @@ from process_runner import run_process
 from pathlib import Path
 import subprocess,json,sqlite3,shutil,math
 
+def automatic_recipe(rgb,db):
+ if len(rgb)!=3 or not all(math.isfinite(v) and 0<=v<=1 for v in rgb):raise ValueError('Invalid palette preview')
+ candidates=db.execute('select distinct ColorClassId,RGB from Combo_Colors where ColorClassId is not null and RGB is not null').fetchall()
+ if not candidates:raise ValueError('Native colour-class preview catalogue missing')
+ point=[v*255 for v in rgb]
+ def distance(row):
+  packed=int(row[1]);native=[(packed>>16)&255,(packed>>8)&255,packed&255]
+  return (sum((a-b)**2 for a,b in zip(point,native)),int(row[0]),packed)
+ chosen=min(candidates,key=distance)
+ return dict(nativeRecipe='carcolors/arcticwhite.materialbin',colorClassId=int(chosen[0]),metallic=False)
+
 def stage_palette(source_zip,native_zip,source_materials,native_materials,recipes,own,output,tool,db,car_id,media,primary_mask=None):
  output=Path(output);output.mkdir(parents=True,exist_ok=False);own=Path(own)
  inspect=output/'source-palette.json'
@@ -12,12 +23,14 @@ def stage_palette(source_zip,native_zip,source_materials,native_materials,recipe
   primaries=[r for r in group['Entries'] if 'Body' in r['MaterialNames']]
   if len(primaries)!=1:raise ValueError('Explicit primary paint group mapping required')
   primary=primaries[0];key=primary['Path'].replace('\\','/').split('/')[-1]
-  if key not in recipes:raise ValueError('Missing native finish recipe: '+key)
-  mapping=recipes[key]
+  rgb=[float(primary['PreviewColor'][k]) for k in ('X','Y','Z')]
+  if recipes is None:mapping=automatic_recipe(rgb,db)
+  else:
+   if key not in recipes:raise ValueError('Missing native finish recipe: '+key)
+   mapping=recipes[key]
   if set(mapping)!={'nativeRecipe','colorClassId','metallic'} or not isinstance(mapping['metallic'],bool):raise ValueError('Recipe requires explicit finish, native colour class and metallic flag')
   class_id=int(mapping['colorClassId'])
   if not db.execute('select 1 from Combo_Colors where ColorClassId=? limit 1',(class_id,)).fetchone():raise ValueError('Native colour class absent')
-  rgb=[float(primary['PreviewColor'][k]) for k in ('X','Y','Z')]
   if not all(math.isfinite(v) and 0<=v<=1 for v in rgb):raise ValueError('Invalid palette preview')
   settings.append((mapping,rgb));native_recipes[key]=mapping['nativeRecipe']
  if not settings:raise ValueError('Empty source palette')

@@ -35,7 +35,9 @@ def stage(source,target,sid,tid,inventory,converted):
             for field in aero:
                 if field!='AeroPhysicsID' and field in sa:aero[field]=sa[field]
             insert('List_AeroPhysics',aero);row['AeroPhysicsID']=aero['AeroPhysicsID'];insert(table,row)
-            bindings.append(dict(type=part['type'],sourcePart=src['Id'],targetPart=new,carBodyId=to[0][0] if key!='Ordinal' else -1,models=[dict(source=p,converted=converted[p.lower()])for p in paths],unrepresentedAeroFields=sorted(set(sa)-set(aero))))
+            native_stock=target.execute('SELECT Id,Level FROM "'+table+'" WHERE "'+key+'"=? AND IsStock=1',(target_owner,)).fetchall()
+            if len(native_stock)!=1:raise ValueError('Unique native stock visual default required')
+            bindings.append(dict(type=part['type'],sourcePart=src['Id'],targetPart=new,targetStockPart=native_stock[0][0],targetStockLevel=native_stock[0][1],carBodyId=to[0][0] if key!='Ordinal' else -1,models=[dict(source=p,converted=converted[p.lower()])for p in paths],unrepresentedAeroFields=sorted(set(sa)-set(aero))))
     return dict(status='STAGED_SOURCE_VISUAL_CHOICES_RUNTIME_UNPROVEN',bindings=bindings,additions=additions,limits=['Compatible native menus and source common aero fields; additional source aero behavior is not emulated.','Requires converted geometry and matching conditional scene branches; database staging alone is not installable.'])
 
 def audit(before,after,report,tid):

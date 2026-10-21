@@ -12,7 +12,9 @@ def build(a):
  out=a.output.resolve();dbpath=a.database.resolve();native=a.donor_zip.resolve();mount=a.mount.resolve()
  if out.exists():raise FileExistsError(out)
  out.mkdir(parents=True);tool=Path(getattr(a,'tool',None) or Path(__file__).parent/'tool/ModelProbe.dll');s=sqlite3.connect('file:'+dbpath.as_posix()+'?mode=ro',uri=True);s.row_factory=sqlite3.Row;donor=dict(s.execute('select * from Data_Car where Id=?',(a.donor_id,)).fetchone());dm=donor['MediaName']
- run_python('registration',['--database',str(dbpath),'--donor-id',str(a.donor_id),'--media-name',a.media_name,'--output',str(out/'registration')],check=True,capture_output=True)
+ command=['--database',str(dbpath),'--donor-id',str(a.donor_id),'--media-name',a.media_name,'--output',str(out/'registration')]
+ if getattr(a,'car_id',None) is not None:command+=['--car-id',str(a.car_id)]
+ run_python('registration',command,check=True,capture_output=True)
  report=json.loads((out/'registration/report.json').read_text());cid=report['new_id'];dest=out/'files/mediapc/cars'/a.media_name.lower();dest.mkdir(parents=True);expected={};tables=[r[0] for r in s.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")];d=sqlite3.connect(out/'registration/gamedbRC.staged.slt');d.row_factory=sqlite3.Row
  def cols(t):return [r[1] for r in d.execute('pragma table_info("'+t+'")')]
  def pk(t):p=[r[1] for r in d.execute('pragma table_info("'+t+'")') if r[5]];return p[0] if len(p)==1 else next((x for x in cols(t) if x.lower()=='id'),None)
@@ -83,13 +85,19 @@ def build(a):
   rel='source_probe/'+model.name;target=dest/rel;target.parent.mkdir(exist_ok=True);shutil.copy2(model,target);mapping.update(hoodPath='game:\\media\\cars\\'+a.media_name.lower()+'\\'+rel.replace('/','\\'),hoodModel=str(target.resolve()))
  mapfile=out/'scene-map.json';mapfile.write_text(json.dumps(mapping,indent=2));carbin=dest/(a.media_name+'.carbin');run_process(['dotnet',str(tool),'--clone-native-scene',str(carbin),str(mapfile),str(out/'scene-rebuilt.carbin')],check=True);shutil.copy2(out/'scene-rebuilt.carbin',carbin)
  # Native stock-wheel picker expects paths at the unprefixed car root, as well as its library archive.
- candidates=sorted(p for p in dest.rglob('*.modelbin') if re.fullmatch(re.escape(dm)+r'_wheel_?(LF|LR|RF|RR)\.modelbin',p.name,re.I))
- nativewheel=next((p for p in candidates if re.search(r'wheel_?LF\.modelbin$',p.name,re.I)),None)
- # Some native cars legitimately reference one rear-named mesh at all four corners.
- if nativewheel is None and len(candidates)==1:nativewheel=candidates[0]
+ from source_wheels import entries as wheel_entries,select as select_wheel
+ candidates=wheel_entries([p.relative_to(dest).as_posix() for p in dest.rglob('*.modelbin')])
+ nativewheel=dest/select_wheel(candidates,'LF') if candidates else None
  if nativewheel:
   for suffix in ['wheelLF','wheel_LF']:
    target=dest/'scene/_library/scene/wheels'/(a.media_name+'_'+suffix+'.modelbin');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(nativewheel,target)
+ # Canonical rig aliases are based on file roles, not the donor media prefix.
+ for ending in ('_skeleton.modelbin','_skeleton.gr2'):
+  rigs=list((dest/'scene').glob('*'+ending))
+  if len(rigs)!=1:raise ValueError('Unique native rig file required: '+ending)
+  for prefix in (a.media_name,dm):
+   target=dest/'scene'/(prefix+ending)
+   if not target.exists():shutil.copy2(rigs[0],target)
  run_process(['dotnet',str(tool),'--rebase-native-assets',str(dest),dm,a.media_name,str(out/'asset-rebase.json')],check=True)
  run_process(['dotnet',str(tool),'--verify-native-assets',str(native),str(dest),str(out/'native-geometry.json')],check=True)
  (out/'asset-package.json').write_text(json.dumps(finalize(out/'files',a.media_name,dm),indent=2))
@@ -102,7 +110,7 @@ def build(a):
  for t in tables:
   before=Counter(tuple(r) for r in s.execute('select * from "'+t+'"'));after=Counter(tuple(r) for r in d.execute('select * from "'+t+'"'));assert not(before-after),t
  d.close();s.close();target=out/'files/mediapc/stripped/gamedbRC.slt';target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(out/'registration/gamedbRC.staged.slt',target)
- dependencies=[dbpath,native]+[Path(x) for x in locales]+thumbs['dependencies'];dependencyFiles=[dict(path=p.relative_to(mount).as_posix(),sha256=sha(p)) for p in dependencies];metadata=dict(dependencyFiles=dependencyFiles,version='0.6.0',status='STAGED_NATIVE_CLONE_RUNTIME_UNPROVEN',donorId=a.donor_id,donorMedia=dm,newCarId=cid,newMedia=a.media_name,displayName=a.display_name,stockWheelId=wheelid,owners=ownerMaps,baselineDatabaseSHA256=sha(dbpath),nativeArchiveSHA256=sha(native),sourceProbe=str(a.source_zip) if a.source_zip else None,limitations=['Donor physics/audio/interior/cameras retained','Only one rigid source hood if requested; not a complete source car','Global native calibration/library assets shared read-only','Runtime ID capacity beyond tested IDs not established','No save changes, installation or launch during build'])
+ dependencies=[dbpath,native]+[Path(x) for x in locales]+thumbs['dependencies'];dependencyFiles=[dict(path=p.relative_to(mount).as_posix(),sha256=sha(p)) for p in dependencies];metadata=dict(baselineDatabasePath=dbpath.relative_to(mount).as_posix(),dependencyFiles=dependencyFiles,version='0.6.0',status='STAGED_NATIVE_CLONE_RUNTIME_UNPROVEN',donorId=a.donor_id,donorMedia=dm,newCarId=cid,newMedia=a.media_name,displayName=a.display_name,stockWheelId=wheelid,owners=ownerMaps,baselineDatabaseSHA256=sha(dbpath),nativeArchiveSHA256=sha(native),sourceProbe=str(a.source_zip) if a.source_zip else None,limitations=['Donor physics/audio/interior/cameras retained','Only one rigid source hood if requested; not a complete source car','Global native calibration/library assets shared read-only','Runtime ID capacity beyond tested IDs not established','No save changes, installation or launch during build'])
  (out/'package.json').write_text(json.dumps(metadata,indent=2));rows=[]
  for file in (out/'files').rglob('*'):
   if file.is_file():rows.append(dict(path=file.relative_to(out/'files').as_posix(),sha256=sha(file),size=file.stat().st_size))
@@ -110,5 +118,6 @@ def build(a):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for arg in ['database','mount','donor-zip','output']:p.add_argument('--'+arg,type=Path,required=True)
+ p.add_argument('--car-id',type=int)
  p.add_argument('--tool',type=Path)
  p.add_argument('--donor-id',type=int,required=True);p.add_argument('--media-name',required=True);p.add_argument('--display-name',required=True);p.add_argument('--source-zip',type=Path);p.add_argument('--part');build(p.parse_args())

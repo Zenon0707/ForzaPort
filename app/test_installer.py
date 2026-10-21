@@ -22,6 +22,18 @@ class InstallerTests(unittest.TestCase):
  def run_mode(self,mode,*extra):
   with patch.object(sys,'argv',['installer',mode,'--test-root',str(self.root),'--package',str(self.package),*extra]),patch.object(app,'closed'),contextlib.redirect_stdout(io.StringIO()):app.main()
  def receipts(self):return list((self.root/'_forzaport-backups').glob('*/receipt.json'))
+ def test_native_baseline_install_and_undo_preserve_original_database(self):
+  native=self.mount/'media/stripped/gamedbRC.slt';native.parent.mkdir(parents=True);native.write_bytes(self.before)
+  p=self.package/'package.json';m=json.loads(p.read_text());m['baselineDatabasePath']='media/stripped/gamedbRC.slt';p.write_text(json.dumps(m));self.db.unlink()
+  self.run_mode('install');self.assertTrue(self.db.is_file());self.assertEqual(native.read_bytes(),self.before)
+  self.run_mode('rollback','--receipt',str(self.receipts()[0]));self.assertFalse(self.db.exists());self.assertEqual(native.read_bytes(),self.before)
+ def test_native_baseline_refuses_overlay_appearing_after_build(self):
+  native=self.mount/'media/stripped/gamedbRC.slt';native.parent.mkdir(parents=True);native.write_bytes(self.before)
+  meta=dict(baselineDatabasePath='media/stripped/gamedbRC.slt',baselineDatabaseSHA256=app.sha(native))
+  with self.assertRaisesRegex(RuntimeError,'overlay appeared'):app.dependencies(meta,self.mount)
+  self.db.unlink();app.dependencies(meta,self.mount)
+ def test_native_baseline_rejects_untrusted_paths(self):
+  with self.assertRaisesRegex(ValueError,'Unsupported baseline'):app.dependencies(dict(baselineDatabasePath='../outside',baselineDatabaseSHA256='x'),self.mount)
  def test_incomplete_adapter_refused(self):
   p=self.package/'package.json';m=json.loads(p.read_text());m['adapterBuildState']='INCOMPLETE';p.write_text(json.dumps(m))
   with self.assertRaisesRegex(ValueError,'incomplete'):self.run_mode('verify')

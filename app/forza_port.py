@@ -5,12 +5,14 @@ import argparse, hashlib, json, subprocess, shutil, sys, zipfile, tempfile, re, 
 from pathlib import Path
 from datetime import datetime, timezone
 from worker_process import run as run_python
+from input_paths import resolve_input
 
 def hashfile(path):
     h=hashlib.sha256()
     with path.open('rb') as f:
         for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
     return h.hexdigest()
+
 
 def inventory(path):
     with zipfile.ZipFile(path) as z:
@@ -100,7 +102,7 @@ def main():
     if out.exists():p.error('Output directory already exists; choose a new staging directory')
     if not a.no_output_zip and share_zip.exists():p.error(f'Output ZIP already exists: {share_zip}; choose a new output name')
     if a.max_parts<1:p.error('--max-parts must be positive')
-    db=a.database.resolve(strict=True); source_input=a.source_zip.resolve(strict=True);donor_input=a.donor_zip.resolve(strict=True)
+    db=resolve_input(a.database);source_input=resolve_input(a.source_zip);donor_input=resolve_input(a.donor_zip)
     for folder in (source_input,donor_input):
         if folder.is_dir() and (out.is_relative_to(folder) or share_zip.is_relative_to(folder)):
             p.error('Output must be outside both input folders')
@@ -139,7 +141,7 @@ def main():
         dest=out/'parts'/f'part_{i:03}'
         rec={'source_entry':part,'output':str(dest.relative_to(out)),'status':'NOT_RUN'}
         if not a.skip_geometry:
-            cmd=[dotnet,str(tool),'--part-probe',str(source),str(donor),part,str(dest)]
+            cmd=[dotnet,str(tool),'--automatic-part-probe',str(source),str(donor),part,str(dest)]
 
             try: result=run_process(cmd,capture_output=True,text=True,timeout=a.part_timeout)
             except subprocess.TimeoutExpired as e:
@@ -158,6 +160,9 @@ def main():
                 rec['geometry_exit_code']=ver.returncode
                 if ver.returncode==0 and verification.exists():
                     rec['status']='GEOMETRY_VERIFIED';rec['geometry']=json.loads(verification.read_text())
+                    probe=json.loads((dest/'probe-report.json').read_text(encoding='utf-8'))
+                    rec['conversion']=dict(strategy='STATIC_BIND_POSE_APPROXIMATION' if probe.get('skinPreview') else 'RIGID_SOURCE',skin=probe.get('skinPreview'),materials=probe['materials'],sourceDrawCount=probe['sourceDrawCount'],outputDrawCount=probe['outputDrawCount'])
+                    if probe['sourceDrawCount']!=probe['outputDrawCount']:raise ValueError('Source mesh completeness failed')
                 else:rec['status']='GEOMETRY_FAILED'
             else:rec['status']='CONVERSION_FAILED'
         else:rec['status']='SKIPPED_BY_REQUEST'

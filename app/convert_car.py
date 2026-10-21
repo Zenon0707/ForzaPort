@@ -1,4 +1,4 @@
-"""ForzaPort 0.7: source-aware donor test vehicles. Not a complete source-car translation."""
+"""Automatic FH6 conversion passes; explicit approximations and runtime-unproven coverage."""
 from process_runner import run_process
 from pathlib import Path
 import argparse,zipfile,json,sqlite3,subprocess,sys,hashlib
@@ -9,27 +9,19 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.9.0'
+VERSION='0.10.0-dev1'
 
-def choose_donor(source,target,car,override=None):
- config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
- electric=config is not None and config[0]=='E'
- if override is not None:
-  row=target.execute('select Id,MediaName,EngineConfigID from Data_Car where Id=?',(override,)).fetchone()
-  if row is None:raise ValueError('Requested donor absent')
- else:
-  row=target.execute('select Id,MediaName,EngineConfigID from Data_Car where lower(MediaName)=lower(?)',('TES_ModelS_14' if electric else 'TOY_GT86_13',)).fetchone()
- if row is None:raise ValueError('Required native baseline absent')
- if electric:
-  cfg=target.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(row[2],)).fetchone()
-  if cfg is None or cfg[0]!='E':raise ValueError('Electric source requires an electric donor; combustion fallback refused')
- return dict(id=row[0],media=row[1],electric=electric,reason='Tesla Model S electric baseline' if electric else 'Explicit donor' if override else 'GT86 combustion test baseline')
+def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
+ from donor_selection import choose
+ return choose(source,target,car,archives,source_zip,override)
 
 def build(a):
  from conversion_pipeline import configure
  configure(a)
  tool=Path(getattr(a,"tool",None) or Path(__file__).parent/"tool/ModelProbe.dll").resolve()
  if not tool.is_file():raise FileNotFoundError("Built ModelProbe tool missing; supply --tool or build the application bundle")
+ from resource_preflight import check as check_resources
+ resources=check_resources(tool,getattr(a,'texture_runtime',None),getattr(a,'source_cabin',False))
  if getattr(a,"auto_visual_upgrades",False) and not a.rigid_shell:raise ValueError("auto-visual-upgrades requires a converted source rigid-shell")
  if getattr(a,'thumbnail_hires_archive',None) and not getattr(a,'thumbnail_archive',None):raise ValueError('thumbnail-hires-archive requires thumbnail-archive')
  if a.source_cabin and not a.rigid_shell:raise ValueError('source-cabin requires rigid-shell')
@@ -38,22 +30,15 @@ def build(a):
  if factory and not getattr(a,'source_materials',None):raise ValueError('Full source conversion requires source-materials for factory paints, an explicit palette adapter plan, or skip-factory-paints')
  if a.rigid_shell and a.baseline_only:raise ValueError('rigid-shell and baseline-only are mutually exclusive')
  root=a.test_root.resolve();mount=root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount';db=mount/'mediapc/stripped/gamedbRC.slt';out=a.output.resolve()
+ if not db.is_file():db=mount/'media/stripped/gamedbRC.slt'
  if out.exists():raise FileExistsError('Use a fresh output directory')
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True)) as target:
   source.row_factory=sqlite3.Row;car=source.execute('select * from Data_Car where lower(MediaName)=lower(?)',(a.source_zip.stem,)).fetchall()
   if len(car)!=1:raise ValueError('Archive basename must identify exactly one source Data_Car.MediaName')
   car=dict(car[0]);assert_new_source(root,target,car['MediaName'],a.allow_duplicate_prototype);donor_override=a.donor_id
-  if getattr(a,'auto_stock',False) and donor_override is None:
-   config=source.execute('select EngineConfig from List_EngineConfig where ConfigID=?',(car['EngineConfigID'],)).fetchone()
-   if config is None or config[0]!='E':
-    from stock_adapter import choose_compatible_donor
-    with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
-     donor_override=choose_compatible_donor(source,native_catalog,car)
   with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
-   donor=choose_donor(source,native_catalog,car,donor_override)
-  source_make=source.execute('select ManufacturerCode from List_CarMake where ID=?',(car['MakeID'],)).fetchone()
-  native_make=target.execute('select ID,DisplayName from List_CarMake where lower(ManufacturerCode)=lower(?)',(source_make[0],)).fetchone() if source_make else None
- profile=plan(a.source_database,db,a.source_zip);native=mount/'media/cars'/(donor['media']+'.zip')
+   donor=choose_donor(source,native_catalog,car,donor_override,mount/'media/cars',a.source_zip)
+ profile=plan(a.source_database,db,a.source_zip);profile['resources']=resources;native=mount/'media/cars'/(donor['media']+'.zip')
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as target:
   source.row_factory=target.row_factory=sqlite3.Row;audio=[]
   for eid in profile['owners']['Engine']:
@@ -65,6 +50,7 @@ def build(a):
  if not native.is_file():raise FileNotFoundError('Native donor archive missing: '+str(native))
  part=a.part or profile['parts']['recommendedFirstPiece'];out.mkdir(parents=True);package=out/'package'
  command=['--tool',str(tool),'--database',str(db),'--mount',str(mount),'--donor-zip',str(native),'--donor-id',str(donor['id']),'--media-name',a.media_name,'--display-name',a.name or (car['MediaName']+' [donor prototype]'),'--output',str(package)]
+ if getattr(a,'car_id',None) is not None:command+=['--car-id',str(a.car_id)]
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  run_python('native_clone',command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
@@ -86,10 +72,12 @@ def build(a):
   profile['rigidShell']=json.loads((shell/'shell-report.json').read_text())
  with closing(sqlite3.connect(staged)) as c,c:
   c.execute('update Data_Car set Year=?,BaseCost=? where Id=?',(car['Year'],car['BaseCost'],meta['newCarId']))
-  if native_make:c.execute('update Data_Car set MakeID=?,MakeName=? where Id=?',(native_make[0],native_make[1],meta['newCarId']))
   assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
  profile.update(status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN',version=VERSION,baseline=donor,sourceIdentity=dict(mediaName=car['MediaName'],year=car['Year'],price=car['BaseCost']),sourcePart=part if part and not a.baseline_only else None)
- profile['brand']=dict(status='EXISTING_NATIVE_BRAND_MATCHED' if native_make else 'SOURCE_BRAND_ASSETS_REQUIRED_DONOR_RETAINED',sourceCode=source_make[0] if source_make else None,nativeMakeId=native_make[0] if native_make else None)
+ from manufacturer_adapter import stage as manufacturer_stage
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
+  profile['brand']=manufacturer_stage(source,target,car,meta['newCarId'],a.media_name,package/'files',mount,a.source_materials.resolve().parents[2] if a.source_materials else None,tool,a.texture_runtime,out/'manufacturer')
+ meta['manufacturerTranslation']=profile['brand']
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if a.rigid_shell and not getattr(a,'auto_stock',False):
   from geometry_adapter import adapt_car as geometry_stock
@@ -170,8 +158,8 @@ def build(a):
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
  if getattr(a,'source_cabin',False):
-  from wheel_recipe_cache import apply as apply_wheel_recipe
-  profile['stockWheels']=apply_wheel_recipe(root,a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),native,out/'verified-wheels',tool)
+  from source_wheels import stage as convert_source_wheels
+  profile['stockWheels']=convert_source_wheels(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'source-wheels',tool)
   meta['stockWheels']=profile['stockWheels']
   from cabin_locators import stage as locator_stage
   locator_own=package/'files/mediapc/cars'/a.media_name.lower()
@@ -226,6 +214,7 @@ def build(a):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--car-id',type=int,help='Reserved queue car ID; registration rejects collisions')
  p.add_argument('--tool',type=Path,help='Built ModelProbe DLL; packaged applications use their bundled tool')
  p.add_argument('--source-category-locale',type=Path,help='Optional English source category strings ZIP; otherwise derived from source materials location')
  p.add_argument('--all-supported',action='store_true',help='Run supported shell/cabin, stock power/geometry/PI, lights, audio, mechanical upgrades, factory paints and vinyl adapters together; remaining gaps reported explicitly')

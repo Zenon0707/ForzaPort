@@ -52,9 +52,6 @@ def prepare(values):
     materials=file(values.get('materials',''),'the source materials ZIP');runtime=Path(values.get('runtime','')).expanduser().resolve()
     if not values.get('runtime') or not runtime.is_dir():raise ValueError('Choose the texture runtime folder')
     args=['--source-database',str(source),'--source-zip',str(archive),'--test-root',str(game),'--output',str(output),'--media-name',media,'--name',name,'--source-materials',str(materials),'--texture-runtime',str(runtime),'--tool',str(tool),'--all-supported']
-    profiles=json.loads(Path(__file__).with_name('factory-paint-profiles.json').read_text())
-    if archive.stem not in profiles:
-        args.remove('--all-supported');args+=['--rigid-shell','--source-cabin','--auto-stock','--auto-lights','--auto-audio','--auto-upgrades','--auto-visual-upgrades','--auto-livery','--skip-factory-paints']
     donor=values.get('donor')
     if donor is not None:args+=['--donor-id',str(int(donor))]
     if values.get('thumbnails'):args+=['--thumbnail-archive',str(file(values['thumbnails'],'the source thumbnail ZIP'))]

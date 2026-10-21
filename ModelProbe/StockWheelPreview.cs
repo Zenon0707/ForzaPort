@@ -5,6 +5,70 @@ using ForzaTools.Bundles.Blobs;
 
 public static class StockWheelPreview
 {
+    // Structural source conversion: no previously converted wheels or recipe cache.
+    public static void ConvertSource(string sourceZip,string sourceEntry,string nativeZip,string nativeEntry,string output){
+        if(Directory.Exists(output))throw new IOException("Fresh wheel output required");
+        using var sz=ZipFile.OpenRead(sourceZip);using var nz=ZipFile.OpenRead(nativeZip);
+        var source=VisualRefinement.Entry(sz,sourceEntry);var model=VisualRefinement.Entry(sz,sourceEntry);var native=VisualRefinement.Entry(nz,nativeEntry);
+        var original=source.Blobs.OfType<MeshBlob>().ToArray();
+        if(original.Length==0||original.Any(m=>m.SkinningElementsCount!=0))throw new InvalidDataException("Unsupported empty/skinned stock rim");
+        string Shader(MaterialBlob m)=>m.Bundle?.Blobs.OfType<MaterialResourceBlob>().Single().Path.Replace('/','\\').ToLowerInvariant()??"";
+        var templates=nz.Entries.Where(e=>e.FullName.EndsWith(".modelbin",StringComparison.OrdinalIgnoreCase)&&e.FullName.Contains("wheel",StringComparison.OrdinalIgnoreCase))
+            .SelectMany(e=>VisualRefinement.Entry(nz,e.FullName).Blobs.OfType<MaterialBlob>()).ToArray();
+        MaterialBlob Template(string suffix)=>templates.FirstOrDefault(m=>Shader(m).EndsWith("\\"+suffix)&&!m.Bundle.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Any(p=>p.Value is TextureParameter))
+            ??throw new InvalidDataException("Texture-free native wheel template missing: "+suffix);
+        MaterialBlob SharedTemplate(string entry){
+            using var library=ZipFile.OpenRead(Path.Combine(Path.GetDirectoryName(nativeZip)!,"_library/Materials.zip"));
+            var defaults=VisualRefinement.Entry(library,entry).Blobs.OfType<MaterialShaderParameterBlob>().Single();
+            var material=MaterialBindings.CloneWithId(templates.OrderBy(Shader,StringComparer.Ordinal).First(),0);
+            material.Bundle.Blobs.OfType<MaterialResourceBlob>().Single().Path=@"game:\media\cars\_library\materials\"+entry.Replace('/','\\');
+            var wrapper=new Bundle{VersionMajor=1};wrapper.Blobs.Add(defaults);using var ms=new MemoryStream();wrapper.SerializeConverted(ms);ms.Position=0;
+            material.Bundle.Blobs.RemoveAll(b=>b is MaterialShaderParameterBlob);material.Bundle.Blobs.Add(VisualRefinement.Read(ms).Blobs.OfType<MaterialShaderParameterBlob>().Single());
+            foreach(var texture in material.Bundle.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Select(p=>p.Value).OfType<TextureParameter>()){
+                string path=texture.Path.Replace('\\','/').ToLowerInvariant();
+                if(path.Contains("..")||!(path.StartsWith("game:/media/_library/")||path.StartsWith("game:/media/cars/_library/")))throw new InvalidDataException("Native default requires a non-shared texture dependency");
+            }
+            return material;
+        }
+        var matte=templates.FirstOrDefault(m=>Shader(m).EndsWith("\\paint_matteblack.materialbin")&&!m.Bundle.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Any(p=>p.Value is TextureParameter))
+            ??SharedTemplate("wheelmaterials/paint_matteblack.materialbin");
+        MaterialBlob rubber=null;
+        var mapping=new List<object>();var flatIds=new HashSet<short>();
+        var normals=NormalRepair.Capture(model);var result=new ForzaTechStudio.Services.ConversionResult();
+        new ForzaTechStudio.Services.ModelbinConversionService().ConvertModelbinBundle(model,ForzaTechStudio.Services.ForzaGameTarget.FH2,result,new ForzaTechStudio.Services.ConversionOptions{SourceDetectedGame="FH6",SourceModelbinFileName=sourceEntry});
+        if(result.Errors.Count>0)throw new InvalidDataException(string.Join(";",result.Errors));
+        NormalRepair.Apply(model,normals);PositionRepair.Apply(source,model,null);
+        var draws=model.Blobs.OfType<MeshBlob>().ToArray();if(draws.Length!=original.Length)throw new InvalidDataException("Source wheel mesh loss");
+        foreach(var old in model.Blobs.OfType<MaterialBlob>().ToArray()){
+            var src=source.Blobs.OfType<MaterialBlob>().Single(m=>MaterialBindings.Id(m)==MaterialBindings.Id(old));var shader=Shader(src);
+            var template=shader.Contains("wheelblur")||shader.Contains("wheel_blur")?Template("wheel_blur.materialbin"):
+                shader.Contains("backfacinggeo")?Template("backfacinggeo.materialbin"):
+                IsTyreShader(shader)?templates.FirstOrDefault(m=>Shader(m)==shader)
+                    ??(shader.EndsWith("\\rubber.materialbin")?(rubber??=SharedTemplate("basematerials/rubber_smooth.materialbin"))
+                        :throw new InvalidDataException("Native tyre material role missing: "+shader)):matte;
+            model.Blobs[model.Blobs.IndexOf(old)]=MaterialBindings.CloneWithId(template,MaterialBindings.Id(old));
+            mapping.Add(new{id=MaterialBindings.Id(old),source=shader,target=Shader(template)});if(ReferenceEquals(template,matte))flatIds.Add(MaterialBindings.Id(old));
+        }
+        for(int i=0;i<draws.Length;i++){
+            draws[i].MaterialId=original[i].MaterialId;
+            draws[i].MaterialGroups=new(){new short[]{draws[i].MaterialId}};
+            if(draws[i].IsNotShadow&&flatIds.Contains(draws[i].MaterialId)){draws[i].IsOpaque=true;draws[i].IsTransparent=false;draws[i].IsDecal=false;draws[i].IsAlphaToCoverage=false;}
+        }
+        RemapSkeleton(source,model,native.Blobs.OfType<SkeletonBlob>().Single());MaterialBindings.Validate(model);
+        Directory.CreateDirectory(output);var file=Path.Combine(output,"wheel.modelbin");using(var f=File.Create(file))model.SerializeConverted(f);
+        Bundle check;using(var f=File.OpenRead(file))check=VisualRefinement.Read(f);MaterialBindings.Validate(check);
+        if(!check.Blobs.OfType<MeshBlob>().Select(m=>m.MaterialId).SequenceEqual(original.Select(m=>m.MaterialId)))throw new InvalidDataException("Serialized wheel material assignments lost");
+        GeometryEquivalence.Run(sourceZip,sourceEntry,file,Path.Combine(output,"geometry.json"));
+        File.WriteAllText(Path.Combine(output,"wheel-conversion.json"),JsonSerializer.Serialize(new{status="SOURCE_STOCK_WHEEL_CONVERTED_RUNTIME_UNPROVEN",sourceEntry,nativeEntry,sourceDraws=original.Length,outputDraws=draws.Length,materials=mapping,geometryVerified=true,limitations=new[]{"Deterministic native matte rim finish; shared native shader defaults where necessary; source finish detail is not preserved; generic rubber uses native smooth-rubber defaults","Source morph payload retained; motion, morph scale and native rendering require gameplay verification"}},new JsonSerializerOptions{WriteIndented=true}));
+    }
+    public static bool IsTyreShader(string shader){
+        var name=shader.Replace('\\','/').Split('/').Last().ToLowerInvariant();
+        return name.Contains("rubber")||name.Contains("tire")||name.Contains("tyre");
+    }
+    public static void TestMaterialRoles(){
+        if(!IsTyreShader(@"game:\rubber_sidewall.materialbin")||!IsTyreShader("game:/TIRE.materialbin")||IsTyreShader("game:/rubber_directory/paint.materialbin"))throw new Exception("Wheel material role classification failed");
+        Console.WriteLine("PASS: tyre roles remain separate from flattened rim finishes");
+    }
     public static void StageRestPose(string input,string output){
         if(Directory.Exists(output))throw new IOException("Fresh output required");var b=new Bundle();using(var f=File.OpenRead(input))b.Load(f);MaterialBindings.Validate(b);
         var meshes=b.Blobs.OfType<MeshBlob>().ToArray();if(meshes.Length==0||meshes.Any(m=>m.SkinningElementsCount!=0))throw new InvalidDataException("Rigid wheel required");

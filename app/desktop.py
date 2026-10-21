@@ -84,7 +84,7 @@ class App:
   if self.busy:raise ValueError('Wait for the current operation to finish')
   self.busy=True;self.pending_package=package;self.activity.start(12)
   operation_output=Path(args[args.index('--output')+1]) if '--output' in args else None
-  self.operation_output=operation_output;self.progress_seen=set();self.progress_at=0
+  self.operation_module=module;self.operation_output=operation_output;self.progress_seen=set();self.progress_at=0
   self.write('Starting '+module.replace('_',' ')+'. Full details will be saved to a log.')
   def run():
    try:
@@ -111,6 +111,7 @@ class App:
   self.dark_mode=tk.BooleanVar(value=False)
   ttk.Checkbutton(advanced,text='Dark mode',variable=self.dark_mode,command=self.change_appearance).pack(anchor='w',pady=6)
   ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
+  ttk.Button(advanced,text='Check conversion setup',command=self.check_setup).pack(anchor='w',pady=4)
   ttk.Label(advanced,text='FH6 uses source data where supported. FH5 builds an experimental body/cabin preview with donor physics.',wraplength=900).pack(anchor='w',pady=6)
   for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
   for label,key,kind in [('ModelProbe tool DLL','tool','file'),('Source materials ZIP','materials','file'),('Texture runtime folder','runtime','folder'),('Source thumbnail ZIP (optional)','thumbnails','file')]:self.build_field(advanced,label,key,kind)
@@ -120,6 +121,7 @@ class App:
   row=ttk.Frame(frame);row.pack(fill='x',pady=6)
   ttk.Button(row,text='Build car',style='Port.TButton',command=self.build_car).pack(side='left',padx=3)
   ttk.Button(row,text='Inspect only',command=self.inspect_car).pack(side='left',padx=12)
+  ttk.Button(row,text='Build multiple ZIPs',command=self.build_many).pack(side='left',padx=6)
   ttk.Label(frame,text='3. Export or add to your game',font=('Segoe UI',17,'bold')).pack(anchor='w',pady=(24,8))
   ttk.Label(frame,text='Export saves a ZIP for later. Install adds the built car to the FH2 folder in Settings; close the game first.',wraplength=900).pack(anchor='w',pady=4)
   row=ttk.Frame(frame);row.pack(fill='x',pady=6)
@@ -188,6 +190,12 @@ class App:
    from workshop_request import donors
    self.donor_choices={str(r['year'])+' '+r['media']+' ['+str(r['id'])+']':r['id'] for r in donors(self.game.get())};self.donor_box['values']=['Automatic compatible donor',*self.donor_choices]
   except Exception as e:self.write('Choose a valid FH2 folder to list donors: '+str(e))
+ def check_setup(self):
+  def run():
+   from resource_preflight import check
+   result=check(self.buildvars['tool'].get(),self.buildvars['runtime'].get())
+   self.write('Setup ready: .NET 8, matching converter, steering library and texture runtime checked. Source compatibility is checked during conversion.')
+  self.guard(run)
  def build_request(self):
   from workshop_request import prepare
   values={k:v.get()for k,v in self.buildvars.items()};values['donor']=self.donor_choices.get(self.donor.get());return prepare(values)
@@ -200,6 +208,23 @@ class App:
   self.buildvars['mode'].set(mode)
   def run():
    request=self.build_request();self.last_built=None;self.result_status.set('Building in staging — your game files are unchanged.');self.last_output=Path(request['output']);self.write(request['summary']);self.launch_module(request['module'],request['args'],request['package'])
+  self.guard(run)
+ def build_many(self):
+  if self.busy:return
+  archives=filedialog.askopenfilenames(title='Choose FH6 car ZIPs for the build queue',filetypes=[('Car archives','*.zip')])
+  if not archives:return
+  parent=filedialog.askdirectory(title='Choose where to keep the queue builds')
+  if not parent:return
+  def run():
+   import datetime
+   values={k:v.get() for k,v in self.buildvars.items()}
+   if values['sourceGame']!='FH6':raise ValueError('The build queue currently supports FH6 only')
+   stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f');output=Path(parent)/('ForzaPort-Queue-'+stamp)
+   request=Path(parent)/('ForzaPort-Queue-'+stamp+'.json')
+   request.write_text(json.dumps(dict(values=values,archives=list(archives)),indent=2),encoding='utf-8')
+   self.last_built=None;self.set_result_actions(False);self.last_output=output
+   self.result_status.set('Building independent packages. Batch install/composition is not yet available.')
+   self.launch_module('batch_build',['--request',str(request),'--output',str(output)])
   self.guard(run)
  def inspect_car(self):
   self.buildvars['mode'].set('inspect')
@@ -245,6 +270,7 @@ class App:
     if code==0 and self.pending_package and (Path(self.pending_package)/'package.json').is_file():
      self.last_built=Path(self.pending_package);self.set_result_actions(True);self.result_status.set('Package ready: '+self.last_built.parent.name+'. Export or install separately.')
     if code!=0:self.result_status.set('Operation failed. Details below; a failed build is not installable.')
+    if getattr(self,'operation_module',None)=='batch_build':self.result_status.set('Queue finished. Open results for successful packages and per-car failures. Nothing installed.')
     self.pending_package=None;self.write(text)
   except queue.Empty:pass
   self.root.after(100,self.poll)
