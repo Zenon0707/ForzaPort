@@ -1,5 +1,15 @@
 # Chat mode handoff and local file map
 
+## Current evaluation folder — 22 October 2026
+
+Use `C:\Users\Sham\Downloads\ForzaPort-0.10.1-Private-Evaluation\App\ForzaPort.exe` after the day80 packaging step. Its BUILD.json identifies clean implementation commit `0fbdc20977b596839859eece024bf600e46a95ec`; EXE SHA-256 `13b6edfb3062035e84b5f6376fc6350c087c54c957050e9d253d28d934099e9b`. The matching helper remains `outputs/day78-rc/ModelProbe-helper/ModelProbe.dll`, hash `37beb1f02051a1c8b3724ee982e1f1f22a488ed4fbf582b38608be9b7bc16dba`.
+
+RC1 missed the working installation's **modified Extra Options media-override runtime**. Its source strictly requires Azimuth 0.9.10; the B-drive test uses 0.9.9 and lacks the root proxy. New Settings actions prepare/undo that known dependency with hash guards and receipts; Add Car refuses an incomplete environment. See [0.10.1 evidence and setup](EVALUATION_0101.md). No game executable or vendor TLS replacement is performed. This discovery corrects the previous incomplete environment comparison; it does not certify the source geometry at runtime.
+
+`outputs/day80-consolidation` preserves the clean-built EXE, source backups, 62-test report, environment comparison, fresh Porsche conversion and frozen GUI/export/Add Car/undo logs. The frozen worker completed `--all-supported` without manual repairs/cache reuse; the resulting 584-file delta package also imported into a second isolated recipient using the original B-drive native DB/locales, allocating ID2502 across 54 namespaces **with the supported 0.9.10 runtime staged separately**. Both recipients are disposable workspace copies. No live B/C-drive game, save or rollback files were changed; no game was launched. Fresh gameplay acceptance remains outstanding.
+
+The Downloads folder is a **private local evaluation**, including owner-supplied dependencies. Do not send it wholesale. The sibling `ForzaPort-0.10.1-Private-Evaluation-Tester-App.zip` excludes unresolved helper/vendor/game resources; recipients supply them. It contains the application, runtime and GPL/source checkpoint. The older Downloads RC1 folder and original working car remain preserved for rollback/evidence.
+
 ## RC1 fresh-install runtime regression
 
 See [runtime geometry evidence and release gate](RC1_RUNTIME_GEOMETRY.md). The user's bundled RC1 in `C:\Users\Sham\Downloads\ForzaPort-RC1-Complete-Test` matches the canonical EXE/helper. The Porsche was undone by the user. Preserve the failed build at `C:\Users\Sham\Documents\Codex\ForzaPort Builds\POR_911GT3RS_23-20261021-184136-748828`; compact comparison reports are in workspace `outputs/day79-geometry`. Body resource selection and wheel runtime deformation remain unresolved; parser/registration success is not gameplay acceptance. No replacement EXE or corrected-car package is claimed.

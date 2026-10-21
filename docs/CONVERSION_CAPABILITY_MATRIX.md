@@ -201,4 +201,3 @@ These are separate from **features never established as complete**: source drive
 # 22 October runtime dependency checkpoint
 
 See [0.10.1 evaluation](EVALUATION_0101.md). RC1 omitted enforcement of the modified Extra Options media-override runtime used by the working development installation. Setup and Add Car now require its exact supported Azimuth 0.9.10 environment; Settings provides guarded runtime setup/undo. This is automatic dependency integration with 62 focused offline regressions, **not fresh-conversion gameplay acceptance**. Prior manual-car evidence remains distinct. Existing body/wheel runtime regressions are not marked resolved by this environment correction.
-
