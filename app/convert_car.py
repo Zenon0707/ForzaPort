@@ -192,6 +192,19 @@ def build(a):
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media']);meta['cockpitDetail']=profile['cockpitDetail'];meta['cabinFinishes']=profile['cabinFinishes']
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
+ from vehicle_category import adapt as adapt_category
+ from conversion_contracts import driver_report
+ source_locale=getattr(a,'source_category_locale',None)
+ if source_locale is None and getattr(a,'source_materials',None):
+  source_locale=a.source_materials.resolve().parents[2]/'stripped/stringtables/EN.zip'
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
+  profile['categoryTranslation']=adapt_category(source,target,car['Id'],meta['newCarId'],source_locale,mount/'media/stripped/stringtables/EN.zip')
+ meta['categoryTranslation']=profile['categoryTranslation']
+ (out/'category-report.json').write_text(json.dumps(profile['categoryTranslation'],indent=2),encoding='utf-8')
+ meta['driverPlacement']=driver_report(package/'files/mediapc/cars'/a.media_name.lower(),native,profile.get('cabinLocators',{}))
+ profile['driverPlacement']=meta['driverPlacement'];meta['conversionContractVersion']=1
+ (out/'driver-placement-report.json').write_text(json.dumps(meta['driverPlacement'],indent=2),encoding='utf-8')
+ (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]
@@ -214,6 +227,7 @@ if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
  for n in ['source-database','source-zip','test-root','output']:p.add_argument('--'+n,type=Path,required=True)
  p.add_argument('--tool',type=Path,help='Built ModelProbe DLL; packaged applications use their bundled tool')
+ p.add_argument('--source-category-locale',type=Path,help='Optional English source category strings ZIP; otherwise derived from source materials location')
  p.add_argument('--all-supported',action='store_true',help='Run supported shell/cabin, stock power/geometry/PI, lights, audio, mechanical upgrades, factory paints and vinyl adapters together; remaining gaps reported explicitly')
  p.add_argument('--auto-visual-upgrades',action='store_true',help='Convert supported source front aero/rear wing geometry, database dependencies and conditional scene branches; withhold unsupported donor choices')
  p.add_argument('--auto-livery',action='store_true',help='Stage supported source vinyl masks and projector layout; reject unknown atlas layouts')

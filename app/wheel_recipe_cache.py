@@ -54,5 +54,5 @@ def apply(game,source,own,native,output,tool):
     if any(p.read_bytes()!=targets[0].read_bytes() for p in targets[1:]):raise ValueError("Stock wheel target aliases disagree")
     proof=stage(wheel,targets[0],output/"wheel.modelbin",tool)
     for target in targets:shutil.copy2(output/"wheel.modelbin",target)
-    proof.update(status="VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN",aliases=len(targets),sourceArchiveSHA256=folder.name)
+    proof.update(status="VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN",aliases=len(targets),sourceArchiveSHA256=folder.name,files=[dict(path=p.relative_to(own).as_posix(),sha256=digest(p)) for p in targets])
     return proof

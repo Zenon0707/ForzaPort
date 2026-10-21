@@ -155,6 +155,9 @@ def run():
   if meta.get('operation') not in (None,'new-import'):raise ValueError('Unknown package operation')
   if own.exists() and any(own.rglob('*')):raise RuntimeError('Own-car folder already exists; refusing overwrite')
   staged=package/'files/mediapc/stripped/gamedbRC.slt';c=sqlite3.connect('file:'+staged.as_posix()+'?mode=ro',uri=True);assert c.execute('pragma integrity_check').fetchone()[0]=='ok';assert c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchone()==(media,);c.close()
+  if meta.get('conversionContractVersion')==1:
+   from conversion_contracts import audit as audit_contracts
+   with closing(sqlite3.connect(staged.as_uri()+'?mode=ro',uri=True)) as checked:audit_contracts(meta,checked,package/'files/mediapc/cars'/media.lower())
  print(json.dumps(dict(status='VERIFIED',carId=cid,mediaName=media,files=len(rows),limits=meta['limitations']),indent=2))
  if a.mode=='verify':return
  closed();dependencies(meta,mount);backup=inside(root/'_forzaport-backups'/(media+'-'+str(time.time_ns())),root);backup.mkdir(parents=True,exist_ok=False);receipt=dict(root=str(root),mediaName=media,carId=cid,status='INSTALLING',files=[])

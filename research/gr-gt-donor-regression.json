@@ -1,0 +1,386 @@
+{
+  "status": "READ_ONLY_INSTALLED_COMPARISON_AND_STAGED_PIPELINE_FIX",
+  "sourceCategory": [
+    {
+      "bucket": 37,
+      "hero": 0,
+      "label": "Super GT",
+      "ancestors": [
+        "GT Cars"
+      ]
+    }
+  ],
+  "cars": [
+    {
+      "id": 3631,
+      "media": "ZZ_GRGT_Shell",
+      "category": [
+        {
+          "bucket": 16,
+          "hero": 1,
+          "label": "Track Toys",
+          "ancestors": [
+            "Track Toys"
+          ]
+        }
+      ],
+      "stockWheelId": 100002,
+      "wheelGeometry": {
+        "path": "scene/_library/Scene/Wheels/TOY_GT86_13_WheelLF.modelbin",
+        "sha256": "c98face05b4f23fac52e9717e43491a184546ae9c9c4160bd0c11636617d893b",
+        "draws": 56,
+        "indices": 80580,
+        "shaders": [
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\backfacinggeo.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\wheelmaterials\\paint_matteblack.materialbin"
+        ],
+        "bounds": {
+          "min": [
+            -0.00062802434,
+            -0.13972257,
+            -0.1396979
+          ],
+          "max": [
+            1.0000013,
+            0.13969524,
+            0.13970535
+          ]
+        }
+      },
+      "seatCamera": [
+        {
+          "name": "carLocator_seatCamLF",
+          "position": [
+            -0.38,
+            0.851822,
+            -0.289305
+          ]
+        }
+      ],
+      "driverClipCount": 13,
+      "driverProvenance": "GT86 exact bytes",
+      "hips": [
+        [
+          0.3428877,
+          0.35195386,
+          -0.20581444
+        ]
+      ],
+      "steeringPivots": [
+        [
+          -0.4076521,
+          0.6122224,
+          -0.15526557
+        ]
+      ],
+      "nonstockVisualCounts": {
+        "List_UpgradeRearWing": 1,
+        "List_UpgradeCarBodyFrontBumper": 1,
+        "List_UpgradeCarBodyRearBumper": 0,
+        "List_UpgradeCarBodyHood": 0,
+        "List_UpgradeCarBodySideSkirt": 0
+      }
+    },
+    {
+      "id": 1388,
+      "media": "BMW_M5_12",
+      "category": [
+        {
+          "bucket": 19,
+          "hero": 0,
+          "label": "Super Saloons",
+          "ancestors": [
+            "Sports Cars"
+          ]
+        }
+      ],
+      "stockWheelId": 11009,
+      "wheelGeometry": {
+        "path": "scene/_library/Scene/Wheels/BMW_M5_12_wheelLF.modelbin",
+        "sha256": "21ff1ffe2e6507e99af9f95248213fafaad132b4178d9363421ff4608ab65472",
+        "draws": 59,
+        "indices": 84402,
+        "shaders": [
+          "Game:\\Media\\cars\\_library\\materials\\badges\\bmw_badge_001.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\badges\\bmw_emblem_001.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\aluminum_polished.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\aluminum_polishedsatin.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\aluminum_satin.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\blkpaint_lgl.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\blkplastic_lgl.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\blkplastic_mgl.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\steel.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\specificuse\\backfacinggeo.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\specificuse\\wheel_blur.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\wheelmaterials\\aluminum_machined_semigloss.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\wheelmaterials\\metalicplaint_flat_darkgrey.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\wheelmaterials\\paint_matteblack.materialbin"
+        ],
+        "bounds": {
+          "min": [
+            0.00044560057,
+            -0.13983177,
+            -0.13972479
+          ],
+          "max": [
+            1.0004215,
+            0.13961779,
+            0.13972478
+          ]
+        }
+      },
+      "seatCamera": [
+        {
+          "name": "carLocator_seatCamLF",
+          "position": [
+            -0.397894,
+            0.992123,
+            -0.311144
+          ]
+        }
+      ],
+      "driverClipCount": 13,
+      "driverProvenance": "M5 exact bytes",
+      "hips": [
+        [
+          -0.4102653,
+          0.47164592,
+          -0.18641691
+        ]
+      ],
+      "steeringPivots": [],
+      "nonstockVisualCounts": {
+        "List_UpgradeRearWing": 1,
+        "List_UpgradeCarBodyFrontBumper": 1,
+        "List_UpgradeCarBodyRearBumper": 0,
+        "List_UpgradeCarBodyHood": 0,
+        "List_UpgradeCarBodySideSkirt": 0
+      }
+    },
+    {
+      "id": 3635,
+      "media": "FP_GRGT_Rebuild_67",
+      "category": [
+        {
+          "bucket": 19,
+          "hero": 0,
+          "label": "Super Saloons",
+          "ancestors": [
+            "Sports Cars"
+          ]
+        }
+      ],
+      "stockWheelId": 100006,
+      "wheelGeometry": {
+        "path": "scene/_library/Scene/Wheels/BMW_M5_12_wheelLF.modelbin",
+        "sha256": "c98face05b4f23fac52e9717e43491a184546ae9c9c4160bd0c11636617d893b",
+        "draws": 56,
+        "indices": 80580,
+        "shaders": [
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\backfacinggeo.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\basematerials\\wheel_blur.materialbin",
+          "Game:\\Media\\cars\\_library\\materials\\wheelmaterials\\paint_matteblack.materialbin"
+        ],
+        "bounds": {
+          "min": [
+            -0.00062802434,
+            -0.13972257,
+            -0.1396979
+          ],
+          "max": [
+            1.0000013,
+            0.13969524,
+            0.13970535
+          ]
+        }
+      },
+      "seatCamera": [
+        {
+          "name": "carLocator_seatCamLF",
+          "position": [
+            -0.40821,
+            0.803862,
+            -0.493025
+          ]
+        }
+      ],
+      "driverClipCount": 13,
+      "driverProvenance": "M5 exact bytes",
+      "hips": [
+        [
+          -0.4102653,
+          0.47164592,
+          -0.18641691
+        ]
+      ],
+      "steeringPivots": [
+        [
+          -0.4076521,
+          0.6122224,
+          -0.15526557
+        ]
+      ],
+      "nonstockVisualCounts": {
+        "List_UpgradeRearWing": 1,
+        "List_UpgradeCarBodyFrontBumper": 1,
+        "List_UpgradeCarBodyRearBumper": 0,
+        "List_UpgradeCarBodyHood": 0,
+        "List_UpgradeCarBodySideSkirt": 0
+      }
+    }
+  ],
+  "rootUpgradeMenuCounts": {
+    "source": {
+      "List_UpgradeCarBody": {
+        "stock": 1,
+        "nonstock": 0
+      },
+      "List_UpgradeEngine": {
+        "stock": 1,
+        "nonstock": 1
+      },
+      "List_UpgradeMotor": {
+        "stock": 0,
+        "nonstock": 0
+      },
+      "List_UpgradeDrivetrain": {
+        "stock": 1,
+        "nonstock": 1
+      }
+    },
+    "original": {
+      "List_UpgradeCarBody": {
+        "stock": 1,
+        "nonstock": 0
+      },
+      "List_UpgradeEngine": {
+        "stock": 1,
+        "nonstock": 3
+      },
+      "List_UpgradeMotor": {
+        "stock": 0,
+        "nonstock": 0
+      },
+      "List_UpgradeDrivetrain": {
+        "stock": 1,
+        "nonstock": 1
+      }
+    },
+    "donor": {
+      "List_UpgradeCarBody": {
+        "stock": 1,
+        "nonstock": 0
+      },
+      "List_UpgradeEngine": {
+        "stock": 1,
+        "nonstock": 1
+      },
+      "List_UpgradeMotor": {
+        "stock": 0,
+        "nonstock": 0
+      },
+      "List_UpgradeDrivetrain": {
+        "stock": 1,
+        "nonstock": 1
+      }
+    },
+    "rebuild": {
+      "List_UpgradeCarBody": {
+        "stock": 1,
+        "nonstock": 0
+      },
+      "List_UpgradeEngine": {
+        "stock": 1,
+        "nonstock": 1
+      },
+      "List_UpgradeMotor": {
+        "stock": 0,
+        "nonstock": 0
+      },
+      "List_UpgradeDrivetrain": {
+        "stock": 1,
+        "nonstock": 1
+      }
+    }
+  },
+  "limits": [
+    "Source camera anchors are not driver-pose alignment.",
+    "Known rim bytes match the original working converted wheel; this is not arbitrary source wheel conversion.",
+    "Matte finish and source steering use native-compatible approximations; runtime evidence remains separate.",
+    "No live installation in this audit/fix pass."
+  ],
+  "sourceIdentity": {
+    "Id": 4221,
+    "MediaName": "TOY_Scallop_26",
+    "StockWheelID": 14948,
+    "CurbWeight": 17.25,
+    "WeightDistribution": 0.45
+  },
+  "preservation": {
+    "status": "PRESERVED",
+    "filesChecked": 8185,
+    "criticalHashesChecked": 519,
+    "changedOrMissing": [],
+    "addedFiles": [],
+    "gameLaunched": false,
+    "installed": false
+  },
+  "validation": {
+    "tests": 236,
+    "failures": 0,
+    "errors": 0,
+    "fullStagedPackages": 2,
+    "controlledMutationRejections": 5,
+    "existingDatabaseTablesPreserved": 288,
+    "frozenAppSmoke": "UI_STARTED_AND_CLOSED",
+    "runtimeVerified": false
+  },
+  "stagedResult": {
+    "category": {
+      "sourceCar": 4221,
+      "targetCar": 3636,
+      "before": [
+        {
+          "bucket": 19,
+          "hero": 0
+        }
+      ],
+      "status": "SOURCE_CATEGORY_TRANSLATED_RUNTIME_UNPROVEN",
+      "translated": [
+        {
+          "sourceBucket": 37,
+          "sourceName": "Super GT",
+          "sourceAncestors": [
+            "GT Cars"
+          ],
+          "targetBucket": 37,
+          "targetName": "Super GT",
+          "targetAncestors": [
+            "GT Cars"
+          ],
+          "targetToken": "_&1206459924",
+          "targetParent": 9
+        }
+      ],
+      "sourceAccurate": true,
+      "runtimeVerified": false,
+      "sourceMemberships": [
+        {
+          "bucket": 37,
+          "hero": 0
+        }
+      ],
+      "after": [
+        {
+          "bucket": 37,
+          "hero": 0
+        }
+      ],
+      "policy": "Exact English localized label and ancestor labels; native dependencies retained. Source hero roles are not portable; BucketHero=0."
+    },
+    "wheelStatus": "VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN",
+    "sourceWheelSHA256": "c98face05b4f23fac52e9717e43491a184546ae9c9c4160bd0c11636617d893b",
+    "driverStatus": "DONOR_RETAINED_UNALIGNED"
+  }
+}

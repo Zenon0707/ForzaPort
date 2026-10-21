@@ -1,5 +1,5 @@
 """One supported-build recipe and explicit per-feature evidence; never implies runtime parity."""
-FEATURES=('registration','name','autoshow','geometry','wheels','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
+FEATURES=('registration','name','autoshow','category','geometry','wheels','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
 
 def configure(args):
     if not getattr(args,'all_supported',False):return args
@@ -19,6 +19,8 @@ def coverage(profile,meta):
     if profile.get('stockWheels',{}).get('status')=='VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN':
         mark('wheels','Hash-pinned previously verified source rims reused; used-bone transforms checked, geometry unchanged; gameplay regression test still required','STAGED_RUNTIME_UNPROVEN')
     mark('autoshow','Native donor registration; progression eligibility remains donor-derived','PARTIAL')
+    category=profile.get('categoryTranslation',{})
+    mark('category',category,'STAGED_RUNTIME_UNPROVEN' if category.get('sourceAccurate') else 'DONOR_RETAINED')
     for feature,key in [('geometry','requiredGeometry'),('powertrain','automaticStock'),('factoryColours','factoryPaints'),('audio','stockAudio'),('thumbnails','sourceThumbnails'),('mechanicalUpgrades','upgradeCalibration')]:
         if profile.get(key):mark(feature,key,'PARTIAL' if feature=='mechanicalUpgrades' else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('automaticStock'):

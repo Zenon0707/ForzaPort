@@ -6,6 +6,8 @@ from json_digest import summarise,short
 
 PROGRESS_REPORTS={
     "source-stock-report.json":"Stock physics report available",
+    "category-report.json":"Source category translation report available",
+    "driver-placement-report.json":"Driver alignment report available",
     "upgrade-report.json":"Upgrade report available",
     "steering-animation/binding/report.json":"Steering geometry report available",
     "cabin-locators/report.json":"Cockpit locator report available",
@@ -26,7 +28,7 @@ def new_progress(output,seen):
 
 
 BUILD_MODULES={"convert_car","fh5_preview","archive_inspect"}
-REPORTS=("conversion-coverage.json","preview-report.json","cabin-locators/report.json",
+REPORTS=("category-report.json","driver-placement-report.json","conversion-coverage.json","preview-report.json","cabin-locators/report.json",
          "steering-animation/report.json","source-stock-report.json","upgrade-report.json","validation.json")
 
 
@@ -38,19 +40,19 @@ def read_report(path):
 def feature_lines(coverage):
     features=coverage.get("features",{})
     if not isinstance(features,dict):raise ValueError("Invalid feature report")
-    labels={"wheels":"Wheels","driver":"Driver placement","displays":"Dashboard/screens","animations":"Animations", "registration":"Registration", "name":"Name", "autoshow":"Autoshow",
+    labels={"category":"Vehicle category", "wheels":"Wheels","driver":"Driver placement","displays":"Dashboard/screens","animations":"Animations", "registration":"Registration", "name":"Name", "autoshow":"Autoshow",
             "geometry":"Body geometry", "materials":"Materials", "interior":"Interior", "powertrain":"Powertrain",
             "handling":"Handling", "pi":"PI/class", "mirrors":"Mirrors", "lights":"Lights",
             "mechanicalUpgrades":"Mechanical upgrades", "visualUpgrades":"Visual upgrades",
             "factoryColours":"Factory colours", "vinylMasks":"Vinyl masks", "thumbnails":"Thumbnails", "audio":"Audio"}
     rows=[]
     # Put the common problem areas first, before the successful registration details.
-    priority=("wheels","driver","displays","animations")
+    priority=("category","wheels","driver","displays","animations")
     for name in [*priority,*[n for n in features if n not in priority]]:
         item=features.get(name)
         if not isinstance(item,dict):continue
         state=str(item.get("status","UNKNOWN"))
-        words={"UNIMPLEMENTED":"needs work","PARTIAL":"partly converted; test required",
+        words={"DONOR_RETAINED":"donor retained; source mapping unavailable", "UNIMPLEMENTED":"needs work","PARTIAL":"partly converted; test required",
                "APPROXIMATION":"approximation; test required",
                "STAGED_RUNTIME_UNPROVEN":"built; gameplay not verified"}.get(state,state)
         evidence=item.get("evidence")

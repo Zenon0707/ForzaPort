@@ -8,6 +8,7 @@ Start with these current pages. Older investigation notes remain evidence, not i
 | What is installed and ready to test? | [Current test pass](TEST_NOW.md) |
 | What changed, with evidence? | [Development log](STATUS.md) |
 | Chat mode: local paths and script order | [Local development map](LOCAL_DEVELOPMENT_MAP.md) |
+| Why did donor fixes regress? | [GR GT comparison and generic importer correction](GR_GT_DONOR_REGRESSION.md) |
 | What is not finished? | [Readiness](CONVERTER_READINESS.md), [GR GT remaining work](GR_GT_REMAINING_WORK.md) |
 | Share/export a car | [Portable export limitations](PORTABLE_EXPORT_PLAN.md) |
 | Work on the code | [Contributing](../CONTRIBUTING.md) |

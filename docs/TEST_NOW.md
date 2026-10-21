@@ -21,3 +21,6 @@ The source-cabin converter now performs this locator step automatically; a fresh
 
 
 The refreshed Feedback app now shows compact build results and keeps full logs beside each build. The known GR GT wheel repair was reproduced automatically in a fresh validation-only build using a local exact-source recipe. This follow-up does not install another GR GT or change the current gameplay test target. Driver animation remains unresolved; do not mistake source camera anchors for retargeted Hips/hands. See [local paths and script order](LOCAL_DEVELOPMENT_MAP.md).
+
+
+Category audit follow-up: no new game installation was authorized or performed. Installed rebuild 3635 still has its existing Super Saloons membership. The generic importer now produces Super GT through validated source/native category semantics in a separate staged build. Original GR GT's Track Toys is also donor-derived, not the source category. [Read the comparison and repair provenance](GR_GT_DONOR_REGRESSION.md) before approving a future install; driver clips remain unretargeted.

@@ -49,6 +49,8 @@ def validate(package):
  with closing(sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True)) as c:
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')
   if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchall()!=[(media,)]:raise ValueError('Database identity differs')
+  from conversion_contracts import audit as audit_contracts
+  audit_contracts(meta,c,files/'mediapc/cars'/media.lower())
   tables={r[0] for r in c.execute("select name from sqlite_master where type='table'")}
   if meta.get('automaticStock') or meta.get('stockUpdates') or meta.get('requiredGeometry'):
    targets=[(cid,media)]+[(r['targetCar'],r['targetMedia']) for r in meta.get('stockUpdates',[])]

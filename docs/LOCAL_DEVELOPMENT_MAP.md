@@ -68,3 +68,8 @@ A full staged package can be included using `validate_all.py --package <build>/p
 ## Avoid repeating expensive investigations
 
 Read the feature report and saved recipe provenance first. Use the shared digest for large JSON. Reuse proven adapters and add regressions for new fixes. Never delete rollback evidence or replace a source archive. New wheel recipe registration is an explicit operator action after visual confirmation, not an automatic claim that any generated wheel looks correct. A cache hash/compatibility failure stops a build rather than silently replacing a verified source wheel with donor rims.
+
+
+## Category regression follow-up
+
+`outputs/day74-regression` holds the read-only comparison, before/after preservation proof, 236-test report, controlled mutation checks and `fresh-final/package` (not installed). `outputs/ForzaPort-SingleCar-CategoryRegression/ForzaPort.exe` is a separate staged app containing the new category/driver/wheel/visual contracts; the previous Feedback app is preserved. The generic FH6 builder now resolves categories from source/native English `CarBuckets.str` labels and hierarchy, emitting `category-report.json` and `driver-placement-report.json`. Full-package verification and installer preflight run the final contracts. See [donor regression report](GR_GT_DONOR_REGRESSION.md).
