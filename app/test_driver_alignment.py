@@ -49,9 +49,14 @@ class DriverTests(unittest.TestCase):
         import hashlib
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);clip=root/'scene/Drivers/default/idle.gr2';clip.parent.mkdir(parents=True);clip.write_bytes(b'typed native animation')
-            report=dict(status=STATUS,rootRetargeted=True,aligned=False,sourceAccurate=False,runtimeVerified=False,sourceAnchor='anchor_butt',nativeReference=[0,0,0],sourcePosition=[1,0,0],translation=[1,0,0],clips=[dict(path=clip.relative_to(root).as_posix(),outputSHA256=hashlib.sha256(clip.read_bytes()).hexdigest(),unrelatedTracksPreserved=True)])
+            turn=clip.with_name('leftRightTurn.gr2');turn.write_bytes(b'preserved native steering motion')
+            report=dict(status=STATUS,rootRetargeted=True,aligned=False,sourceAccurate=False,runtimeVerified=False,sourceAnchor='anchor_butt',nativeReference=[0,0,0],sourcePosition=[1,0,0],translation=[1,0,0],clips=[dict(path=p.relative_to(root).as_posix(),outputSHA256=hashlib.sha256(p.read_bytes()).hexdigest(),unrelatedTracksPreserved=True) for p in (clip,turn)])
             audit(report,root)
             bad=copy.deepcopy(report);bad['translation'][0]=2
             with self.assertRaisesRegex(ValueError,'translation'):audit(bad,root)
+            bad=copy.deepcopy(report);bad['translation'][0]=float('nan')
+            with self.assertRaisesRegex(ValueError,'translation'):audit(bad,root)
+            bad=copy.deepcopy(report);bad['clips'].pop()
+            with self.assertRaisesRegex(ValueError,'Required driver'):audit(bad,root)
             clip.write_bytes(b'donor replaced output')
             with self.assertRaisesRegex(ValueError,'output'):audit(report,root)

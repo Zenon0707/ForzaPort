@@ -100,7 +100,9 @@ def audit(report,own):
     if report.get('status')!=STATUS or not report.get('rootRetargeted') or report.get('aligned') or report.get('sourceAccurate') or report.get('runtimeVerified'):raise ValueError('Unproven driver placement claim')
     if report.get('sourceAnchor')!='anchor_butt' or not report.get('clips'):raise ValueError('Missing driver root evidence')
     before=report['nativeReference'];after=report['sourcePosition'];delta=report['translation']
-    if len(before)!=3 or len(after)!=3 or len(delta)!=3 or any(abs(b+d-a)>1e-5 for b,d,a in zip(before,delta,after)):raise ValueError('Driver root translation proof differs')
+    import math
+    if len(before)!=3 or len(after)!=3 or len(delta)!=3 or not all(math.isfinite(v) for v in before+after+delta) or any(abs(b+d-a)>1e-5 for b,d,a in zip(before,delta,after)):raise ValueError('Driver root translation proof differs')
+    if not {'idle.gr2','leftrightturn.gr2'}<={Path(r['path']).name.casefold() for r in report['clips']}:raise ValueError('Required driver animation evidence missing')
     for row in report['clips']:
         path=Path(row['path'])
         if path.is_absolute() or '..' in path.parts or not (own/path).resolve().is_relative_to(own.resolve()):raise ValueError('Unsafe driver evidence path')
