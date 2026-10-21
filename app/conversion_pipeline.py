@@ -30,6 +30,7 @@ def coverage(profile,meta):
     if profile.get('automaticLivery'):mark('vinylMasks','automaticLivery')
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')
+    if profile.get('steeringAnimation',{}).get('status')=='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN':mark('animations','Native steering at source pivot; independent source controllers/driver IK unresolved','PARTIAL')
     for feature in ('driver','mirrors','visualUpgrades','animations','displays'):
         if report[feature]['status']!='UNIMPLEMENTED':continue
         report[feature]['evidence']='Dedicated conversion and validation still required; donor retention is not source conversion'

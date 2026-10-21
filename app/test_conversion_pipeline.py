@@ -20,3 +20,7 @@ class PipelineTests(unittest.TestCase):
  def test_owner_case_variants_are_discovered(self):
   from universal_port import owner_column
   for value in ['CarBodyID','CarBodyId','carbodyid']:self.assertEqual(owner_column(['Id',value,'Level']),value)
+
+ def test_native_steering_does_not_claim_complete_animation_support(self):
+  r=coverage({'steeringAnimation':{'status':'PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN'}},dict(newCarId=1,newMedia='OWN'))
+  self.assertEqual(r['features']['animations']['status'],'PARTIAL');self.assertEqual(r['features']['driver']['status'],'UNIMPLEMENTED');self.assertFalse(r['complete'])

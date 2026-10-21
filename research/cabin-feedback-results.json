@@ -1,0 +1,74 @@
+{
+  "status": "INSTALLED_RUNTIME_UNVERIFIED",
+  "kitt": {
+    "repairedModels": 32,
+    "restoredMaterialAssignments": 318,
+    "geometryAndMaterialTablesPreserved": true,
+    "userFeedback": "Cockpit partly renders; missing textures remain"
+  },
+  "porsche": {
+    "steeringDraws": 22,
+    "checkedCorners": 56253,
+    "maxRestPositionError": 1.2287812e-07,
+    "nativeBindBones": 64,
+    "userFeedback": "Steering works and looks good"
+  },
+  "audi": {
+    "steeringDraws": 14,
+    "checkedCorners": 45426,
+    "maxRestPositionError": 1.7120131e-07,
+    "nativeBindBones": 72,
+    "omittedSkinnedWheelAdded": true
+  },
+  "grgt": {
+    "rebuildId": 3635,
+    "label": "GR GT REBUILD TEST",
+    "donorThumbnailReplaced": true,
+    "rimReuseDraws": 56,
+    "rimGeometryEdited": false,
+    "rootLocatorsTransferred": 4,
+    "steeringRestPositionError": 1.4057727e-07,
+    "driverAnimation": "DONOR_RETAINED_UNRESOLVED",
+    "displays": "UNRESOLVED"
+  },
+  "installs": [
+    {
+      "media": "ZZ_KITT_82",
+      "files": 33,
+      "installedHashesExact": true
+    },
+    {
+      "media": "ZZ_GT3RS_23",
+      "files": 7,
+      "installedHashesExact": true
+    },
+    {
+      "media": "ZZ_EtronGT_21",
+      "files": 9,
+      "installedHashesExact": true
+    },
+    {
+      "media": "FP_GRGT_Rebuild_67",
+      "files": 4,
+      "installedHashesExact": true
+    }
+  ],
+  "cleanup": {
+    "duplicateFilesRemoved": 861,
+    "bytesFreed": 2890171319,
+    "method": "Each deleted file had a rehashed identical protected live, rollback or tool copy",
+    "bulkDirectoryDeletion": "REJECTED_NOT_EXECUTED",
+    "rollbackBackupsPreserved": true
+  },
+  "limitations": [
+    "Porsche steering user-confirmed; latest GR GT changes await runtime testing.",
+    "Source digital displays and complete material/controller fidelity unresolved."
+  ],
+  "latestValidation": {
+    "pythonTests": 206,
+    "failures": 0,
+    "errors": 0,
+    "appSmoke": "UI_STARTED_AND_CLOSED",
+    "freshSourceCabinBuild": "GR_GT_STAGED_NOT_INSTALLED"
+  }
+}

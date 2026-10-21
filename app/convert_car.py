@@ -170,6 +170,15 @@ def build(a):
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
  if getattr(a,'source_cabin',False):
+  from cabin_locators import stage as locator_stage
+  locator_own=package/'files/mediapc/cars'/a.media_name.lower()
+  locator_out=out/'cabin-locators'
+  profile['cabinLocators']=locator_stage(a.source_zip,locator_own,locator_out)
+  if (locator_out/'Locators.xml').is_file():shutil.copy2(locator_out/'Locators.xml',locator_own/'Locators.xml')
+  meta['cabinLocators']=profile['cabinLocators']
+  from steering_animation_adapter import stage as steering_stage
+  profile['steeringAnimation']=steering_stage(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'steering-animation',tool)
+  meta['steeringAnimation']=profile['steeringAnimation']
   from cockpit_adapter import stage as cockpit_stage
   finish=out/'cabin-finishes';own=package/'files/mediapc/cars'/a.media_name.lower()
   run_process(['dotnet',str(tool),'--finish-tint',str(a.source_zip),str(native),str(own),str(finish)],check=True,capture_output=True)

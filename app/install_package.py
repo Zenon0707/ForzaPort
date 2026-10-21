@@ -109,9 +109,14 @@ def run():
   for r in rows:
    v=r['path'].lower()
    if meta.get('operation')=='update-labels':
-    if v not in ('mediapc/stripped/stringtables/en.zip','mediapc/stripped/stringtables/gb.zip'):raise ValueError('Label update can only change EN/GB locale archives')
-    from label_update import validate_locale
-    validate_locale(mount/r['path'],package/'files'/r['path'],'IDS_Port_'+media,meta['labelValue'])
+    if v in ('mediapc/stripped/stringtables/en.zip','mediapc/stripped/stringtables/gb.zip'):
+     from label_update import validate_locale
+     validate_locale(mount/r['path'],package/'files'/r['path'],'IDS_Port_'+media,meta['labelValue'])
+    else:
+     source_id=meta.get('thumbnailSourceId');match=re.fullmatch(r'mediapc/stripped/(rc0(?:hires)?)/thumbnail_'+str(cid)+r'_(big|small)\.swatchbin',v)
+     if not isinstance(source_id,int) or source_id<=0 or source_id==cid or not match:raise ValueError('Label update cannot change unrelated files')
+     source_rel=f'mediapc/stripped/{match[1]}/Thumbnail_{source_id}_{match[2]}.swatchbin'
+     if sha(package/'files'/r['path'])!=sha(mount/source_rel):raise ValueError('Presentation thumbnail differs from explicit source')
    elif meta.get('operation') in ('update-calibration','update-repair','update-visual-choices','update-source-visual'):
     if v.startswith('mediapc/stripped/stringtables/'):raise ValueError('Calibration update cannot change locale archives')
    elif not (v.startswith('mediapc/cars/'+media.lower()+'/') or v in ('mediapc/cars/'+media.lower()+'.zip','mediapc/cars/_library/scene/wheels/'+media.lower()+'.zip')):raise ValueError('Asset update cannot change shared database, labels or thumbnails')

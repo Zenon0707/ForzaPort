@@ -127,3 +127,31 @@ The fresh automatic FH5 KITT build also passes complete package validation with 
 [Portable export requirements](PORTABLE_EXPORT_PLAN.md) are recorded; recipient-side ID allocation/registration is not implemented. Current exports remain baseline-specific.
 
 A final KITT neutral-modulation correction updates two material-only models (original dashboard and its cockpit variant), removing a native recipe's green preview tint from source diffuse maps. The own archive was rebuilt and final installed archive/loose hashes rechecked for all three cars. The final automatic KITT build passes full package validation and remains staged only. Current local app: `outputs/ForzaPort-SingleCar-Cabin/ForzaPort.exe`; settings point to the updated local tool.
+
+
+## User feedback correction: material bindings, steering and rebuild identity
+
+User screenshots reject the previous cabin pass as a visual fix. KITT remains a black void and Porsche still lacks interior detail. Read-only source/live inspection found KITT source meshes use many different material IDs, while every converted colour mesh referenced 0. Material-table existence, geometry equality and installed hash checks did not detect this. The converter now restores source draw IDs with ordered draw/index-count correspondence guards and asserts ID equality after serialization. A native regression check covers the collapse.
+
+Installed a cabin-only correction for 318 draw assignments across 32 KITT models; geometry, material tables and animation files are preserved. The converter fix applies to future whole FH5 conversions, while the live repair deliberately leaves confirmed exterior assets alone.
+
+Audi wheel omission traced to its 14 skinned draws. Explicit bind-pose conversion now adds the source wheel and binds it to the native steering controller. Porsche's 22 wheel draws were similarly rebound. Rest geometry errors are 1.72e-7 m / 1.23e-7 m, and native GR2 binds reparse within 2.4e-7 matrix error. Cockpit variants and required native aliases were included. These are partial native-controller approximations; rotation direction/range, driver hands and independent paddles require testing. The automatic source-cabin pipeline includes this adapter.
+
+The second GR GT was present as car 3635 with a BMW donor thumbnail. It now has the red GR GT image and distinct **GR GT REBUILD TEST** label; no registration or save changes were needed.
+
+Cleanup: automatic approval review rejected deleting 84 whole test folders because obsolescence/rollback safety was insufficiently proven. That deletion was not executed. A narrower cleanup removed 861 files only after SHA-256 matched preserved live/rollback/tool copies and both copies were rehashed before each removal, reclaiming 2,890,171,319 bytes (2.69 GiB). Unique files and all installation rollback backups remain. Small reports/code from the proposed folders were archived locally before cleanup.
+
+[What to test now](TEST_NOW.md). Native material regression, Python checks and a fresh full FH5 build pass offline. New GitHub landing page distinguishes the local single-car app from the older public release and links guides, validation and portable-export limits.
+
+
+## Return feedback: preserve Porsche steering; remove GR GT donor carry-over
+
+User confirms Porsche steering works and looks good. KITT cockpit partly renders after material-ID restoration; remaining textures are unresolved. GR GT rebuild is visible but retains M5 rims, driver placement and missing digital displays.
+
+Fetched and fast-forwarded the user-added JSON digest tool before continuing. Used it to summarize conversion coverage and test reports without dumping their complete JSON.
+
+Installed two scoped GR GT rebuild repairs with verified rollback receipts and installed hashes: (1) the original GR GT's user-confirmed native-format matte/source rim, byte-identical, after all used bone world transforms matched; (2) source steering pivot and cockpit copy with reparsed native bind, plus source dashboard/seat-camera/steering locators. Steering rest error is 1.41e-7 m. Four locator transforms change; native GUIDs and unrelated locators remain unchanged. No database/save writes or game launch.
+
+Driver Hips and hands remain donor-derived: source seat cameras were about 19 cm below and 18 cm behind the M5 locations, but moving cameras alone is not driver retargeting. Source digital gauge and infotainment/controller conversion remain open; the earlier failed combined dashboard package remains quarantined. Porsche was not modified in this follow-up.
+
+Automatic FH6 source-cabin builds now stage those bounded source locator transforms and refresh an existing cockpit steering copy after retargeting. A fresh all-supported GR GT build passes installer preflight; it is validation-only and not installed. The explicit wheel-reuse helper is a guarded repair path, not generic raw-wheel conversion. 206 Python tests pass. The refreshed local Feedback app passes UI launch-and-close smoke validation; it still needs locally prepared conversion dependencies.

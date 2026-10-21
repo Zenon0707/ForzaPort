@@ -82,6 +82,7 @@ public static class Fh5DrivingPreview {
   string path=Norm(src.Path),prefix="/cars/"+sourceMedia.ToLowerInvariant()+"/";int at=path.IndexOf(prefix);if(at<0)throw new InvalidDataException("External shell "+path);string rel=path[(at+prefix.Length)..];if(rel.Split('/').Any(p=>p=="..")||!src.Transform.IsIdentity)throw new InvalidDataException("Unsupported source placement");
   var entry=source.Entries.Single(e=>Norm(e.FullName)==rel);var original=VisualRefinement.Entry(source,entry.FullName);Bundle b;using(var input=File.OpenRead(Path.Combine(convertedRoot,entry.FullName.Replace('/',Path.DirectorySeparatorChar))))b=VisualRefinement.Read(input);
   bool frozen=b.Blobs.OfType<MeshBlob>().Any(m=>m.SkinningElementsCount!=0);if(frozen)SkinBindPose.Prepare(b);
+  MeshMaterialTransfer.Restore(original.Blobs.OfType<MeshBlob>().ToArray(),b);
   var materialReport=new List<object>();
   foreach(var current in b.Blobs.OfType<MaterialBlob>().ToArray()){
    short id=MaterialBindings.Id(current);var sm=original.Blobs.OfType<MaterialBlob>().Single(m=>MaterialBindings.Id(m)==id);string sh=Shader(sm);var template=Pick(sh);
@@ -138,6 +139,7 @@ public static class Fh5DrivingPreview {
   foreach(var d in b.Blobs.OfType<MeshBlob>()){if(d.MaterialId<0&&d.IsNotShadow)d.MaterialId=0;d.MaterialGroups=new(){new short[]{d.MaterialId}};}
   StaticRigidPlacement.Bake(b,nativeSk,true);
   string dest=Path.Combine(output,"source_shell",rel.Replace('/',Path.DirectorySeparatorChar));Save(b,dest);
+  using(var verify=File.OpenRead(dest)){var check=VisualRefinement.Read(verify);if(!check.Blobs.OfType<MeshBlob>().Select(m=>m.MaterialId).SequenceEqual(original.Blobs.OfType<MeshBlob>().Select(m=>m.MaterialId)))throw new InvalidDataException("Serialized source material slots differ");}
   GeometryEquivalence.Run(sourceZip,entry.FullName,dest,dest+".geometry.json");using(var doc=JsonDocument.Parse(File.ReadAllText(dest+".geometry.json")))corners+=doc.RootElement.GetProperty("checkedCorners").GetInt64();
   var model=new CarRenderModel{Version=15,Path=@"game:\media\cars\"+media.ToLowerInvariant()+@"\source_shell\"+rel.Replace('/','\\'),Transform=Matrix4x4.Identity,LODDetails=new LODFlags((ushort)(src.LODDetails.Value&127)),DrawGroups=new DrawGroups(src.DrawGroups.Value&127),BoneId=0,BoneName="<root>",SnapToParent=false,AOSwatchPath="",IsInteriorWindshield=src.IsInteriorWindshield,IsLicensePlate=src.IsLicensePlate};model.MaterialIndexes.AddRange(BodyPaintPolicy.Bindings(b));models.Add(model);if(rel.Contains("/interior/"))interior++;
   reports.Add(new{source=rel,lod=src.LODDetails.Value,draw=src.DrawGroups.Value,staticSkin=frozen,materials=materialReport,motionDraws=b.Blobs.OfType<MeshBlob>().Count(m=>nativeSk.Bones[m.RigidBoneIndex].Name!="root")});

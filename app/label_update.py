@@ -14,7 +14,7 @@ def validate_locale(current,staged,name,value):
     if a!=b:raise ValueError('Unrelated locale member changed')
    elif b!=replace_values(a,{name:value}):raise ValueError('Unexpected locale string replacement')
 
-def build(game,media,cid,value,output):
+def build(game,media,cid,value,output,thumbnail_source_id=None):
  import re,sqlite3
  from contextlib import closing
  if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Invalid identity')
@@ -38,7 +38,19 @@ def build(game,media,cid,value,output):
      at+=4+size
     info.extra=bytes(extra);target.writestr(info,data)
   validate_locale(old,dest,name,value);rows.append(dict(path=rel,sha256=sha(dest),size=dest.stat().st_size));targets.append(dict(path=rel,sha256=sha(old)))
+ dependencies=[]
+ if thumbnail_source_id is not None:
+  import shutil
+  if not isinstance(thumbnail_source_id,int) or thumbnail_source_id<=0 or thumbnail_source_id==cid:raise ValueError('Invalid thumbnail source ID')
+  for bucket in ['RC0','RC0HiRes']:
+   for size in ['Big','Small']:
+    source_rel=f'mediapc/stripped/{bucket}/Thumbnail_{thumbnail_source_id}_{size}.swatchbin';source_path=mount/source_rel
+    if not source_path.is_file():continue
+    rel=f'mediapc/stripped/{bucket}/Thumbnail_{cid}_{size}.swatchbin';dest=files/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source_path,dest)
+    rows.append(dict(path=rel,sha256=sha(dest),size=dest.stat().st_size));targets.append(dict(path=rel,sha256=sha(mount/rel)));dependencies.append(dict(path=source_rel,sha256=sha(source_path)))
+  if not dependencies:raise ValueError('Source thumbnails absent')
  meta=dict(operation='update-labels',newMedia=media,newCarId=cid,labelValue=value,baselineDatabaseSHA256=sha(db),baselineTargets=targets,limitations=['Owned EN/GB display label only; no database, save or model changes.'])
+ if thumbnail_source_id is not None:meta.update(thumbnailSourceId=thumbnail_source_id,dependencyFiles=dependencies)
  (out/'package/package.json').write_text(json.dumps(meta,indent=2));(out/'package/payload.json').write_text(json.dumps(rows,indent=2));return out/'package'
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)

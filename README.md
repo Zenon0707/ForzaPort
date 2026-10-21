@@ -1,53 +1,66 @@
-# ForzaPort
+<p align="center"><img src="docs/assets/forzaport-banner.svg" alt="ForzaPort — experimental single-car conversion for Forza Horizon 2" width="100%"></p>
 
-Experimental tools for bringing newer Forza vehicles into an FH2 test installation.
+<p align="center">
+<a href="https://github.com/Zenon0707/ForzaPort/actions/workflows/validate.yml"><img src="https://github.com/Zenon0707/ForzaPort/actions/workflows/validate.yml/badge.svg" alt="Converter validation"></a>
+<img src="https://img.shields.io/badge/status-experimental-f0b564" alt="Experimental">
+<img src="https://img.shields.io/badge/target-FH2%20%2F%20Azimuth-62c9df" alt="FH2 / Azimuth">
+</p>
 
-## Start here
+<p align="center"><a href="docs/WORKSHOP_FRONTEND.md">App guide</a> · <a href="docs/TEST_NOW.md">Testing</a> · <a href="docs/STATUS.md">Development log</a> · <a href="CREDITS.md">Credits & dependencies</a></p>
 
-**Want the app?** Download **ForzaPort-Desktop.zip** from [Releases](https://github.com/Zenon0707/ForzaPort/releases), extract it, and double-click **ForzaPort.exe**. Python is not required for that build.
+## What is ForzaPort?
 
-The **published desktop release** currently scans source databases, previews Add / Merge / Replace roster plans, and verifies, installs or undoes an existing sealed single-car package. Whole-roster conversion and merge/replace installation are still in development. That older EXE does not build car conversions. A newer **local development workshop preview** focuses on single-car FH6 builds, experimental FH5 donor-based builds, and separate package export/install; it is not yet the public release. [Workshop capabilities and limits](docs/WORKSHOP_FRONTEND.md).
+ForzaPort is an experimental workshop for adding newer Forza vehicles to an FH2 test installation. Choose a source car, build it in staging, review the result, then export or install separately. The single-car development app includes dark mode, saved setups, installation receipts and undo.
 
-Use a dedicated test copy. Installation records backups and undo receipts; later file changes block undo. [Desktop guide](docs/DESKTOP.md).
+**A playable import is a milestone, not a promise of complete fidelity.** Materials, interior detail, lights, physics, upgrades and animation controllers each need their own translation and testing.
 
-Current development test: **2023 Porsche 911 GT3 RS**, with e-tron/GR GT stock calibration updates. [What to test and known limits](docs/CURRENT_TESTS.md). These changes are not included in the older desktop preview release.
+## What works today?
 
-**Latest development checkpoint:** [installed tests, confirmations and FH5 research](docs/STATUS.md).
+| Area | Evidence | Still in progress |
+|---|---|---|
+| FH6 additions | Yaris, GR GT, e-tron GT and GT3 RS have been driven in FH2 | Per-car materials, dashboards, steering and other animations |
+| FH5 additions | KITT loads/drives; user confirmed working pop-up headlights | Cabin appearance, scanner/pursuit controls and donor approximations |
+| Build workflow | Fresh FH5/FH6 builds pass offline package checks | Broader source coverage and clean-machine dependency setup |
+| Installation | Baseline checks, backups, receipts and guarded undo | Portable recipient-side registration and ID allocation |
+| Whole roster | Planning preview | Bulk conversion and cumulative database composition |
 
-## Project status
+[Current test details](docs/TEST_NOW.md) · [Latest confirmed versus staged work](docs/STATUS.md)
 
-| Area | Current state |
-| --- | --- |
-| Yaris factory colours, carbon and vinyl masks | Confirmed in game |
-| Drift steering and stock restoration | Confirmed in Yaris tests; generic runtime integration pending |
-| Rally/offroad tyres | Adapted and tested; exact newer-game terrain parity unproven |
-| Anti-lag | Coming soon — excluded from the initial release scope; shift boost loss unresolved |
-| Electric cars | e-tron GT two-speed gears confirmed in game; exterior/material fixes under test |
-| Championships | Category/campaign audit available; no career expansion installed |
-| Whole roster | Planning UI; individual conversion coverage remains incomplete |
+## Get started
 
-## Find your way around
+**The newer single-car app is a local development build.** It is not yet a self-contained public converter ZIP. It needs your own game installation, source archives and prepared conversion resources. Python is included in packaged desktop builds; ModelProbe, .NET and native conversion dependencies remain separately prepared. See the [workshop guide](docs/WORKSHOP_FRONTEND.md).
 
-- [Desktop and undo](docs/DESKTOP.md)
-- [Converter integration](docs/INTEGRATION.md)
-- [Stock physics mass and centre of mass](docs/PHYSICS_MASS.md)
-- [Static skinning previews](docs/SKIN_BINDPOSE.md)
-- [Validation and championship research](docs/VALIDATION_AND_CHAMPIONSHIPS.md)
-- [Electric conversion](docs/ELECTRIC.md)
-- [Body paint groups and model repair](docs/PAINT_GROUPS.md)
-- [Interior and moving-model test](docs/FULL_MODEL_PASS.md)
-- [Initial release scope and current tests](docs/RELEASE_SCOPE.md)
-- [Credits](CREDITS.md)
-- `app/` — Python converter, desktop, profiles and regression tests
-- `ModelProbe/` — C# model/material helper sources
-- `runtime/` — native experimental runtime source and its license
-- `research/` — executable investigation tools
-- `scripts/` — Windows app build instructions
+The [published desktop release](https://github.com/Zenon0707/ForzaPort/releases) is an older roster-planning/package-installer preview. It does **not** contain the latest single-car conversion workflow.
 
-## Developers
+For source users:
 
-Run `python app/validate_all.py --output validation-results/regressions.json`. Add `--package PATH` to audit generated packages. GitHub runs the regressions on Windows and Linux.
+```powershell
+python app/desktop.py
+```
 
-For the Python UI, run `python app/desktop.py` or use `Launch_ForzaPort.cmd`. To build the Windows EXE, see [build instructions](scripts/README.md).
+Use a dedicated test installation. Build and export do not install anything. Installation checks that the game is closed and records a rollback receipt. Existing exports require the database baseline they were built against; they are **not portable Discord installers**. [Portable export plan](docs/PORTABLE_EXPORT_PLAN.md).
 
-The desktop and tests run independently of ModelProbe. Full model conversion still requires the helper and its separately acquired parser/runtime dependencies; the source checkout is not yet a standalone model-converter build. Game assets, databases, saves, decryption keys and compiled helper binaries are not included. Component licenses remain separate; see [credits](CREDITS.md).
+## Under the hood
+
+| Folder | Purpose |
+|---|---|
+| `app/` | Desktop, conversion orchestration, registration and regression tests |
+| `ModelProbe/` | Model, material, geometry and animation helper sources |
+| `runtime/` | Experimental native runtime source; separate licensing |
+| `research/` | Investigation tools and compact evidence reports |
+| `docs/` | Guides, compatibility notes and development history |
+| `scripts/` | Windows desktop build instructions and bundled notices |
+
+[Physics mass and balance](docs/PHYSICS_MASS.md) · [Integration](docs/INTEGRATION.md) · [Electric cars](docs/ELECTRIC.md) · [Paint groups](docs/PAINT_GROUPS.md) · [Build the Windows app](scripts/README.md)
+
+## Validation
+
+```powershell
+python app/validate_all.py --output validation-results/regressions.json
+```
+
+Add `--package PATH` for a complete package audit. CI runs the Python regressions on Windows and Linux. Geometry and hash checks establish structural properties; gameplay and rendering claims require in-game feedback.
+
+## Assets and dependencies
+
+Game archives, databases, saves, keys and compiled helper binaries are excluded. Model conversion requires separately acquired parser/runtime dependencies; the checkout is not a standalone model-converter build. Component licensing and redistribution status are documented in [CREDITS.md](CREDITS.md).

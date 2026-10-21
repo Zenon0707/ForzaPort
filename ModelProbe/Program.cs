@@ -12,7 +12,18 @@ if(args.Length==5 && args[0]=="--finish-tint"){FinishTintPass.Stage(args[1],args
 if(args.Length==3 && args[0]=="--cockpit-detail"){CockpitLod.Stage(args[1],args[2]);return 0;}
 if(args.Length==1 && args[0]=="--test-cockpit-detail"){CockpitLod.Test();return 0;}
 if(args.Length==3 && args[0]=="--parameter-table"){using var f=File.OpenRead(args[1]);var b=VisualRefinement.Read(f);File.WriteAllText(args[2],JsonSerializer.Serialize(b.Blobs.OfType<MaterialShaderParameterBlob>().SelectMany(p=>p.Parameters).Select(p=>new{hash=p.NameHash.ToString("X8"),type=p.Type,value=p.Value?.ToString(),texture=p.Value is TextureParameter t?t.Path:null}),new JsonSerializerOptions{WriteIndented=true}));return 0;}
+if(args.Length==1 && args[0]=="--test-mesh-material-transfer"){MeshMaterialTransfer.Test();return 0;}
+if(args.Length==4 && args[0]=="--restore-material-slots"){MeshMaterialTransfer.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==6 && args[0]=="--fh5-driving-preview"){Fh5DrivingPreview.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
+if(args.Length==3 && args[0]=="--steering-cockpit"){using var f=File.OpenRead(args[1]);var b=VisualRefinement.Read(f);int bit=CockpitLod.DetailBit(b.Blobs.OfType<MeshBlob>().Where(m=>m.IsNotShadow).Select(m=>m.LODFlags));if(bit==0)throw new InvalidDataException("No detailed wheel draws");b.Blobs.RemoveAll(v=>v is MeshBlob m&&(m.LODFlags&bit)==0);foreach(var m in b.Blobs.OfType<MeshBlob>())m.LODFlags=127;foreach(var h in b.Blobs.OfType<ModelBlob>()){h.MeshCount=(ushort)b.Blobs.OfType<MeshBlob>().Count();h.LODFlags=127;h.MinLOD=0;h.MaxLOD=6;}MaterialBindings.Validate(b);using var o=File.Create(args[2]);b.SerializeConverted(o);return 0;}
+if(args.Length==4 && args[0]=="--add-source-steering"){
+ var c=new CarbinFile();using(var f=File.OpenRead(args[1]))c.Load(f);string media=c.Scene.MediaName;var body=c.Scene.NonUpgradableParts.Single(p=>p.Type.ToString()=="CarBody");
+ if(body.Part.Models.Any(m=>m.Path.EndsWith("steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase)))throw new InvalidDataException("Steering model already registered");
+ using var z=ZipFile.OpenRead(args[2]);var source=new CarbinFile();using(var f=z.Entries.Single(e=>e.FullName.EndsWith(".carbin",StringComparison.OrdinalIgnoreCase)).Open())source.Load(f);
+ var sourceModel=source.Scene.NonUpgradableParts.SelectMany(p=>p.Part.Models).Concat(source.Scene.UpgradableParts.SelectMany(p=>p.Upgrades.SelectMany(u=>u.Models))).Single(m=>m.Path.EndsWith("steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase));
+ foreach(var pair in new[]{(prefix:"source_shell/",draw:sourceModel.DrawGroups.Value&~34),(prefix:"cockpit_detail/source_shell/",draw:sourceModel.DrawGroups.Value&34)})if(pair.draw!=0){body.Part.Models.Add(new CarRenderModel{Version=15,Path=@"game:\media\cars\"+media.ToLowerInvariant()+"\\"+pair.prefix.Replace('/','\\')+@"scene\interior\dash\steeringwheel_a.modelbin",Transform=System.Numerics.Matrix4x4.Identity,LODDetails=new LODFlags(127),DrawGroups=new DrawGroups(pair.draw),BoneName="<root>",BoneId=0});}
+ using(var f=File.Create(args[3]))c.Save(f);return 0;
+}
 if(args.Length==6 && args[0]=="--steering-recovery"){SteeringRecovery.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==6 && args[0]=="--source-visual-graph"){SourceVisualGraph.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}
 if(args.Length==3 && args[0]=="--source-upgrade-inventory"){

@@ -25,10 +25,14 @@ def build(game,media,cid,donor,revision,output):
  assets=[]
  for p in revision.rglob('*'):
   if p.is_symlink():raise ValueError('Revision symlinks refused')
-  if not p.is_file() or p.suffix.lower() not in ('.carbin','.modelbin','.swatchbin'):continue
+  if not p.is_file() or p.suffix.lower() not in ('.carbin','.modelbin','.swatchbin','.gr2','.xml'):continue
   rel=p.relative_to(revision);key=rel.as_posix().lower()
   if key not in seen:raise ValueError('Revision asset lacks baseline proof: '+key)
-  if not (own/rel).exists() and not (key.startswith('cockpit_detail/') and p.suffix.lower()=='.modelbin' or key.startswith('source_textures/') and p.suffix.lower()=='.swatchbin'):raise ValueError('Unsupported new revision asset')
+  if not (own/rel).exists() and not ((key.startswith('cockpit_detail/') or key.startswith('source_shell/')) and p.suffix.lower()=='.modelbin' or key.startswith('source_textures/') and p.suffix.lower()=='.swatchbin'):raise ValueError('Unsupported new revision asset')
+  if p.suffix.lower()=='.xml':
+   if key!='locators.xml' or not (own/rel).is_file():raise ValueError('Unsupported XML revision')
+   from cabin_locators import validate_revision
+   validate_revision((own/rel).read_bytes().decode('utf-8-sig'),p.read_bytes().decode('utf-8-sig'))
   assets.append((p,rel))
  if not assets:raise ValueError('No revision assets')
  baseline=sha(db);out.mkdir(parents=True);package=out/'package';files=package/'files';files.mkdir(parents=True)

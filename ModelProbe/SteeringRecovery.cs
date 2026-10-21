@@ -17,8 +17,10 @@ public static class SteeringRecovery {
   if(Directory.Exists(output))throw new IOException("Fresh steering stage required");Directory.CreateDirectory(output);
   using var src=ZipFile.OpenRead(sourceZip);var source=VisualRefinement.Entry(src,src.Entries.Single(e=>e.FullName.EndsWith("/steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase)).FullName);
   var sourceSk=source.Blobs.OfType<SkeletonBlob>().Single();int sourcePivot=sourceSk.Bones.FindIndex(b=>b.Name=="boneSteeringWheelSpindle");if(sourcePivot<0)throw new InvalidDataException("Missing source spindle");
+  bool frozenSource=source.Blobs.OfType<MeshBlob>().Any(m=>m.SkinningElementsCount!=0);if(frozenSource)SkinBindPose.Prepare(source);
   foreach(var draw in source.Blobs.OfType<MeshBlob>()){
    if(draw.SkinningElementsCount!=0)throw new InvalidDataException("Skinned wheel requires separate adapter");
+   if(frozenSource)continue; // Explicit bind-pose wheel geometry; all draws follow the native spindle.
    int at=draw.RigidBoneIndex;var seen=new HashSet<int>();while(at!=sourcePivot){if(at<0||at>=sourceSk.Bones.Count||!seen.Add(at))throw new InvalidDataException("Wheel draw outside steering subtree");at=sourceSk.Bones[at].ParentId;}
   }
   var b=Read(currentModel);var embedded=b.Blobs.OfType<SkeletonBlob>().Single();var flat=Read(flatPath);var sk=flat.Blobs.OfType<SkeletonBlob>().Single();int pivot=sk.Bones.FindIndex(x=>x.Name=="boneSteeringWheelSpindle");if(pivot<0)throw new InvalidDataException("Missing native spindle");
