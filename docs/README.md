@@ -2,8 +2,11 @@
 
 Start with these current pages. The [conversion capability matrix](CONVERSION_CAPABILITY_MATRIX.md) is the authoritative feature-status reference, separating automatic conversion, installed repairs, recipe dependencies and donor fallbacks. Older investigation notes remain evidence, not instructions to replay every script.
 
+The [universal converter plan](UNIVERSAL_CONVERTER_PLAN.md) is authoritative for development direction: one-click arbitrary FH6 imports, followed by roster-wide batch conversion. Vehicles are permanent regression fixtures; manual repairs and private recipes are ground truth for reusable passes, not the production workflow.
+
 | Need | Read |
 |---|---|
+| What are we building, and what comes next? | [Universal converter architecture and priorities](UNIVERSAL_CONVERTER_PLAN.md) |
 | What does a fresh conversion actually reproduce? | [Conversion capability matrix](CONVERSION_CAPABILITY_MATRIX.md) |
 | Use the single-car app | [Workshop front end](WORKSHOP_FRONTEND.md) |
 | What is installed and ready to test? | [Current test pass](TEST_NOW.md) |

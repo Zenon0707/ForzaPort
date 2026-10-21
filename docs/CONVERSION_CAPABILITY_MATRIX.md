@@ -2,6 +2,8 @@
 
 **Authoritative feature-status reference.** Audited 21 October 2026 against code `6507bbb`, installed evidence and existing staged reports. This audit changed documentation only. No game, conversion, receipt or backup was modified; no new conversion or gameplay validation was performed.
 
+**Development direction:** follow the [universal converter architecture and plan](UNIVERSAL_CONVERTER_PLAN.md). Manual repairs, named profiles and archive-pinned recipes below describe current evidence/debt; they are not accepted substitutes for dynamic general conversion. The four FH6 cars are permanent regression fixtures. This matrix records implementation status; the plan defines the target architecture and priorities.
+
 This document supersedes broad readiness claims in chronological status notes. A working installed repair does not establish automatic conversion support. A receipt establishes what was written, not that it worked in-game; a later rollback can supersede it.
 
 ## Reading the evidence

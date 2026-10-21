@@ -1,5 +1,10 @@
 # Current test pass — 21 October 2026
 
+## Scope of fixture testing
+
+The [universal converter plan](UNIVERSAL_CONVERTER_PLAN.md) governs new work. This page records existing installed fixtures and approved test targets; it is not a per-car completion roadmap or authorisation for another install. Feed each discovered defect into a generic pass and regression test. See the [capability matrix](CONVERSION_CAPABILITY_MATRIX.md) for separate offline/gameplay evidence.
+
+
 These repairs are installed in the local development installation. No game was launched by the agent. Restart FH2 before checking them. Existing car IDs are retained.
 
 | Car | Check now | Still unresolved |

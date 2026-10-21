@@ -1,5 +1,10 @@
 # Automatic conversion pipeline checkpoint
 
+## Current direction and status
+
+This historical checkpoint is not the current architecture specification. Follow the [universal converter plan](UNIVERSAL_CONVERTER_PLAN.md) and [capability matrix](CONVERSION_CAPABILITY_MATRIX.md). Existing adapters remain useful, but private recipes and named profiles must become generic detected conversion passes. Historical test counts and app limitations below describe their original checkpoint, not current release capabilities.
+
+
 The objective is one repeatable source-car build, rather than per-car patches. This checkpoint adds orchestration and a tested source-aero path; it is not a complete unattended converter.
 
 ## One supported-build recipe

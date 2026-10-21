@@ -2,6 +2,12 @@
 
 ForzaPort is experimental. Prefer one bounded adapter change with evidence over another one-off repair script.
 
+The product objective is a general-purpose one-click FH6 → FH2 converter, with eventual roster-wide batch support. Follow the [universal converter plan](docs/UNIVERSAL_CONVERTER_PLAN.md) and update the [capability matrix](docs/CONVERSION_CAPABILITY_MATRIX.md) when evidence changes. Yaris, GR GT, e-tron GT and GT3 RS are permanent regression fixtures, not separate completion projects.
+
+Every vehicle-specific bug investigation must produce a structural detection rule, reusable algorithm and regression coverage. Do not introduce permanent car-name branches, archive-hash-specific recipes or manually preconfigured source mappings as production substitutes. Existing verified repairs/recipes are test oracles. A computed cache may use content hashes for integrity and invalidation, but a miss must run the same general algorithm. Fresh builds must work without installed fixture assets, custom overlay databases or a private wheel cache.
+
+Require explicit provenance and fallback reporting for source-visible assets, identity, categories and upgrades. Keep source conversion, native approximation, offline validation, game compatibility and user-confirmed gameplay separate. Donor selection must satisfy structural constraints; camera movement alone cannot establish driver alignment. New passes must fit the shared single-job engine and eventual batch namespace/database composer, preserving installer safeguards.
+
 ## Where code belongs
 
 - `app/convert_car.py` and `app/fh5_preview.py`: the two build orchestrators.

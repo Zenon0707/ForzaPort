@@ -10,7 +10,9 @@
 
 ## What is ForzaPort?
 
-ForzaPort is an experimental workshop for adding newer Forza vehicles to an FH2 test installation. Choose a source car, build it in staging, review the result, then export or install separately. The single-car development app includes dark mode, saved setups, installation receipts and undo.
+ForzaPort is building a one-click, general-purpose **FH6 → FH2 vehicle converter and importer**, with eventual batch support for the entire FH6 roster. The tool is the product; individual cars are conversion outputs and regression fixtures. The current implementation is experimental and incomplete. Choose a source car, build it in staging, review the result, then export or install separately.
+
+The [universal converter architecture and prioritised plan](docs/UNIVERSAL_CONVERTER_PLAN.md) defines development direction. The [capability matrix](docs/CONVERSION_CAPABILITY_MATRIX.md) records actual automatic support, manual repair evidence, local dependencies and donor fallbacks. Verified per-car recipes are testing oracles, not the intended production mechanism.
 
 **A playable import is a milestone, not a promise of complete fidelity.** Materials, interior detail, lights, physics, upgrades and animation controllers each need their own translation and testing.
 
@@ -18,7 +20,7 @@ ForzaPort is an experimental workshop for adding newer Forza vehicles to an FH2 
 
 | Area | Evidence | Still in progress |
 |---|---|---|
-| FH6 additions | Yaris, GR GT, e-tron GT and GT3 RS have been driven in FH2 | Per-car materials, dashboards, steering and other animations |
+| FH6 additions | Yaris, GR GT, e-tron GT and GT3 RS have been driven in FH2 | Generic material, wheel, attachment, cabin and animation passes; existing cars are regression fixtures |
 | FH5 additions | KITT loads/drives; user confirmed working pop-up headlights | Cabin appearance, scanner/pursuit controls and donor approximations |
 | Build workflow | Fresh FH5/FH6 builds pass offline package checks | Broader source coverage and clean-machine dependency setup |
 | Installation | Baseline checks, backups, receipts and guarded undo | Portable recipient-side registration and ID allocation |

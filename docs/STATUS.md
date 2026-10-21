@@ -1,5 +1,10 @@
 # Latest checkpoint — 20 October 2026
 
+## Direction checkpoint - 21 October 2026
+
+The [universal converter architecture and prioritised plan](UNIVERSAL_CONVERTER_PLAN.md) supersedes historical per-car completion priorities below. The objective is one-click general FH6-to-FH2 conversion, followed by roster-wide batch jobs. Cars are regression fixtures; every repair must become a structural rule, reusable pass and regression coverage. No permanent per-car mappings or private recipe dependencies as production substitutes. Current implementation/evidence remains in the [capability matrix](CONVERSION_CAPABILITY_MATRIX.md). This checkpoint changes documentation only; no new conversion, installation or gameplay success is claimed.
+
+
 This page describes local development, not the older downloadable desktop release. Gameplay confirmations below come from the user; automated checks do not establish a runtime fix.
 
 ## Installed and waiting for gameplay feedback
