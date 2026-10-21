@@ -1,5 +1,9 @@
 # Chat mode handoff and local file map
 
+## RC1 fresh-install runtime regression
+
+See [runtime geometry evidence and release gate](RC1_RUNTIME_GEOMETRY.md). The user's bundled RC1 in `C:\Users\Sham\Downloads\ForzaPort-RC1-Complete-Test` matches the canonical EXE/helper. The Porsche was undone by the user. Preserve the failed build at `C:\Users\Sham\Documents\Codex\ForzaPort Builds\POR_911GT3RS_23-20261021-184136-748828`; compact comparison reports are in workspace `outputs/day79-geometry`. Body resource selection and wheel runtime deformation remain unresolved; parser/registration success is not gameplay acceptance. No replacement EXE or corrected-car package is claimed.
+
 ## Final weekly release candidate — 21 October 2026
 
 Preserved evaluation artifacts (relative to the workspace, not this Git checkout):
