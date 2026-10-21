@@ -5,8 +5,12 @@ import argparse,json,hashlib,sqlite3,subprocess,os,shutil,re,time
 from contextlib import contextmanager,closing
 
 @contextmanager
-def target_lock(root):
+def target_lock(root,recover_stale=False):
  lock=root/'_forzaport-install.lock'
+ if recover_stale and lock.exists():
+  pid=int(lock.read_text())
+  if process_alive(pid):raise RuntimeError('Another installer still owns the target lock')
+  lock.unlink()
  fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY)
  try:
   os.write(fd,str(os.getpid()).encode('ascii'));os.close(fd);fd=None
@@ -14,6 +18,28 @@ def target_lock(root):
  finally:
   if fd is not None:os.close(fd)
   lock.unlink()
+
+def process_alive(pid):
+ if pid<=0:raise ValueError('Invalid installer lock PID')
+ if os.name=='nt':
+  import ctypes
+  from ctypes import wintypes
+  api=ctypes.WinDLL('kernel32',use_last_error=True)
+  api.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];api.OpenProcess.restype=wintypes.HANDLE
+  api.GetExitCodeProcess.argtypes=[wintypes.HANDLE,ctypes.POINTER(wintypes.DWORD)];api.GetExitCodeProcess.restype=wintypes.BOOL
+  api.CloseHandle.argtypes=[wintypes.HANDLE]
+  handle=api.OpenProcess(0x1000,False,pid)
+  if not handle:
+   # Invalid PID means exited. Access denied/unknown failures must not break a live lock.
+   return ctypes.get_last_error()!=87
+  try:
+   code=wintypes.DWORD()
+   return not api.GetExitCodeProcess(handle,ctypes.byref(code)) or code.value==259
+  finally:api.CloseHandle(handle)
+ try:os.kill(pid,0)
+ except ProcessLookupError:return False
+ except PermissionError:return True
+ return True
 
 def prune_empty(path,stop):
  while path!=stop and path.is_relative_to(stop):
@@ -53,7 +79,7 @@ def main():
  if len(__import__('sys').argv)>1 and __import__('sys').argv[1] in ('install','rollback','recover'):
   argv=__import__('sys').argv
   root=Path(argv[argv.index('--test-root')+1]).resolve()
-  with target_lock(root):return run()
+  with target_lock(root,recover_stale=argv[1]=='recover'):return run()
  return run()
 
 def run():

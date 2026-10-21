@@ -170,4 +170,28 @@ class IncrementalTests(unittest.TestCase):
             removed=installer.remove_strings(later,added[relative]['Data_Car.str']);state=read(removed)
             self.assertEqual(state['values'][hash16('BASE')],'Native');self.assertEqual(state['values'][hash16('LATER')],'Keep later import')
 
+    def test_overlay_appearing_during_prepare_is_not_overwritten(self):
+        p=self.package('CAR_A')
+        def race(*args):
+            overlay=self.mount/delta.DB;overlay.parent.mkdir(parents=True,exist_ok=True);overlay.write_bytes(self.native_bytes)
+        with patch('incremental_install.rebind_scene',side_effect=race),self.assertRaisesRegex(RuntimeError,'changed during staging'):
+            self.install(p)
+        self.assertEqual((self.mount/delta.DB).read_bytes(),self.native_bytes)
+        self.assertFalse((self.root/'_forzaport-incremental.json').exists())
+
+    def test_legacy_source_registry_blocks_duplicate(self):
+        p=self.package('CAR_A');legacy=self.root/'_forzaport-imports.json'
+        legacy.write_text(json.dumps(dict(imports={'SOURCE_CAR_A':dict(carId=11,mediaName='native')})))
+        with self.assertRaisesRegex(ValueError,'previous importer'):self.install(p)
+
+    def test_recovery_can_clear_only_a_dead_installer_lock(self):
+        from install_package import target_lock
+        lock=self.root/'_forzaport-install.lock';lock.write_text('12345')
+        with patch('install_package.process_alive',return_value=True),self.assertRaisesRegex(RuntimeError,'still owns'):
+            with target_lock(self.root,recover_stale=True):pass
+        self.assertTrue(lock.exists())
+        with patch('install_package.process_alive',return_value=False):
+            with target_lock(self.root,recover_stale=True):self.assertTrue(lock.exists())
+        self.assertFalse(lock.exists())
+
 if __name__=='__main__':unittest.main()

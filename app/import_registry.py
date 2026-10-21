@@ -3,6 +3,13 @@ from pathlib import Path
 import json,os
 
 def assert_new_source(root,db,source_media,allow_duplicate=False):
+ if not allow_duplicate:
+  incremental=Path(root)/'_forzaport-incremental.json'
+  if incremental.is_file():
+   for entry in json.loads(incremental.read_text()).get('imports',{}).values():
+    if entry.get('source',{}).get('mediaName','').casefold()==source_media.casefold():
+     row=db.execute('select MediaName from Data_Car where Id=?',(entry['carId'],)).fetchone()
+     if row and row[0]==entry['mediaName']:raise ValueError('Source already installed by incremental Add Car; duplicate refused. Updating an existing import is not implemented.')
  path=Path(root)/'_forzaport-imports.json'
  if allow_duplicate or not path.is_file():return
  registry=json.loads(path.read_text());entry=registry.get('imports',{}).get(source_media)

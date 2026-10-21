@@ -12,7 +12,7 @@ FH6 builds use source database calibration and supported adapters. Factory colou
 
 FH5 builds use an experimental stock shell/cabin path with native donor physics, sound, running gear, cameras and driver clips. No FH5 database is required, but source power, PI and handling are not inferred. Native-compatible material roles and controller bindings are approximations. Known verified donor profiles override name similarity: KITT uses the 1987 third-generation Pontiac, not the more similarly named 1977 car. Unsupported special controllers and pursuit/scanner behavior remain gaps.
 
-Exports contain the sealed package, not source archives, tools or private build logs. They are tied to the database/dependency snapshot used for that build; they are not arbitrary merge patches for another user's differently modded installation. Build again after roster changes when a baseline check fails. Existing exports and build folders are never overwritten.
+New exports contain the sealed converted assets and registration delta, not a full database, source archives, tools or private logs. Add Car rebases the delta onto the recipient database and allocates IDs; native resource/schema checks still apply. Existing exports and build folders are never overwritten. Legacy snapshot exports are refused.
 
 Export/verify/install controls stay disabled until a successful package build. Editing inputs invalidates the previous install target. Failed and inspected-only builds cannot become install targets. Roster remains a secondary preview; bulk conversion is incomplete.
 
@@ -41,7 +41,7 @@ The normal FH6 source-cabin build now converts source wheels dynamically. Histor
 
 Use **Check conversion setup** in Settings before building: it checks .NET 8, the matching helper capabilities, the steering library and texture runtime. **Build car** now invokes dynamic source stock-wheel conversion and supported static-skinned attachment recovery. No private wheel cache is required. Unsupported features and gameplay uncertainty remain in the result report.
 
-**Build multiple ZIPs** queues FH6 archives through the same backend, isolates each output and continues after a failed car. Successful jobs remain available in the results folder. These are independent baseline-specific packages: there is no combined batch install, and installing one changes the target baseline for the others. Do not combine their databases manually. The universal converter remains incomplete; see [current capabilities](CONVERSION_CAPABILITY_MATRIX.md).
+**Build multiple ZIPs** queues FH6 archives through the same backend, isolates each output and continues after a failed car. Successful jobs remain available in the results folder. These are independent incremental packages. Add Car rebases each against the current target; repeated imports preserve previous additions. A combined batch install action is not implemented. The universal converter remains incomplete; see [current capabilities](CONVERSION_CAPABILITY_MATRIX.md).
 
 ## Building the app-only distribution
 

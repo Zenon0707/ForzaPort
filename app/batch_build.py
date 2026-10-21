@@ -1,7 +1,7 @@
 """Bounded sequential build queue using the same FH6 backend as Single car.
 
-Outputs are independent baseline-specific packages, not a merged batch installer.
-No shared database is mutated. The installer refuses stale baselines after an install.
+Outputs are independent incremental packages, not a merged batch installer.
+No shared database is mutated while building; Add Car rebases each package.
 """
 import argparse
 from contextlib import closing
@@ -32,9 +32,9 @@ def run(values, archives, output, execute=worker):
         first = db.execute('SELECT coalesce(max(Id),0)+1 FROM Data_Car').fetchone()[0]
     out.mkdir(parents=True)
     report = dict(schemaVersion=1, status='BUILDING', jobs=[], totalJobs=len(paths), installationReady=False,
-                  limits=['Independent baseline-specific packages; no combined database/install package',
+                  limits=['Independent incremental packages; no combined batch install action',
                           'Car IDs are reserved within this queue; upgrade namespaces are package-local',
-                          'Installing one package changes the baseline: rebuild/rebase remaining packages before installation',
+                          'Add Car allocates recipient IDs and rebases each package automatically at installation',
                           'No installation, game launch or shared database mutation'])
     report_path = out / 'batch-report.json'
     def save():

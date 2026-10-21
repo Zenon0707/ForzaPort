@@ -74,7 +74,7 @@ def summarise_operation(module,returncode,output=None,stdout="",stderr=""):
         rows=["Queue finished; successful outputs preserved. Nothing installed."]
         report=read_report(output/"batch-report.json"); jobs=report.get("jobs",[])
         rows+=[f"Queue: {sum(j.get('status')=='BUILT_RUNTIME_UNPROVEN' for j in jobs)}/{len(jobs)} packages built.",
-               "Independent packages only; no combined batch installer. Installing a package invalidates the other baseline snapshots."]
+               "Independent incremental packages; Add Car rebases each against the current recipient. No combined batch install action."]
         rows += ["Failed: "+Path(j['archive']).name+". "+short(j.get('error','')) for j in jobs if j.get('status')=='FAILED'][:8]
         return "\n".join(rows)
 

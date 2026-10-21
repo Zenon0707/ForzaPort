@@ -35,8 +35,9 @@ Settings are saved locally; they are not automatically discovered on another PC.
 This unsigned preview is not a self-contained converter distribution.
 Unsupported source structures can stop a build. Offline validation does not prove gameplay.
 Factory finishes and audio use documented native approximations; driver/animations remain partial.
-Multiple-ZIP jobs produce independent packages, not a combined roster installer.
-Exported car packages depend on the recipient having the exact build-time baseline.
+Multiple-ZIP jobs produce incremental packages that Add Car can install successively.
+New exports contain a registration delta, never the developer database. Add Car allocates recipient IDs.
+Undo refuses changed/dependent records and requires confirmation the car is unused by saves.
 
 https://github.com/Zenon0707/ForzaPort
 """,encoding='utf-8')
