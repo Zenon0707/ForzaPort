@@ -1,5 +1,7 @@
 # Chat mode handoff and local file map
 
+Current driver preview: `outputs/ForzaPort-Driver-Preview/ForzaPort.exe` (app-only ZIP alongside the folder). It is built from clean source commit `daf4cea` and passes UI/frozen-worker smoke checks. Select `outputs/day77-driver/tool/ModelProbe.dll`; its new driver capability is required. External native runtime dependencies remain separately supplied. No cars were installed by this increment.
+
 Driver development outputs are under `outputs/day77-driver`. The matching prepared helper is `outputs/day77-driver/tool/ModelProbe.dll`, with the separately supplied Granny DLL alongside it. This driver increment is source code/helper staging; older frozen apps do not include the new pass until rebuilt. Four fixture clip stages are offline evidence only, not repairs installed in the live game.
 
 ## Incremental registration implementation — 21 October 2026
