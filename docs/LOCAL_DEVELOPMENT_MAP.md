@@ -16,7 +16,9 @@ Updated 21 October 2026. This page describes Sham's development PC, **not** a po
 
 ## Current implementation checkpoint
 
-`outputs/day75-universal` holds source-wheel, attachment, native-only target and queue regressions. `outputs/ForzaPort-Universal-Implementation/ForzaPort.exe` is the development app (currently predates the latest source changes; rebuild before distribution); select the matching prepared `outputs/day75-universal/tool-final5/ModelProbe.dll` in Settings and use **Check conversion setup**. The earlier app/tool and installed cars are preserved. The normal FH6 source-cabin path now converts source stock wheels dynamically, not through `wheel_recipe_cache`; the cache remains historical ground-truth evidence. Supported skinned parts use explicit static bind-pose approximation. Queue outputs are independent packages, not a merged batch installer. Refer to the capability matrix implementation update for current limitations.
+`outputs/day75-universal` holds source-wheel, attachment, native-only target and queue regressions. `outputs/ForzaPort-Universal-Checkpoint/ForzaPort.exe` is the refreshed development app (built from clean commit `c149bee`); select the matching prepared `outputs/day75-universal/tool-final5/ModelProbe.dll` in Settings and use **Check conversion setup**. The earlier app/tool and installed cars are preserved. The normal FH6 source-cabin path now converts source stock wheels dynamically, not through `wheel_recipe_cache`; the cache remains historical ground-truth evidence. Supported skinned parts use explicit static bind-pose approximation. Queue outputs are independent packages, not a merged batch installer. Refer to the capability matrix implementation update for current limitations.
+
+The app-only ZIP is `outputs/ForzaPort-Universal-Checkpoint.zip`. Startup, frozen `convert_car --version`, executable hash and the eight-entry ZIP allowlist passed. It excludes external converter dependencies and is not a complete public converter bundle. `BUILD.json` identifies the exact source and executable hash.
 
 ## Local paths
 
