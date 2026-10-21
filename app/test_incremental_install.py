@@ -34,6 +34,7 @@ class IncrementalTests(unittest.TestCase):
                 'INSERT INTO Data_Car VALUES(11,"native",7,11,20,123,"native image");')
         self.native_bytes=self.native.read_bytes()
         self.closed=patch('install_package.closed');self.closed.start();self.addCleanup(self.closed.stop)
+        self.runtime=patch('game_runtime.check');self.runtime.start();self.addCleanup(self.runtime.stop)
         self.scene=patch('incremental_install.rebind_scene');self.scene.start();self.addCleanup(self.scene.stop)
 
     def package(self,name,make='native'):

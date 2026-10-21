@@ -164,6 +164,8 @@ def recover(receipt,root):
 
 def run(package,root,mount,mode,tool):
     from install_package import closed,sha,allowed,inside
+    from game_runtime import check as check_game_runtime
+    check_game_runtime(root)
     no_pending(root)
     # Work remains on the target volume, outside game content; original payload is immutable.
     with tempfile.TemporaryDirectory(prefix='_forzaport-stage-',dir=root) as temp:

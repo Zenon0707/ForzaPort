@@ -198,3 +198,7 @@ These are separate from **features never established as complete**: source drive
 - Treat source accuracy, native approximation and donor retention as different outcomes. Check payload provenance, not filenames alone.
 - A fresh-build claim must state whether local recipes and pre-existing target modifications were present. Clean-target reproduction requires its own evidence.
 - Keep [STATUS](STATUS.md) as chronology and [TEST_NOW](TEST_NOW.md) as actionable testing instructions; link here for current capability claims.
+# 22 October runtime dependency checkpoint
+
+See [0.10.1 evaluation](EVALUATION_0101.md). RC1 omitted enforcement of the modified Extra Options media-override runtime used by the working development installation. Setup and Add Car now require its exact supported Azimuth 0.9.10 environment; Settings provides guarded runtime setup/undo. This is automatic dependency integration with 62 focused offline regressions, **not fresh-conversion gameplay acceptance**. Prior manual-car evidence remains distinct. Existing body/wheel runtime regressions are not marked resolved by this environment correction.
+

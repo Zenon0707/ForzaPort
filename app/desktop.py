@@ -30,6 +30,10 @@ class App:
   self.apply_appearance()
   preset=Path(sys.executable).parent/'ForzaPort-setup.json'
   if getattr(sys,'frozen',False) and preset.is_file():self.load_setup(str(preset))
+  if getattr(sys,'frozen',False):
+   from bundle_resources import discover
+   for key,value in discover(sys.executable).items():
+    if not self.buildvars[key].get():self.buildvars[key].set(value)
  def change_appearance(self):
   self.apply_appearance()
   try:self.preferences_path.write_text(json.dumps({'darkMode':self.dark_mode.get()},indent=2),encoding='utf-8')
@@ -111,8 +115,10 @@ class App:
   self.dark_mode=tk.BooleanVar(value=False)
   ttk.Checkbutton(advanced,text='Dark mode',variable=self.dark_mode,command=self.change_appearance).pack(anchor='w',pady=6)
   ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
-  ttk.Label(advanced,text='Python is included. Supply your own supported game files, readable FH6 database, .NET 8, matching prepared ModelProbe helper, Granny DLL and texture runtime. These external conversion dependencies are not bundled.',wraplength=900).pack(anchor='w',pady=4)
+  ttk.Label(advanced,text='Requires Azimuth 0.9.10, .NET 8 and your source resources. Colocated conversion dependencies are detected automatically. Prepare FH2 runtime once before Add Car. Setup checks explain missing files; no game is launched.',wraplength=900).pack(anchor='w',pady=4)
   ttk.Button(advanced,text='Check conversion setup',command=self.check_setup).pack(anchor='w',pady=4)
+  ttk.Button(advanced,text='Prepare FH2 runtime',command=self.prepare_game_runtime).pack(anchor='w',pady=4)
+  ttk.Button(advanced,text='Undo / recover runtime setup',command=self.undo_game_runtime).pack(anchor='w',pady=4)
   ttk.Label(advanced,text='FH6 uses source data where supported. FH5 builds an experimental body/cabin preview with donor physics.',wraplength=900).pack(anchor='w',pady=6)
   for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
   for label,key,kind in [('ModelProbe tool DLL','tool','file'),('Source materials ZIP','materials','file'),('Texture runtime folder','runtime','folder'),('Source thumbnail ZIP (optional)','thumbnails','file')]:self.build_field(advanced,label,key,kind)
@@ -195,7 +201,27 @@ class App:
   def run():
    from resource_preflight import check_setup
    result=check_setup({k:v.get() for k,v in self.buildvars.items()})
-   self.write('Setup ready: game folder, source resources, .NET 8, matching helper, steering library and texture runtime checked. Individual car compatibility is checked during conversion.')
+   self.write('Setup ready: supported Azimuth, media-override runtime, source resources, .NET 8, matching helper, steering library and texture runtime checked. Vehicle rendering/gameplay still requires testing.')
+  self.guard(run)
+ def prepare_game_runtime(self):
+  def run():
+   from game_runtime import bundled_folder,install,supported
+   game=supported(self.buildvars['game'].get())
+   try:payload=bundled_folder()
+   except ValueError:
+    chosen=filedialog.askdirectory(title='Select the supplied Runtime folder')
+    if not chosen:return
+    payload=Path(chosen)
+   if not messagebox.askyesno('Prepare media overrides','Install the verified media-override runtime into '+str(game)+'? Close FH2 first. Existing proxies are never overwritten. A runtime receipt supports undo; no game executable, car or save is changed.'):return
+   result=install(game,payload);self.write(json.dumps(result,indent=2))
+  self.guard(run)
+ def undo_game_runtime(self):
+  def run():
+   from game_runtime import undo
+   chosen=filedialog.askopenfilename(title='Select runtime receipt.json',filetypes=[('Runtime receipt','*.json')])
+   if not chosen:return
+   if not messagebox.askyesno('Undo runtime','Remove the unchanged runtime files recorded in this receipt? Imported cars must be undone first.'):return
+   self.write(json.dumps(undo(self.buildvars['game'].get(),chosen),indent=2))
   self.guard(run)
  def build_request(self):
   from workshop_request import prepare

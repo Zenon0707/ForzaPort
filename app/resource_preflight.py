@@ -63,4 +63,5 @@ def check_setup(values):
         except zipfile.BadZipFile as e:raise ValueError('Source materials must be a readable ZIP') from e
     if not values.get('runtime','').strip():raise ValueError('Choose your separately supplied texture runtime folder containing xg_x.dll and kernelx.dll')
     result=check(values.get('tool',''),values['runtime'])
-    return result|dict(gameRoot=str(root),sourceResourcesChecked=True)
+    from game_runtime import check as check_game_runtime
+    return result|dict(gameRoot=str(root),sourceResourcesChecked=True,gameRuntime=check_game_runtime(root))

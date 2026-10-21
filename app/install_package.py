@@ -122,6 +122,8 @@ def run():
    else:dest.unlink(missing_ok=True)
   (backup/'rollback.json').write_text(json.dumps({'status':'ROLLED_BACK','files':len(m['files'])},indent=2));print('Rolled back; no game launch or save changes');return
  if not a.package:raise ValueError('package required')
+ from game_runtime import check as check_game_runtime
+ check_game_runtime(root)
  package=a.package.resolve();meta=json.loads((package/'package.json').read_text());rows=json.loads((package/'payload.json').read_text());media=meta['newMedia'];cid=meta['newCarId'];targets=set()
  if meta.get('automaticStock') or meta.get('stockUpdates') or meta.get('requiredGeometry'):
   from package_validation import validate
