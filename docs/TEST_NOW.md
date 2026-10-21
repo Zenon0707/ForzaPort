@@ -1,4 +1,6 @@
-# Current test pass — 21 October 2026
+# Current test pass — 22 October 2026
+
+For fresh converter acceptance use Downloads/ForzaPort-0.10.1-Private-Evaluation/App/ForzaPort.exe and the exact supported **Azimuth 0.9.10** environment. Prepare FH2 runtime and Check conversion setup in Settings; the current B-drive 0.9.9 executable is refused. Fresh frozen Porsche conversion/export/isolated import/undo pass offline, but body identity, rim size/motion and gameplay still need user acceptance with the runtime active. No new car was installed into a live game by this checkpoint. The fixture repair table below describes the older C-drive installation, not proof that the new converter passes gameplay.
 
 ## Scope of fixture testing
 
