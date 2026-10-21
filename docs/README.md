@@ -1,9 +1,10 @@
 # Documentation
 
-Start with these current pages. Older investigation notes remain evidence, not instructions to replay every script.
+Start with these current pages. The [conversion capability matrix](CONVERSION_CAPABILITY_MATRIX.md) is the authoritative feature-status reference, separating automatic conversion, installed repairs, recipe dependencies and donor fallbacks. Older investigation notes remain evidence, not instructions to replay every script.
 
 | Need | Read |
 |---|---|
+| What does a fresh conversion actually reproduce? | [Conversion capability matrix](CONVERSION_CAPABILITY_MATRIX.md) |
 | Use the single-car app | [Workshop front end](WORKSHOP_FRONTEND.md) |
 | What is installed and ready to test? | [Current test pass](TEST_NOW.md) |
 | What changed, with evidence? | [Development log](STATUS.md) |
