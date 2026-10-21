@@ -5,11 +5,14 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==5 && args[0]=="--driver-alignment-plan"){DriverAlignmentPass.Plan(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==4 && args[0]=="--validate-driver-clip"){DriverAlignmentPass.Validate(args[1],args[2],args[3]);return 0;}
+if(args.Length==1 && args[0]=="--test-driver-alignment"){DriverAlignmentPass.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-wheel-material-roles"){StockWheelPreview.TestMaterialRoles();return 0;}
 if(args.Length==1 && args[0]=="--test-source-palettes"){SourcePaletteCodec.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-source-visual-part"){SourceVisualGraph.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-owned-references"){NativeSceneClone.TestOwnedReferences();return 0;}
-if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true}));return 0;}
+if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true,driverHipsTranslation=true}));return 0;}
 if(args.Length==4 && args[0]=="--interior-material-delta"){Fh5MaterialRepair.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==1 && args[0]=="--test-surface-semantics"){SurfaceSemantics.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-native-material-lookup"){NativeMaterialLookup.Test();return 0;}

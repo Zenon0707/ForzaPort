@@ -1,5 +1,7 @@
 # Chat mode handoff and local file map
 
+Driver development outputs are under `outputs/day77-driver`. The matching prepared helper is `outputs/day77-driver/tool/ModelProbe.dll`, with the separately supplied Granny DLL alongside it. This driver increment is source code/helper staging; older frozen apps do not include the new pass until rebuilt. Four fixture clip stages are offline evidence only, not repairs installed in the live game.
+
 ## Incremental registration implementation — 21 October 2026
 
 Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.

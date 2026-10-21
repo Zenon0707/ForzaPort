@@ -1,5 +1,9 @@
 # Latest checkpoint — 20 October 2026
 
+## Driver root checkpoint — 21 October 2026
+
+The normal FH6 source-cabin pipeline now translates supported native Hips animation controls to the source `anchor_butt` bone. Four fixture passes each validate 13 clips with unrelated animation bytes preserved. 36 targeted Python regressions and one C# driver self-test pass. Camera movement is not used as driver proof. Native body orientation/scale and limb motion remain; source hand IK and runtime seating fit are unverified. Nothing installed. See the [capability matrix](CONVERSION_CAPABILITY_MATRIX.md) for the precise boundary.
+
 ## Incremental registration implementation — 21 October 2026
 
 Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.

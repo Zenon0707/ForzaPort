@@ -24,6 +24,8 @@ def check(tool, runtime=None, source_cabin=True):
         caps = {}
     if caps.get('schemaVersion') != 1 or not caps.get('automaticParts') or not caps.get('sourceStockWheels'):
         raise ValueError('ModelProbe is too old for this app; select the matching prepared helper')
+    if source_cabin and not caps.get('driverHipsTranslation'):
+        raise ValueError('ModelProbe is too old for source driver retargeting; select the matching prepared helper')
     if source_cabin and not tool.with_name('granny2_x64.dll').is_file():
         raise ValueError('Source steering requires granny2_x64.dll beside the prepared ModelProbe DLL')
     if runtime is not None:

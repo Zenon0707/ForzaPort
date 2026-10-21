@@ -177,6 +177,8 @@ def build(a):
   for path in finish.rglob('*.modelbin'):
    target=own/path.relative_to(finish);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
   profile['cockpitDetail']=cockpit_stage(package/'files/mediapc/cars'/a.media_name.lower(),out/'cockpit-detail',tool)
+  from driver_alignment import stage as driver_stage
+  profile['driverAlignment']=driver_stage(a.source_zip,native,own,out/'driver-alignment',tool)
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media']);meta['cockpitDetail']=profile['cockpitDetail'];meta['cabinFinishes']=profile['cabinFinishes']
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
@@ -189,7 +191,7 @@ def build(a):
   profile['categoryTranslation']=adapt_category(source,target,car['Id'],meta['newCarId'],source_locale,mount/'media/stripped/stringtables/EN.zip')
  meta['categoryTranslation']=profile['categoryTranslation']
  (out/'category-report.json').write_text(json.dumps(profile['categoryTranslation'],indent=2),encoding='utf-8')
- meta['driverPlacement']=driver_report(package/'files/mediapc/cars'/a.media_name.lower(),native,profile.get('cabinLocators',{}))
+ meta['driverPlacement']=driver_report(package/'files/mediapc/cars'/a.media_name.lower(),native,profile.get('cabinLocators',{}),profile.get('driverAlignment'))
  profile['driverPlacement']=meta['driverPlacement'];meta['conversionContractVersion']=1
  (out/'driver-placement-report.json').write_text(json.dumps(meta['driverPlacement'],indent=2),encoding='utf-8')
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')

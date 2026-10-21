@@ -42,7 +42,9 @@ def coverage(profile,meta):
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('steeringAnimation',{}).get('status')=='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN':mark('animations','Native steering at source pivot; independent source controllers/driver IK unresolved','PARTIAL')
-    if profile.get('cabinLocators',{}).get('status')=='STAGED_SOURCE_CABIN_LOCATORS_RUNTIME_UNPROVEN':
+    if profile.get('driverAlignment',{}).get('status')=='SOURCE_HIPS_RETARGETED_RUNTIME_UNPROVEN':
+        mark('driver',dict(strategy='Source anchor_butt to native Hips controls; cameras unchanged',limits=profile['driverAlignment'].get('limitations',[])),'PARTIAL')
+    if report['driver']['status']=='UNIMPLEMENTED' and profile.get('cabinLocators',{}).get('status')=='STAGED_SOURCE_CABIN_LOCATORS_RUNTIME_UNPROVEN':
         report['driver']['evidence']='Source camera/interaction anchors staged; driver Hips and hand clips remain donor-derived'
     for feature in ('driver','mirrors','visualUpgrades','animations','displays'):
         if report[feature]['status']!='UNIMPLEMENTED':continue

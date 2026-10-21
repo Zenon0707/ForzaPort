@@ -8,7 +8,7 @@ from visual_upgrade_plan import TABLES
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def driver_report(own,native,locators):
+def driver_report(own,native,locators,retarget=None):
     own=Path(own)
     with zipfile.ZipFile(native) as archive:
         names={n.lower():n for n in archive.namelist()}
@@ -18,6 +18,8 @@ def driver_report(own,native,locators):
             if '/drivers/' not in '/'+rel.lower():continue
             name=names.get(rel.lower());data=archive.read(name) if name else None
             clips.append(dict(path=rel,sha256=sha(p),donorExact=data is not None and p.read_bytes()==data))
+    if retarget and retarget.get('status')=='SOURCE_HIPS_RETARGETED_RUNTIME_UNPROVEN':
+        return dict(status=retarget['status'],aligned=False,sourceAccurate=False,runtimeVerified=False,rootRetargeted=True,clips=clips,retarget=retarget,reason='Source seat-root translation implemented; native pose retained, hands/runtime fit unverified')
     return dict(status='DONOR_RETAINED_UNALIGNED',aligned=False,sourceAccurate=False,runtimeVerified=False,
                 clips=clips,sourceAnchors=locators.get('locators',[]),
                 reason='Camera/steering anchors do not retarget Hips, driver side, reach or hand clips; no source driver-pose adapter exists yet')
@@ -27,10 +29,16 @@ def audit(meta,db,own):
     if meta.get('conversionContractVersion')!=1:return
     own=Path(own);cid=meta['newCarId'];audit_category(db,meta['categoryTranslation'],cid)
     driver=meta['driverPlacement']
-    if driver.get('aligned') or driver.get('sourceAccurate') or driver.get('status')!='DONOR_RETAINED_UNALIGNED':
-        raise ValueError('Driver alignment claimed without an implemented source-pose adapter')
-    if meta.get('conversionCoverage',{}).get('features',{}).get('driver',{}).get('status')!='UNIMPLEMENTED':
-        raise ValueError('Unaligned driver must remain UNIMPLEMENTED in coverage')
+    if driver.get('status')=='SOURCE_HIPS_RETARGETED_RUNTIME_UNPROVEN':
+        from driver_alignment import audit as audit_driver
+        audit_driver(driver['retarget'],own)
+        if driver.get('aligned') or driver.get('sourceAccurate') or driver.get('runtimeVerified'):raise ValueError('Driver runtime/source-pose fidelity is unverified')
+        if meta.get('conversionCoverage',{}).get('features',{}).get('driver',{}).get('status')!='PARTIAL':raise ValueError('Retargeted root must remain partial driver coverage')
+    else:
+        if driver.get('aligned') or driver.get('sourceAccurate') or driver.get('status')!='DONOR_RETAINED_UNALIGNED':
+            raise ValueError('Driver alignment claimed without an implemented source-pose adapter')
+        if meta.get('conversionCoverage',{}).get('features',{}).get('driver',{}).get('status')!='UNIMPLEMENTED':
+            raise ValueError('Unaligned driver must remain UNIMPLEMENTED in coverage')
     actual_clips={p.relative_to(own).as_posix() for p in own.rglob('*.gr2') if '/drivers/' in '/'+p.relative_to(own).as_posix().lower()}
     if actual_clips!={r['path'] for r in driver['clips']}:raise ValueError('Driver clip inventory differs from alignment evidence')
     for clip in driver['clips']:

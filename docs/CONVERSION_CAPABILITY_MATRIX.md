@@ -1,5 +1,18 @@
 # Conversion capability matrix
 
+## Driver-root implementation checkpoint — 21 October 2026
+
+Automatic source-cabin builds now invoke `driver_alignment.stage` / `DriverAlignmentPass.Plan`. The pass uses the explicit source `anchor_butt` world transform and a compatible native idle `Hips` reference. It translates native Hips position controls in every supported clip; it does not move cameras as a substitute. Native float3 position curves and reviewed D3 packed curves with explicit float3 `ControlOffsets` are supported. Packed knots/scales/control payloads are preserved: translating the vector offset translates the complete curve without resampling.
+
+| Feature | Implementation / fresh-pipeline invocation | Offline evidence | Limits / gameplay |
+| --- | --- | --- | --- |
+| Driver root | Automatic, source-anchor driven; `convert_car.build` invokes `driver_alignment.stage` before archive finalisation | GR GT, Porsche, Audi and Yaris fixture passes each rewrote/re-read 13 native clips. Section bytes outside typed Hips ranges are byte-exact; root, orientation, limb tracks, timing and native steering are preserved. 36 targeted Python tests and the C# driver self-test pass. | `PARTIAL`, `SOURCE_HIPS_RETARGETED_RUNTIME_UNPROVEN`. No installed car changed. Physical seating/posture has not been confirmed in-game. Native pelvis orientation and body scale retained; only identity-oriented, unit-scale source seat frames are accepted. Yaris's separate engine-family blocker remains. |
+| Hands / steering | Existing steering pass remains active; driver retarget preserves native arm/hand/steering curves and records source hand anchors | Untouched animation section bytes and re-read semantics checked | Source hand IK is explicitly unsupported. Moving Hips is not proof of correct hand reach. |
+| Other animations | No new door/bonnet/boot/wiper/pop-up/aero conversion claimed by this checkpoint | Existing behaviour preserved | Source controller adaptation remains a later increment; unsupported layouts are reported. |
+
+All candidate clip conversions are validated in staging before car clips are replaced. Missing source seat/steering anchors, active native root placement, unsupported position codecs and excessive/nonfinite translations are rejected explicitly. Required native idle and steering clips must both be supported; otherwise the pass leaves the staged car's driver clips unchanged and reports unsupported. The app requires the matching helper capability `driverHipsTranslation`; old helpers fail setup before an expensive build. `conversion_contracts.audit` verifies retargeted clip hashes and retains partial driver coverage, rather than accepting camera-only or full-pose claims. Local evidence: `outputs/day77-driver`. No full fresh vehicle build or gameplay test was run for this increment.
+
+
 ## Incremental registration implementation — 21 October 2026
 
 Normal new-car packages now use recipient-side additive deltas. Add Car rebases against the current recipient DB; shared strings and scene/upgrade IDs are rebound, and guarded row-level undo preserves later imports. Legacy repair snapshots remain exact-baseline operations. See [implementation and limits](INCREMENTAL_IMPORT.md). This supersedes older snapshot-only export/queue descriptions below. No live installation was changed.
