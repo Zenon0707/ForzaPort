@@ -27,3 +27,23 @@ class PreflightTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'Texture runtime'):check(tool,tmp)
                 for n in ('kernelx.dll','xg_x.dll'):(Path(tmp)/n).write_bytes(b'fixture')
                 self.assertEqual(check(tool,tmp)['status'],'LOCAL_RESOURCES_READY')
+
+    def test_first_run_reports_missing_paths_before_tool_execution(self):
+        from resource_preflight import check_setup
+        with patch('resource_preflight.run_process') as run:
+            with self.assertRaisesRegex(ValueError,'game folder'):check_setup({})
+            run.assert_not_called()
+
+    def test_first_run_rejects_unreadable_source_and_checks_native_schema(self):
+        from resource_preflight import check_setup
+        from roster_plan import MOUNT
+        import sqlite3
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);native=root/MOUNT/'media/stripped/gamedbRC.slt';native.parent.mkdir(parents=True);(root/'azimuth.exe').write_bytes(b'fixture')
+            with closing(sqlite3.connect(native)) as db:db.execute('CREATE TABLE Data_Car(Id INT,MediaName TEXT,Year INT)')
+            source=root/'bad.sqlite';source.write_bytes(b'encrypted')
+            with self.assertRaisesRegex(ValueError,'decryption'):check_setup(dict(game=str(root),database=str(source)))
+            source.unlink()
+            with closing(sqlite3.connect(source)) as db:db.execute('CREATE TABLE Data_Car(Id INT,MediaName TEXT)')
+            with self.assertRaisesRegex(ValueError,'Materials.zip'):check_setup(dict(game=str(root),database=str(source)))

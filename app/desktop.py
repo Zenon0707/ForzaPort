@@ -111,6 +111,7 @@ class App:
   self.dark_mode=tk.BooleanVar(value=False)
   ttk.Checkbutton(advanced,text='Dark mode',variable=self.dark_mode,command=self.change_appearance).pack(anchor='w',pady=6)
   ttk.Label(advanced,text='Set these once, then save your setup.',font=('Segoe UI',13,'bold')).pack(anchor='w',pady=8)
+  ttk.Label(advanced,text='Python is included. Supply your own supported game files, readable FH6 database, .NET 8, matching prepared ModelProbe helper, Granny DLL and texture runtime. These external conversion dependencies are not bundled.',wraplength=900).pack(anchor='w',pady=4)
   ttk.Button(advanced,text='Check conversion setup',command=self.check_setup).pack(anchor='w',pady=4)
   ttk.Label(advanced,text='FH6 uses source data where supported. FH5 builds an experimental body/cabin preview with donor physics.',wraplength=900).pack(anchor='w',pady=6)
   for label,key,kind in [('FH2 game folder','game','folder'),('Readable source database','database','file'),('New car identity (advanced)','media',None),('New build folder','output','new')]:self.build_field(advanced,label,key,kind)
@@ -192,9 +193,9 @@ class App:
   except Exception as e:self.write('Choose a valid FH2 folder to list donors: '+str(e))
  def check_setup(self):
   def run():
-   from resource_preflight import check
-   result=check(self.buildvars['tool'].get(),self.buildvars['runtime'].get())
-   self.write('Setup ready: .NET 8, matching converter, steering library and texture runtime checked. Source compatibility is checked during conversion.')
+   from resource_preflight import check_setup
+   result=check_setup({k:v.get() for k,v in self.buildvars.items()})
+   self.write('Setup ready: game folder, source resources, .NET 8, matching helper, steering library and texture runtime checked. Individual car compatibility is checked during conversion.')
   self.guard(run)
  def build_request(self):
   from workshop_request import prepare

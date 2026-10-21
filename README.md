@@ -8,6 +8,8 @@
 
 <p align="center"><a href="docs/WORKSHOP_FRONTEND.md">App guide</a> · <a href="docs/TEST_NOW.md">Testing</a> · <a href="docs/STATUS.md">Development log</a> · <a href="CREDITS.md">Credits & dependencies</a></p>
 
+Evaluation candidate: [0.10.0-rc1 setup, reproducible build and public-release blockers](docs/RELEASE_CANDIDATE.md). The app-only ZIP requires external conversion dependencies; it is not public-release-cleared.
+
 ## What is ForzaPort?
 
 ForzaPort is building a one-click, general-purpose **FH6 → FH2 vehicle converter and importer**, with eventual batch support for the entire FH6 roster. The tool is the product; individual cars are conversion outputs and regression fixtures. The current implementation is experimental and incomplete. Choose a source car, build it in staging, review the result, then export or install separately.

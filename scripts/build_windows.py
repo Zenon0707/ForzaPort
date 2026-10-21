@@ -8,7 +8,11 @@ command=[sys.executable,'-m','PyInstaller','--onefile','--noconfirm','--windowed
 for module in modules:command+=['--hidden-import',module]
 for data in (root/'app').glob('*.json'):command+=['--add-data',str(data)+__import__('os').pathsep+'.']
 if (root/'app/profiles').is_dir():command+=['--add-data',str(root/'app/profiles')+__import__('os').pathsep+'profiles']
-subprocess.run([*command,str(root/'app/desktop.py')],check=True)
+# Keep unrelated SDK/game/agent runtime DLL directories out of dependency discovery.
+import os
+build_env=os.environ.copy();win=Path(os.environ.get('SystemRoot','C:/Windows'))
+build_env['PATH']=os.pathsep.join(map(str,[Path(sys.base_prefix),Path(sys.base_prefix)/'DLLs',Path(sys.prefix)/'Scripts',win/'System32',win]))
+subprocess.run([*command,str(root/'app/desktop.py')],check=True,env=build_env)
 
 # Ship the notices with the exact executable build.
 import shutil,importlib.metadata
@@ -19,7 +23,9 @@ dist=importlib.metadata.distribution('pyinstaller')
 notice=next(f for f in dist.files if str(f).endswith('licenses/COPYING.txt'))
 shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
-(out/'README.txt').write_text("""ForzaPort development preview
+shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
+shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
+(out/'README.txt').write_text("""ForzaPort 0.10.0-rc1 - app-only evaluation candidate
 
 Double-click ForzaPort.exe. Python is included.
 
@@ -32,7 +38,8 @@ First use:
 
 No source game assets, ModelProbe/vendor libraries or private setup files are bundled.
 Settings are saved locally; they are not automatically discovered on another PC.
-This unsigned preview is not a self-contained converter distribution.
+This unsigned evaluation candidate is not a self-contained/public-cleared converter distribution.
+Read RELEASE_CANDIDATE.md for prerequisites, build steps, test evidence and release blockers.
 Unsupported source structures can stop a build. Offline validation does not prove gameplay.
 Factory finishes and audio use documented native approximations; driver/animations remain partial.
 Multiple-ZIP jobs produce incremental packages that Add Car can install successively.
@@ -46,6 +53,23 @@ https://github.com/Zenon0707/ForzaPort
 import hashlib,json,zipfile
 revision=subprocess.run(['git','rev-parse','HEAD'],cwd=root,capture_output=True,text=True,check=True).stdout.strip()
 dirty=bool(subprocess.run(['git','status','--porcelain'],cwd=root,capture_output=True,text=True,check=True).stdout.strip())
+# Audit native dependencies selected by PyInstaller and publish path-free provenance.
+import ast
+analysis=ast.literal_eval((Path(a.work).resolve()/'ForzaPort/Analysis-00.toc').read_text(encoding='utf-8'))
+base=Path(sys.base_prefix).resolve();native_files=[]
+def inspect(value):
+    if isinstance(value,(list,tuple)):
+        if len(value)==3 and isinstance(value[0],str) and isinstance(value[1],str) and value[2] in ('BINARY','EXTENSION'):
+            source=Path(value[1]).resolve()
+            if not source.is_relative_to(base):raise ValueError('Unapproved native binary origin: '+value[0]+'; use a clean official CPython build environment')
+            native_files.append(dict(name=value[0],sha256=hashlib.sha256(source.read_bytes()).hexdigest(),origin='CPython build installation; see accompanying notices'))
+        else:
+            for child in value:inspect(child)
+inspect(analysis)
+(out/'DEPENDENCIES.json').write_text(json.dumps(dict(pythonVersion=sys.version.split()[0],pyinstallerVersion=importlib.metadata.version('pyinstaller'),
+    buildRequirements='scripts/requirements-build.txt',bundledNativeFiles=native_files,
+    external=['.NET 8 x64 runtime','Complete matching prepared ModelProbe helper folder','granny2_x64.dll','Texture runtime xg_x.dll and kernelx.dll','User-owned game files and readable source database'],
+    publicReleaseCleared=False,reason='Original-code license, helper provenance/redistribution and clean-machine/gameplay verification remain open'),indent=2),encoding='utf-8')
 (out/'BUILD.json').write_text(json.dumps(dict(sourceRevision=revision,workingTreeModified=dirty,
     executableSha256=hashlib.sha256((out/'ForzaPort.exe').read_bytes()).hexdigest(),
     scope='Development app only; conversion dependencies separately supplied'),indent=2),encoding='utf-8')
@@ -53,8 +77,8 @@ if a.zip:
     archive=out.with_suffix('.zip')
     if archive.exists():raise FileExistsError('Archive already exists: '+str(archive))
     # Explicit allowlist prevents developer setup/preferences/logs entering a release.
-    files=[out/n for n in ('ForzaPort.exe','README.txt','CREDITS.md','BUILD.json')]
-    files+=sorted(licenses.glob('*.txt'))
+    files=[out/n for n in ('ForzaPort.exe','README.txt','CREDITS.md','BUILD.json','DEPENDENCIES.json','RELEASE_CANDIDATE.md')]
+    files+=sorted(p for p in licenses.iterdir() if p.is_file())
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for file in files:z.write(file,file.relative_to(out))
     print('App-only ZIP: '+str(archive))
