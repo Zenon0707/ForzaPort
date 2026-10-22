@@ -85,13 +85,21 @@ def stage(source,native,own,output,tool):
             continue
         evidence=patch_clip(clip,plan,dll,output/'clips'/relative,tool);p=json.loads(plan.read_text())
         report['clips'].append(dict(path=relative,**evidence));report.update(sourceAnchor=p['sourceAnchor'],sourcePosition=p['sourcePosition'],sourceSteering=p['sourceSteering'],nativeReference=p['nativeReference'],translation=p['translation'],sourceHandAnchors=p['sourceHandAnchors'])
-    # Both idle and steering motion must be translated before enabling the pass.
+    # A pose left at the donor origin can make the driver jump during shifting.
+    # Publish only a complete native driver clip set, including optional gestures.
     required={'idle.gr2','leftrightturn.gr2'};converted={Path(r['path']).name.casefold() for r in report['clips']}
-    if not required<=converted:
-        report['reason']='Required idle/steering Hips curves cannot be retargeted; no staged car clips replaced'
+    report['clipInventory']=[p.relative_to(own).as_posix() for p in clips]
+    if not required<=converted or report['unsupported'] or len(report['clips'])!=len(clips):
+        report['reason']='Complete driver clip set cannot be retargeted; native pose set retained without partial replacement'
         report['clips']=[]
     else:
-        for row in report['clips']:shutil.copy2(output/'clips'/row['path'],own/row['path'])
+        originals={row['path']:(own/row['path']).read_bytes() for row in report['clips']}
+        try:
+            for row in report['clips']:shutil.copy2(output/'clips'/row['path'],own/row['path'])
+        except BaseException:
+            for relative,data in originals.items():(own/relative).write_bytes(data)
+            raise
+        report['completeNativeClipSetRetargeted']=True
         report.update(status=STATUS,rootRetargeted=True,handInteraction=dict(status='UNSUPPORTED_IK_RETARGET',nativeSteeringPreserved=True,reason='Limb and steering rotation curves preserved; source hand endpoints are evidence, not solved IK'))
     (output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf-8');return report
 
@@ -103,6 +111,7 @@ def audit(report,own):
     import math
     if len(before)!=3 or len(after)!=3 or len(delta)!=3 or not all(math.isfinite(v) for v in before+after+delta) or any(abs(b+d-a)>1e-5 for b,d,a in zip(before,delta,after)):raise ValueError('Driver root translation proof differs')
     if not {'idle.gr2','leftrightturn.gr2'}<={Path(r['path']).name.casefold() for r in report['clips']}:raise ValueError('Required driver animation evidence missing')
+    if 'clipInventory' in report and (not report.get('completeNativeClipSetRetargeted') or report.get('unsupported') or set(report['clipInventory'])!={r['path'] for r in report['clips']}):raise ValueError('Incomplete driver animation set')
     for row in report['clips']:
         path=Path(row['path'])
         if path.is_absolute() or '..' in path.parts or not (own/path).resolve().is_relative_to(own.resolve()):raise ValueError('Unsafe driver evidence path')

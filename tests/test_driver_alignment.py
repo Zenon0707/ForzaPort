@@ -36,6 +36,41 @@ class DriverTests(unittest.TestCase):
             result=stage(root/'source.zip',root/'native.zip',own,root/'result',root/'tool')
             self.assertEqual(result['status'],'UNSUPPORTED_DRIVER_LAYOUT');self.assertEqual(marker.read_text(),'camera is not a seat');self.assertFalse(result['rootRetargeted'])
 
+    def test_optional_unsupported_pose_prevents_partial_driver_publication(self):
+        import zipfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);own=root/'car';drivers=own/'scene/Drivers/default';drivers.mkdir(parents=True)
+            names=['idle.gr2','leftRightTurn.gr2','shift.gr2']
+            for name in names:(drivers/name).write_bytes(name.encode())
+            native=root/'native.zip'
+            with zipfile.ZipFile(native,'w') as z:
+                for name in names:z.writestr('scene/Drivers/default/'+name,name.encode())
+            tool=root/'ModelProbe.dll';tool.with_name('granny2_x64.dll').write_bytes(b'fixture')
+            def run(args,**kwargs):
+                if Path(args[-2]).name=='shift.gr2':return SimpleNamespace(returncode=1,stderr='Unsupported gesture curve',stdout='')
+                Path(args[-1]).write_text(json.dumps(dict(sourceAnchor='anchor_butt',sourcePosition=[0,0,0],sourceSteering=[0,1,0],nativeReference=[0,0,0],translation=[0,0,0],sourceHandAnchors=[])))
+                return SimpleNamespace(returncode=0,stderr='',stdout='')
+            def patcher(source,plan,dll,destination,helper):
+                destination.parent.mkdir(parents=True,exist_ok=True);destination.write_bytes(b'retargeted')
+                return dict(unrelatedTracksPreserved=True)
+            with patch('driver_alignment.run_process',side_effect=run),patch('driver_alignment.patch_clip',side_effect=patcher):
+                result=stage(root/'source.zip',native,own,root/'result',tool)
+            self.assertFalse(result['rootRetargeted']);self.assertEqual(result['clips'],[])
+            self.assertEqual(len(result['unsupported']),1)
+            for name in names:self.assertEqual((drivers/name).read_bytes(),name.encode())
+
+    def test_complete_inventory_is_required_by_audit(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);paths=[]
+            for name in ('idle.gr2','leftRightTurn.gr2','shift.gr2'):
+                p=root/'scene/Drivers/default'/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(name.encode());paths.append(p)
+            report=dict(status=STATUS,rootRetargeted=True,aligned=False,sourceAccurate=False,runtimeVerified=False,sourceAnchor='anchor_butt',nativeReference=[0,0,0],sourcePosition=[1,0,0],translation=[1,0,0],completeNativeClipSetRetargeted=True,unsupported=[],clipInventory=[p.relative_to(root).as_posix() for p in paths],clips=[dict(path=p.relative_to(root).as_posix(),outputSHA256=hashlib.sha256(p.read_bytes()).hexdigest(),unrelatedTracksPreserved=True) for p in paths])
+            audit(report,root)
+            report['clips'].pop()
+            with self.assertRaisesRegex(ValueError,'Incomplete driver'):audit(report,root)
+
     def test_root_conversion_is_partial_not_full_driver_or_hand_success(self):
         report=dict(status=STATUS,limitations=['native limb pose retained'])
         r=coverage(dict(driverAlignment=report),dict(newCarId=2,newMedia='OWN'))
