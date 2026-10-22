@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.9-evaluation'
+VERSION='0.10.10-evaluation'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -208,6 +208,9 @@ def build(a):
  (out/'driver-placement-report.json').write_text(json.dumps(meta['driverPlacement'],indent=2),encoding='utf-8')
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
  if a.rigid_shell:
+  from surface_mapping import stage as stage_surfaces
+  profile['surfaceMapping']=stage_surfaces(a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),out/'surface-mapping',tool)
+  meta['surfaceMapping']=profile['surfaceMapping']
   from ambient_occlusion import stage as stage_ao
   profile['ambientOcclusion']=stage_ao(a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),out/'ambient-occlusion',tool,a.texture_runtime)
   meta['ambientOcclusion']=profile['ambientOcclusion']

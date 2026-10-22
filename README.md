@@ -1,4 +1,4 @@
-# ForzaPort 0.10.9
+# ForzaPort 0.10.10
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.9-Test/
+ForzaPort0.10.10-Test/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -71,3 +71,11 @@ Undo-result receipts are explicitly refused with instructions to select a conver
 New manufacturer registration uses the discovered source-game locale and logo archive root, independently of bundled Materials.zip placement. AO conversion supports BC7 alpha plus direct BC4/R8 scalar tiling without recompression. Recognized unsupported formats are reported per texture; malformed data still fails validation.
 
 Vinyl mask conversion does not yet prove model UV sampling. Glass vinyl and dedicated source dirt mapping remain unsupported; conversion coverage reports dirt separately.
+
+## 0.10.10 surface mapping evaluation
+
+Source model conversion now restores source TEXCOORD0–4 and per-mesh UV transforms, including UV4 previously removed by the wire converter. Every referenced UV sample is checked again after serialization. Independent auxiliary-buffer copies protect position, index and normal data; conflicting/unrepresentable UV layouts fail explicitly.
+
+The final scene pass restores supported source dirt/splatter participation on converted stock/kit models. The earlier scene reconstruction defaulted those fields to off. Native-only geometry and kit IDs are preserved. Source exclusions remain off; unknown masks are reported.
+
+Reconvert original source ZIPs to apply these repairs. Test body vinyl orientation/seams, upgraded panels and off-road dirt buildup. Glass vinyl remains withheld and native dirt-shader appearance is an approximation; offline UV parity does not establish rendered fidelity.

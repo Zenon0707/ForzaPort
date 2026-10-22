@@ -5,6 +5,7 @@ from pathlib import Path
 from json_digest import summarise,short
 
 PROGRESS_REPORTS={
+    "surface-mapping/report.json":"Source dirt/splatter participation report available",
     "ambient-occlusion/report.json":"Source AO adaptation report available",
     "pi-report.json":"Source/catalogue PI provenance available; owned PI unmeasured",
     "source-stock-report.json":"Stock physics report available",

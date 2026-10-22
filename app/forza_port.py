@@ -161,7 +161,7 @@ def main():
                 if ver.returncode==0 and verification.exists():
                     rec['status']='GEOMETRY_VERIFIED';rec['geometry']=json.loads(verification.read_text())
                     probe=json.loads((dest/'probe-report.json').read_text(encoding='utf-8'))
-                    rec['conversion']=dict(strategy='STATIC_BIND_POSE_APPROXIMATION' if probe.get('skinPreview') else 'RIGID_SOURCE',skin=probe.get('skinPreview'),materials=probe['materials'],sourceDrawCount=probe['sourceDrawCount'],outputDrawCount=probe['outputDrawCount'])
+                    rec['conversion']=dict(strategy='STATIC_BIND_POSE_APPROXIMATION' if probe.get('skinPreview') else 'RIGID_SOURCE',skin=probe.get('skinPreview'),materials=probe['materials'],uvMapping=probe.get('uvMapping'),sourceDrawCount=probe['sourceDrawCount'],outputDrawCount=probe['outputDrawCount'])
                     if probe['sourceDrawCount']!=probe['outputDrawCount']:raise ValueError('Source mesh completeness failed')
                 else:rec['status']='GEOMETRY_FAILED'
             else:rec['status']='CONVERSION_FAILED'
