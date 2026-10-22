@@ -211,6 +211,7 @@ def build(a):
   from ambient_occlusion import stage as stage_ao
   profile['ambientOcclusion']=stage_ao(a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),out/'ambient-occlusion',tool,a.texture_runtime)
   meta['ambientOcclusion']=profile['ambientOcclusion']
+  (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'

@@ -11,8 +11,11 @@ def stage(source, own, output, tool, runtime):
     candidates = [Path(runtime)/'xg.dll', tool.parent/'xg.dll']
     dll = next((p for p in candidates if p.is_file()), None)
     if dll is None:
-        return dict(status='UNSUPPORTED_AO_DEPENDENCY', bindings=[], textures=[],
-                    limitations=['Supply native Xbox One PC xg.dll in TextureRuntime; Azimuth adapter xg.dll is not compatible. AO was not adapted.'])
+        report = dict(status='UNSUPPORTED_AO_DEPENDENCY', bindings=[], textures=[],
+                      limitations=['Supply native Xbox One PC xg.dll in TextureRuntime; Azimuth adapter xg.dll is not compatible. AO was not adapted.'])
+        output.mkdir(parents=True, exist_ok=False)
+        (output/'report.json').write_text(json.dumps(report, indent=2))
+        return report
     caps = json.loads(run_process(['dotnet', str(tool), '--conversion-capabilities'],
                                  capture_output=True, text=True, check=True).stdout)
     if not caps.get('sourceAoAlpha'):
