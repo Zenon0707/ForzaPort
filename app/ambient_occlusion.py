@@ -22,7 +22,8 @@ def stage(source, own, output, tool, runtime):
         raise ValueError('Source AO requires the matching updated ModelProbe helper')
     run_process(['dotnet', str(tool), '--stage-source-ao', str(source), str(own), str(output)], check=True)
     plan = json.loads((output/'plan.json').read_text())
-    from rock_ao import convert, load_xg
+    from ao_texture import convert
+    from rock_ao import load_xg
     native = load_xg(dll)
     rows = []
     for job in plan['textures']:
@@ -40,9 +41,9 @@ def stage(source, own, output, tool, runtime):
         shutil.copy2(output/'converted'/job['target'], target)
     if rows:
         scene = Path(plan['scene']); shutil.copy2(scene, own/scene.name)
-    report = dict(status='SOURCE_AO_ALPHA_STAGED_RUNTIME_UNPROVEN' if rows else 'NO_SUPPORTED_SOURCE_AO',
+    report = dict(status='SOURCE_AO_STAGED_RUNTIME_UNPROVEN' if rows else 'NO_SUPPORTED_SOURCE_AO',
                   textures=rows, bindings=plan['bindings'], unsupported=plan['unsupported'],
-                  limitations=['Existing BC7 alpha adapted to R8; no AO rebake or bent-normal shader port.',
+                  limitations=['BC7 alpha adapted to R8; existing BC4/R8 scalar AO retained without recompression. No AO rebake or bent-normal shader port.',
                                'Emitted textures pass native tiling roundtrip verification; UV sampling, shader appearance and kit transitions require gameplay testing.',
                                'Conditional AO selectors and unavailable external/library maps remain unsupported.'])
     (output/'report.json').write_text(json.dumps(report, indent=2))

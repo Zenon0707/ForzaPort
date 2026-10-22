@@ -1,4 +1,4 @@
-# ForzaPort 0.10.8
+# ForzaPort 0.10.9
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.8-Test/
+ForzaPort0.10.9-Test/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -65,3 +65,9 @@ Catalogue PI translation now preserves valid source display PI against native di
 Donor selection ranks explicitly declared Mojo events/gauges against available native clips, and projector-side compatibility. Reports distinguish matched clip declarations from actual retargeting. Missing/conditional visible lamp channels, animation pivots and source clip conversion remain open. No speculative lamp-state remaps were added.
 
 Undo-result receipts are explicitly refused with instructions to select a converted ZIP for reinstalling; they are not passed to legacy rollback. Existing backup and hash guards remain intact. AO remains awaiting user gameplay acceptance.
+
+## 0.10.9 evaluation changes
+
+New manufacturer registration uses the discovered source-game locale and logo archive root, independently of bundled Materials.zip placement. AO conversion supports BC7 alpha plus direct BC4/R8 scalar tiling without recompression. Recognized unsupported formats are reported per texture; malformed data still fails validation.
+
+Vinyl mask conversion does not yet prove model UV sampling. Glass vinyl and dedicated source dirt mapping remain unsupported; conversion coverage reports dirt separately.

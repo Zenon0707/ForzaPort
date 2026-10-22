@@ -1,5 +1,5 @@
 """One supported-build recipe and explicit per-feature evidence; never implies runtime parity."""
-FEATURES=('registration','name','autoshow','category','geometry','wheels','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','thumbnails','audio','animations','displays')
+FEATURES=('registration','name','autoshow','category','geometry','wheels','materials','interior','powertrain','handling','pi','driver','mirrors','lights','mechanicalUpgrades','visualUpgrades','factoryColours','vinylMasks','dirtMapping','thumbnails','audio','animations','displays')
 
 def configure(args):
     if not getattr(args,'all_supported',False):return args
@@ -39,6 +39,7 @@ def coverage(profile,meta):
     if profile.get('projectorColour'):
         if profile['projectorColour'].get('status')=='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH':mark('lights','Native projected beams retained; source RGB and visible lamp mappings unverified','APPROXIMATION')
         else:mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
+    report['dirtMapping']['evidence']='No dedicated source dirt shader/UV adaptation; native material defaults are not source dirt fidelity'
     if profile.get('automaticLivery'):mark('vinylMasks',profile['automaticLivery'],'APPROXIMATION' if profile['automaticLivery']['status']=='ADAPTED_WITH_EMPTY_SOURCE_MASK_APPROXIMATION' else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')
     if profile.get('sourceVisualUpgrades'):mark('visualUpgrades','sourceVisualUpgrades','PARTIAL' if profile['sourceVisualUpgrades'].get('unsupportedSourceGraphTypes') else 'STAGED_RUNTIME_UNPROVEN')

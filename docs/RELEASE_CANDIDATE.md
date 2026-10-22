@@ -1,6 +1,6 @@
 # Evaluation build requirements
 
-ForzaPort 0.10.8 evaluation targets Windows x64 and Azimuth 0.9.10 with official Extra Options 0.2.98.
+ForzaPort 0.10.9 evaluation targets Windows x64 and Azimuth 0.9.10 with official Extra Options 0.2.98.
 
 The EXE includes Python. Conversion needs .NET 8 x64, a matching ModelProbe helper, its separately supplied native libraries, texture runtime and user-owned source resources. Keep resources in Dependencies as described in the root README. Source archives, database and proprietary libraries are not part of the cleared tester distribution.
 
@@ -13,3 +13,5 @@ The Windows EXE is unsigned. Clean-machine conversion dependencies and driving a
 AO follow-up: Rock permitted integration of his alpha adapter. The normal builder stages supported single-default BC7 AO textures as native R8, verifies tile/detile bytes and restores scene associations. Native scene rebasing includes AO map paths. This requires separately supplied native Xbox One PC xg.dll in TextureRuntime; its redistribution is not cleared by permission to use the script. Shared-library textures, conditional AO selectors and bent-normal shader equivalence remain unsupported. Synthetic pixel/tiling/header/scene tests do not prove in-game UV sampling. This candidate requires a fresh user GUI conversion and visual test.
 
 0.10.8: native display-band PI translation, declaration-based donor controller/projector scoring, and explicit rejection of undo-result receipts. These have targeted offline regressions; catalogue/owned PI and donor-controlled motion need fresh GUI/gameplay tests. AO gameplay remains untested.
+
+0.10.9: source-locale-root manufacturer regression corrected; BC4/R8 AO retained directly, BC7 alpha conversion retained. Unsupported encoding is reported, corrupt mip data still fails. Synthetic native scalar mip roundtrips and parser checks pass; actual car conversion/render tests remain user-operated. Dirt mapping and converted UV sampling remain unresolved.

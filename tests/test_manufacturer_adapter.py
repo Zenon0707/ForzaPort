@@ -56,6 +56,13 @@ class ManufacturerTests(unittest.TestCase):
         self.assertFalse(report['created']); run.assert_not_called()
         self.assertEqual(report['targetMake'], 5)
 
+    def test_discovered_locale_anchors_new_make_resources_outside_bundle(self):
+        locale=self.root/'sourcegame/media/stripped/stringtables/EN.zip'
+        with patch('manufacturer_adapter.text',side_effect=lambda p,t,k:'Brand' if t=='List_CarMake' else 'Japan'),patch('manufacturer_adapter.append_label',return_value='_&42'),patch('manufacturer_adapter.run_process',side_effect=self.converter) as run:
+            stage(self.s,self.t,dict(MakeID=900,MakeIcon='BOING'),1,'NEWCAR',self.root/'files',self.root/'mount',self.root/'bundle',self.root/'tool',self.root/'runtime',self.root/'output',source_locale=locale)
+        for call in run.call_args_list:
+            self.assertIn('sourcegame',call.args[0][4]);self.assertNotIn('bundle',call.args[0][4])
+
     def test_ambiguous_source_make_refused(self):
         self.t.execute("UPDATE List_CarMake SET ManufacturerCode='UNFAMILIAR'")
         self.t.execute('INSERT INTO List_CarMake SELECT * FROM List_CarMake')

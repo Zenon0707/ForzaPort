@@ -56,14 +56,14 @@ class AOTests(unittest.TestCase):
         (out/'plan.json').write_text(json.dumps(plan))
 
     def test_texture_failure_does_not_publish_scene(self):
-        with patch('ambient_occlusion.run_process',side_effect=self.runner),patch('rock_ao.load_xg'),patch('rock_ao.convert',side_effect=ValueError('roundtrip failed')):
+        with patch('ambient_occlusion.run_process',side_effect=self.runner),patch('rock_ao.load_xg'),patch('ao_texture.convert',side_effect=ValueError('roundtrip failed')):
             with self.assertRaisesRegex(ValueError,'roundtrip'):stage('source',self.own,self.root/'out',self.root/'ModelProbe.dll',self.runtime)
         self.assertEqual((self.own/'CAR.carbin').read_bytes(),b'original');self.assertFalse((self.own/'textures').exists())
 
     def test_success_publishes_verified_texture_and_scene(self):
         def convert(src,dst,dll,**kw):
             self.assertTrue(kw['verify']);self.assertEqual(kw['pixel_format'],'r8');Path(dst).write_bytes(b'texture');return 8,8,2
-        with patch('ambient_occlusion.run_process',side_effect=self.runner),patch('rock_ao.load_xg'),patch('rock_ao.convert',side_effect=convert):
+        with patch('ambient_occlusion.run_process',side_effect=self.runner),patch('rock_ao.load_xg'),patch('ao_texture.convert',side_effect=convert):
             r=stage('source',self.own,self.root/'out',self.root/'ModelProbe.dll',self.runtime)
         self.assertEqual((self.own/'CAR.carbin').read_bytes(),b'bound');self.assertTrue(r['textures'][0]['tileRoundtripVerified'])
 

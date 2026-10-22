@@ -46,7 +46,7 @@ def append_label(archive, label, value):
 
 
 def stage(source, target, source_car, target_car, media, package_files, mount,
-          source_media, tool, runtime, output):
+          source_media, tool, runtime, output, source_locale=None):
     source.row_factory = target.row_factory = sqlite3.Row
     make = dict(source.execute('SELECT * FROM List_CarMake WHERE ID=?', (source_car['MakeID'],)).fetchone())
     existing = target.execute('SELECT * FROM List_CarMake WHERE lower(ManufacturerCode)=lower(?)',
@@ -58,7 +58,8 @@ def stage(source, target, source_car, target_car, media, package_files, mount,
     else:
         source_media, mount, package_files, output = map(Path, (source_media, mount, package_files, output))
         output.mkdir(parents=True, exist_ok=False)
-        locale = source_media / 'stripped/stringtables/EN.zip'
+        locale = Path(source_locale) if source_locale else source_media / 'stripped/stringtables/EN.zip'
+        if source_locale:source_media=locale.parent.parent.parent
         name = text(locale, 'List_CarMake', make['DisplayName'])
         country = source.execute('SELECT Country FROM List_Country WHERE CountryID=?', (make['CountryID'],)).fetchone()
         country_name = text(locale, 'List_Country', country[0])

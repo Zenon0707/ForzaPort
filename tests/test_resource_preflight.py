@@ -20,7 +20,7 @@ class PreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tool=Path(tmp)/'ModelProbe.dll';tool.write_bytes(b'fixture')
             def execute(args, **kwargs):
-                return SimpleNamespace(returncode=0,stdout='Microsoft.NETCore.App 8.0.1 [path]' if '--list-runtimes' in args else json.dumps(dict(schemaVersion=1,automaticParts=True,sourceStockWheels=True,driverHipsTranslation=True,bodyKitGraph=True,bodyKitStockAlias=True,sourceAoAlpha=True)))
+                return SimpleNamespace(returncode=0,stdout='Microsoft.NETCore.App 8.0.1 [path]' if '--list-runtimes' in args else json.dumps(dict(schemaVersion=1,automaticParts=True,sourceStockWheels=True,driverHipsTranslation=True,bodyKitGraph=True,bodyKitStockAlias=True,sourceAoAlpha=True,sourceAoScalar=True)))
             with patch('resource_preflight.shutil.which',return_value='dotnet'), patch('resource_preflight.run_process',side_effect=execute):
                 with self.assertRaisesRegex(ValueError,'granny'):check(tool)
                 tool.with_name('granny2_x64.dll').write_bytes(b'fixture')

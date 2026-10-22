@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.8-evaluation'
+VERSION='0.10.9-evaluation'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -83,7 +83,7 @@ def build(a):
  profile.update(status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN',version=VERSION,baseline=donor,sourceIdentity=dict(mediaName=car['MediaName'],year=car['Year'],price=car['BaseCost']),sourcePart=part if part and not a.baseline_only else None)
  from manufacturer_adapter import stage as manufacturer_stage
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
-  profile['brand']=manufacturer_stage(source,target,car,meta['newCarId'],a.media_name,package/'files',mount,a.source_materials.resolve().parents[2] if a.source_materials else None,tool,a.texture_runtime,out/'manufacturer')
+  profile['brand']=manufacturer_stage(source,target,car,meta['newCarId'],a.media_name,package/'files',mount,a.source_materials.resolve().parents[2] if a.source_materials else None,tool,a.texture_runtime,out/'manufacturer',source_locale=presentation.get('locale'))
  meta['manufacturerTranslation']=profile['brand']
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if a.rigid_shell and not getattr(a,'auto_stock',False):

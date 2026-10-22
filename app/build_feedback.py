@@ -53,7 +53,7 @@ def feature_lines(coverage):
             "geometry":"Body geometry", "materials":"Materials", "interior":"Interior", "powertrain":"Powertrain",
             "handling":"Handling", "pi":"PI/class", "mirrors":"Mirrors", "lights":"Lights",
             "mechanicalUpgrades":"Mechanical upgrades", "visualUpgrades":"Visual upgrades",
-            "factoryColours":"Factory colours", "vinylMasks":"Vinyl masks", "thumbnails":"Thumbnails", "audio":"Audio"}
+            "factoryColours":"Factory colours", "vinylMasks":"Vinyl masks", "dirtMapping":"Dirt mapping", "thumbnails":"Thumbnails", "audio":"Audio"}
     rows=[]
     # Put the common problem areas first, before the successful registration details.
     priority=("category","wheels","driver","displays","animations")
