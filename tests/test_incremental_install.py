@@ -63,6 +63,25 @@ class IncrementalTests(unittest.TestCase):
         installer.run(package,self.root,self.mount,'install',None)
         return next(p for p in (self.root/'_forzaport-backups').glob('*/receipt.json') if json.loads(p.read_text()).get('sourceKey')==installer.source_key(delta.load(package)))
 
+    def test_new_archive_manifest_resolves_through_official_loose_mount_and_undo(self):
+        import zip_manifest
+        package=self.package('GENERIC_ARCHIVE')
+        receipt=self.install(package)
+        operation=json.loads(receipt.read_text())
+        owned=[x for x in operation['manifest']['entries'] if x['owned']]
+        self.assertEqual(len(owned),2)
+        for entry in owned:
+            virtual=entry['path']
+            self.assertTrue(virtual.startswith('game:\\media\\'))
+            mapped=self.mount/'mediapc'/virtual[len('game:\\media\\'):].replace('\\','/')
+            self.assertEqual(mapped,self.mount/entry['physical'])
+            self.assertTrue(mapped.is_file())
+            self.assertEqual(zip_manifest.central_directory(mapped),
+                             {k:entry['entry'][k] for k in ['dirstart','dirsize','direntries']})
+            self.assertFalse((self.mount/entry['physical'].replace('mediapc/','media/',1)).exists())
+        installer.undo(receipt,self.root,self.mount,confirm_unused=True)
+        for entry in owned:self.assertFalse((self.mount/entry['physical']).exists())
+
     def cars(self):
         with contextlib.closing(delta.connect(delta.effective(self.mount,delta.DB))) as c:return list(c.execute('SELECT Id,MediaName FROM Data_Car ORDER BY Id'))
 

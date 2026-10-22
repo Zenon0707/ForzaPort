@@ -108,13 +108,25 @@ class ZipManifestTests(unittest.TestCase):
             manifests.preflight(self.base, 'CAR_A')
 
     def test_install_paths_are_exact_and_case_folded(self):
-        self.assertEqual(manifests.install_path('mediapc/cars/CAR_A.zip', 'CAR_A'), 'media/cars/car_a.zip')
+        self.assertEqual(manifests.install_path('mediapc/cars/CAR_A.zip', 'CAR_A'), 'mediapc/cars/car_a.zip')
         self.assertEqual(manifests.install_path('mediapc/cars/_library/scene/wheels/CAR_A.zip', 'CAR_A'),
-                         'media/cars/_library/scene/wheels/car_a.zip')
+                         'mediapc/cars/_library/scene/wheels/car_a.zip')
         self.assertEqual(manifests.install_path('mediapc/stripped/stringtables/GB.zip', 'CAR_A'),
                          'media/stripped/stringtables/GB.zip')
         self.assertEqual(manifests.install_path('mediapc/cars/car_a/model', 'CAR_A'),
                          'mediapc/cars/car_a/model')
+
+    def test_new_archives_use_loose_mount_with_native_virtual_identity(self):
+        # Model the official runtime's mediapc -> game:\media mount. A new
+        # archive is absent from the native hash-filtered volume's allowlist.
+        for logical in ('mediapc/cars/CAR_A.zip',
+                        'mediapc/cars/_library/scene/wheels/CAR_A.zip'):
+            physical = manifests.install_path(logical, 'CAR_A')
+            virtual = manifests.virtual_path(physical)
+            self.assertTrue(physical.startswith('mediapc/'))
+            self.assertTrue(virtual.startswith('game:\\media\\cars\\'))
+            mounted_path = 'mediapc/' + virtual[len('game:\\media\\'):].replace('\\', '/')
+            self.assertEqual(mounted_path, physical)
 
     def test_setup_detects_stale_mirrors_and_stale_manifest_spans(self):
         entries=[]

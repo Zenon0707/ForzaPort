@@ -156,18 +156,27 @@ def entry_for(zip_path, virtual_path, priority='80'):
 
 def virtual_path(relative):
     relative = Path(relative).as_posix().lstrip('/')
+    # Extra Options mounts mediapc at the virtual game:\media root. The
+    # manifest names the virtual archive, not its loose backing directory.
+    if relative.lower().startswith('mediapc/'):
+        relative = 'media/' + relative[len('mediapc/'):]
     return 'game:\\' + relative.replace('/', '\\').lower()
 
 
 def install_path(logical, media):
-    """Map a package overlay path to the test-proven physical media path."""
+    """Keep new archives in the runtime's loose mount; preserve locale routing.
+
+    Native media is manifest-filtered: a new file existing on disk does not
+    establish that the game can open it. mediapc is explicitly mounted by the
+    supported runtime without hash filtering. Virtual references stay media.
+    """
     logical = Path(logical).as_posix()
     lower = logical.lower()
     m = str(media).lower()
     if lower == 'mediapc/cars/' + m + '.zip':
-        return 'media/cars/' + m + '.zip'
+        return 'mediapc/cars/' + m + '.zip'
     if lower == 'mediapc/cars/_library/scene/wheels/' + m + '.zip':
-        return 'media/cars/_library/scene/wheels/' + m + '.zip'
+        return 'mediapc/cars/_library/scene/wheels/' + m + '.zip'
     if lower in ('mediapc/stripped/stringtables/en.zip', 'mediapc/stripped/stringtables/gb.zip'):
         return 'media/stripped/stringtables/' + Path(logical).name
     return logical
