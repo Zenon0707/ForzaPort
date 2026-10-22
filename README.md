@@ -40,7 +40,11 @@ Close FH2. Click **Undo / recover import** and choose the receipt created when y
 
 ## Current test status
 
-A user has confirmed that a converted FH6 car installs, FH2 starts, and its model renders in the Autoshow with 0.10.4. Driving that fresh import is **not yet confirmed**. Earlier manually repaired cars do not prove that every repair is reproduced by a fresh conversion.
+A user has confirmed converted Autoshow geometry with 0.10.4 and a fresh source conversion reaching driving with 0.10.7. This is fixture evidence, not arbitrary-car compatibility or verification of every upgrade, material and animation.
+
+The presentation evaluation update resolves names from source English localization and finds catalogue images automatically beside the original source game's car archive. Keep that game's `media/stripped` resources available. Missing images retain an explicitly reported donor fallback; explicit custom names remain supported. Existing converted ZIPs retain their original contents: reconvert the source to apply these changes.
+
+Source ambient-occlusion scene bindings are currently not transferred. Native material approximations can lose source shading detail. AO/bent-normal channel adaptation remains a release limitation; this update does not claim to fix it.
 
 0.10.5 adds source-driven body-kit ownership and conditional part conversion for supported rigid layouts. Kit selection and driving require user testing. Use the matching helper in the supplied Dependencies folder; older helpers are rejected by setup.
 

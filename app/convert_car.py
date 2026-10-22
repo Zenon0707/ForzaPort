@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.7-evaluation'
+VERSION='0.10.7-presentation-evaluation'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -39,6 +39,13 @@ def build(a):
   with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
    donor=choose_donor(source,native_catalog,car,donor_override,mount/'media/cars',a.source_zip)
  profile=plan(a.source_database,db,a.source_zip);profile['resources']=resources;native=mount/'media/cars'/(donor['media']+'.zip')
+ from source_presentation import resolve as resolve_presentation
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source:
+  presentation=resolve_presentation(source,car,a.source_zip,getattr(a,'source_materials',None),a.name)
+ a.name=presentation['name'];profile['sourcePresentation']=presentation
+ if not getattr(a,'thumbnail_archive',None) and presentation['thumbnails'].get('RC0'):
+  a.thumbnail_archive=Path(presentation['thumbnails']['RC0'])
+  if presentation['thumbnails'].get('RC0HiRes'):a.thumbnail_hires_archive=Path(presentation['thumbnails']['RC0HiRes'])
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as target:
   source.row_factory=target.row_factory=sqlite3.Row;audio=[]
   for eid in profile['owners']['Engine']:
@@ -53,7 +60,7 @@ def build(a):
  if getattr(a,'car_id',None) is not None:command+=['--car-id',str(a.car_id)]
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  run_python('native_clone',command,check=True)
- staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text())
+ staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text());meta['sourcePresentation']=presentation
  if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'auto_visual_upgrades',False) or getattr(a,'auto_livery',False) or getattr(a,'thumbnail_archive',None):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:

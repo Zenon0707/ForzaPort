@@ -15,6 +15,7 @@ def coverage(profile,meta):
     def mark(name,evidence,status='STAGED_RUNTIME_UNPROVEN'):report[name]=dict(status=status,evidence=evidence)
     mark('registration',dict(carId=meta['newCarId'],media=meta['newMedia']))
     mark('name','Native string-table registration; explicit display-name input')
+    if profile.get('sourcePresentation'):mark('name',profile['sourcePresentation'],'APPROXIMATION' if profile['sourcePresentation']['nameOrigin']=='ARCHIVE_FALLBACK' else 'STAGED_RUNTIME_UNPROVEN')
     mark('wheels','Native donor rims retained by the generic build; source rim conversion is not yet automatic','PARTIAL')
     if profile.get('stockWheels',{}).get('status')=='VERIFIED_SOURCE_WHEEL_REUSED_RUNTIME_UNPROVEN':
         mark('wheels','Hash-pinned previously verified source rims reused; used-bone transforms checked, geometry unchanged; gameplay regression test still required','STAGED_RUNTIME_UNPROVEN')
@@ -34,7 +35,7 @@ def coverage(profile,meta):
         mark('geometry',dict(sourceSceneModels=len(models),withheld=shell.get('withheld',[]),staticBindPoseApproximations=static,limits='Rest geometry and draw completeness checked; source animation/deformation not reproduced'),'PARTIAL' if shell.get('withheld') else 'APPROXIMATION' if static else 'STAGED_RUNTIME_UNPROVEN')
         
         if profile['rigidShell'].get('includeInterior'):mark('interior','Rigid cabin only; no animated skin/driver IK parity','PARTIAL')
-        mark('materials','Native material recipes; source PBR parity unproven','APPROXIMATION')
+        mark('materials','Native material recipes; source scene AO bindings are not transferred. Source AO/bent-normal channel adaptation and PBR parity remain unsupported.','APPROXIMATION')
     if profile.get('projectorColour'):
         if profile['projectorColour'].get('status')=='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH':mark('lights','Native projected beams retained; source RGB and visible lamp mappings unverified','APPROXIMATION')
         else:mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
