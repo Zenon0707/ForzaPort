@@ -94,6 +94,8 @@ def summarise_operation(module,returncode,output=None,stdout="",stderr=""):
             try:rows += [name+": "+"; ".join(summarise(read_report(path))[:4])]
             except (OSError,ValueError,TypeError,AttributeError) as error:rows.append(name+": summary unavailable ("+short(error)+")")
     if returncode:
+        causes=[line for line in (stdout+'\n'+stderr).splitlines() if 'Unhandled exception.' in line]
+        if causes:rows.append('Helper error: '+short(causes[-1],400))
         tail=(stdout+"\n"+stderr).strip().splitlines()[-12:]
         rows += ["Error detail:",*[short(line,240) for line in tail]]
     elif module not in BUILD_MODULES:

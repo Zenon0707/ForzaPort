@@ -29,7 +29,7 @@ def check(tool, runtime=None, source_cabin=True):
         caps = {}
     if caps.get('schemaVersion') != 1 or not caps.get('automaticParts') or not caps.get('sourceStockWheels'):
         raise ValueError('ModelProbe is too old for this app; select the matching prepared helper')
-    if not caps.get('bodyKitGraph'):
+    if not caps.get('bodyKitGraph') or not caps.get('bodyKitStockAlias'):
         raise ValueError('ModelProbe is too old for automatic body kits; select the updated Dependencies folder')
     if source_cabin and not caps.get('driverHipsTranslation'):
         raise ValueError('ModelProbe is too old for source driver retargeting; select the matching prepared helper')

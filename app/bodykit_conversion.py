@@ -37,6 +37,9 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output,inve
     if len(current)!=1:raise ValueError('Ambiguous target scene')
     graph_out=output/'bodykit-graph'
     run('--source-visual-graph',source_zip,output/'source.carbin',current[0],plan,graph_out)
+    report['sceneGraph']=json.loads((graph_out/'graph-report.json').read_text())
+    if report['sceneGraph'].get('nativeAttachmentFallbacks'):
+        report['limits'].append('Compatible native articulated attachments retained with semantic bone matching; see sceneGraph.nativeAttachmentFallbacks. These are not source-accurate geometry.')
     shutil.copy2(next(graph_out.glob('*.carbin')),current[0])
     for model in graph_out.rglob('*.modelbin'):
         destination=own/model.relative_to(graph_out);destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(model,destination)

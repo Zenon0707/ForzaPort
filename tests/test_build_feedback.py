@@ -3,6 +3,10 @@ from pathlib import Path
 from build_feedback import save_feedback,summarise_operation,new_progress
 
 class BuildFeedbackTests(unittest.TestCase):
+ def test_native_helper_cause_survives_long_python_traceback(self):
+  output='Unhandled exception. System.IO.InvalidDataException: unsupported attachment\n'+('python traceback frame\n'*30)
+  text=summarise_operation('convert_car',1,stdout=output)
+  self.assertIn('Helper error: Unhandled exception.',text);self.assertIn('unsupported attachment',text)
  def test_driver_and_wheels_gaps_appear_before_registration(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/'conversion-coverage.json').write_text(json.dumps(dict(features=dict(registration=dict(status="STAGED_RUNTIME_UNPROVEN"),driver=dict(status="UNIMPLEMENTED",evidence="Source camera only; donor Hips retained"),wheels=dict(status="PARTIAL")))))

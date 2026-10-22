@@ -1,4 +1,4 @@
-# ForzaPort 0.10.6
+# ForzaPort 0.10.7
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.5/
+ForzaPort0.10.7/
   ForzaPort.exe
   README.txt
   Dependencies/
