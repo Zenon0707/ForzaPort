@@ -7,6 +7,8 @@ import game_runtime
 
 
 class GuiFlowTests(unittest.TestCase):
+    def setUp(self):
+        routes=patch('zip_manifest.check_shared_routes');routes.start();self.addCleanup(routes.stop)
     def app(self):
         return SimpleNamespace(values={'game':SimpleNamespace(get=lambda:'fixture')},prepare_runtime=Mock(return_value={'changed':True}))
 
@@ -14,6 +16,12 @@ class GuiFlowTests(unittest.TestCase):
         app=self.app()
         with patch('game_runtime.supported',return_value=Path('fixture')),patch('game_runtime.check',return_value={'proxySHA256':game_runtime.PROXY_SHA256}):
             App.ensure_runtime(app)
+        app.prepare_runtime.assert_not_called()
+
+    def test_inconsistent_shared_archives_stop_before_any_runtime_changes(self):
+        app=self.app()
+        with patch('game_runtime.supported',return_value=Path('fixture')),patch('zip_manifest.check_shared_routes',side_effect=ValueError('stale shadow')):
+            with self.assertRaisesRegex(ValueError,'stale shadow'):App.ensure_runtime(app)
         app.prepare_runtime.assert_not_called()
 
     def test_missing_or_legacy_runtime_offers_transactional_preparation(self):

@@ -77,7 +77,7 @@ The normal source-wheel build does not read the private exact-source wheel cache
 
 The recipient transaction now installs new car/wheel ZIPs at the manifest's supported physical paths. It refuses existing own-archive conflicts. It does not replace another native car's archive. The original native manifest stays unchanged; its overlay is updated transactionally.
 
-Shared EN/GB ZIPs are special: the physical archive and its mediapc mirror receive identical staged bytes in the same transaction. Otherwise an override can shadow the registered archive with a different central-directory offset. Both prior copies are snapshotted/backed up; independently edited mirrors are refused rather than discarded. This intentionally updates shared locale files with ownership checks; it is not a blanket restore of native archives.
+Shared EN/GB ZIPs are special: the physical archive and its mediapc mirror receive identical staged bytes in the same transaction. Otherwise an override can shadow the registered archive with a different central-directory offset. Both prior copies are snapshotted/backed up; independently edited mirrors are refused rather than discarded. Setup and the GUI main flow also check active locale manifest spans and reject divergent shadow archives before runtime preparation or another build. This intentionally updates shared locale files with ownership checks; it is not a blanket restore of native archives.
 
 Undo selects the physical locale recorded in the import receipt. It still verifies every owned name/value through `remove_strings`. A stale shadow is accepted only when it matches the journal's before-hash or a complete comparison proves it differs solely by absence of receipt-owned entries. Unrelated member bytes, names, values, namespace metadata and key order must agree. Unknown changes refuse.
 
@@ -119,7 +119,7 @@ The safe recovery boundary is unchanged: use a receipt-based operation whose own
 
 ## 8. Validation and end-user acceptance
 
-One full synthetic suite passed 307 tests after manifest/GUI/test-layout integration. Later runtime-configuration refinements pass 34 focused tests, including comment-preserving INI changes, backup/undo, ownership-guard preservation and generic FH5 matching. Build/startup/packaging checks are recorded separately in the local map. These are not conversions or installations of real vehicles.
+The final full synthetic suite passed 315 tests after all integration changes. Runtime/configuration/GUI refinements also pass 40 focused tests, including comment-preserving INI changes, backup/undo, ownership-guard preservation and generic FH5 matching. Build/startup/packaging checks are recorded separately in the local map. These are not conversions or installations of real vehicles.
 
 Per the user's instruction, all further real conversions and installations are performed by the user through the GUI. No new game copy or fresh real conversion is part of this pass. No game is launched by the agent. User acceptance must cover archive visibility, loading, source geometry, wheels, interior/materials, supported controls and save/reload. A parser test, successful registration or synthetic transaction cannot certify those outcomes.
 

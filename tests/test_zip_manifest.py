@@ -116,6 +116,19 @@ class ZipManifestTests(unittest.TestCase):
         self.assertEqual(manifests.install_path('mediapc/cars/car_a/model', 'CAR_A'),
                          'mediapc/cars/car_a/model')
 
+    def test_setup_detects_stale_mirrors_and_stale_manifest_spans(self):
+        entries=[]
+        for language in ('en','gb'):
+            target=self.base/'media/stripped/stringtables'/(language+'.zip');target.parent.mkdir(parents=True,exist_ok=True)
+            make_zip(target,['Data_Car.str']);entries.append(manifests.entry_for(target,'game:\\media\\stripped\\stringtables\\'+language+'.zip'))
+        self.manifest.write_bytes(manifests.render('3',entries))
+        self.assertEqual(len(manifests.check_shared_routes(self.base)['checked']),2)
+        shadow=self.base/'mediapc/stripped/stringtables/en.zip';shadow.parent.mkdir(parents=True)
+        make_zip(shadow,['different.str'])
+        with self.assertRaisesRegex(manifests.ManifestError,'Different locale ZIPs'):manifests.check_shared_routes(self.base)
+        shadow.unlink();make_zip(self.base/'media/stripped/stringtables/en.zip',['different.str','extra.str'])
+        with self.assertRaisesRegex(manifests.ManifestError,'matching manifest'):manifests.check_shared_routes(self.base)
+
 
 if __name__ == '__main__':
     unittest.main()

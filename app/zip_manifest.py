@@ -126,6 +126,29 @@ def load(path):
     return _parse(path)
 
 
+def check_shared_routes(mount, require_locales=True):
+    """Read-only setup gate: registered archives and shadow copies must agree."""
+    import hashlib
+    mount=Path(mount);overlay=mount/OVERLAY_MANIFEST
+    _,entries=load(overlay if overlay.is_file() else mount/BASE_MANIFEST)
+    result=[]
+    for lang in ('en','gb'):
+        relative='media/stripped/stringtables/'+lang+'.zip';physical=mount/relative
+        if not physical.is_file():
+            if require_locales:raise ManifestError('Required native locale archive missing: '+relative)
+            continue
+        target=virtual_path(relative);matches=[e for e in entries if e['path'].casefold()==target.casefold()]
+        if len(matches)!=1:raise ManifestError('Locale manifest registration is missing or ambiguous: '+target)
+        actual=central_directory(physical)
+        if any(str(matches[0][k])!=str(v) for k,v in actual.items()):
+            raise ManifestError('Locale ZIP changed without matching manifest metadata: '+relative)
+        shadow=mount/relative.replace('media/','mediapc/',1)
+        if shadow.is_file() and hashlib.sha256(shadow.read_bytes()).digest()!=hashlib.sha256(physical.read_bytes()).digest():
+            raise ManifestError('Different locale ZIPs under media and mediapc: '+lang+'.zip. Use receipt-based recovery; no automatic overwrite is safe.')
+        result.append(relative)
+    return dict(status='SHARED_ARCHIVE_ROUTES_VERIFIED',checked=result,runtimeVerified=False)
+
+
 def entry_for(zip_path, virtual_path, priority='80'):
     info = central_directory(zip_path)
     return dict(version='1', path=virtual_path, priority=str(priority), **info)

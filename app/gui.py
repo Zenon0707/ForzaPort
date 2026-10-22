@@ -130,6 +130,9 @@ class App:
     def ensure_runtime(self):
         from game_runtime import check,PROXY_SHA256,supported
         game=supported(self.values['game'].get())
+        from roster_plan import MOUNT
+        from zip_manifest import check_shared_routes
+        check_shared_routes(game/MOUNT)
         try:
             result=check(game)
             if result['proxySHA256']==PROXY_SHA256:return

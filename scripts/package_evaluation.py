@@ -28,7 +28,7 @@ def package(app, helper, runtime, textures, resources, evidence, output):
     # Source checkpoint is included with the GPL runtime and also preserves the app implementation.
     source=output/'ForzaPort-Source.zip'
     subprocess.run(['git','archive','--format=zip','HEAD','-o',str(source.resolve())],cwd=repo,check=True)
-    for name in ('all-synthetic-tests.json','latest-targeted.log','gui-startup.json','environment-comparison.json','locale-comparison.json','current-locale-guards.json','active-manifest-locale-audit.json'):
+    for name in ('all-synthetic-tests-final.json','latest-targeted.log','gui-startup.json','environment-comparison.json','locale-comparison.json','current-locale-guards.json','active-manifest-locale-audit.json'):
         if (evidence/name).is_file():shutil.copy2(evidence/name,output/'Evidence'/name)
     for name in ('CONSOLIDATION_REPORT_2026-10-22.md','CODEBASE_MAP.md','CONVERSION_CAPABILITY_MATRIX.md'):
         shutil.copy2(repo/'docs'/name,output/'Evidence'/name)

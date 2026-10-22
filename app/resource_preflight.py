@@ -64,4 +64,5 @@ def check_setup(values):
     if not values.get('runtime','').strip():raise ValueError('Choose your separately supplied texture runtime folder containing xg_x.dll and kernelx.dll')
     result=check(values.get('tool',''),values['runtime'])
     from game_runtime import check as check_game_runtime
-    return result|dict(gameRoot=str(root),sourceResourcesChecked=True,gameRuntime=check_game_runtime(root))
+    from zip_manifest import check_shared_routes
+    return result|dict(gameRoot=str(root),sourceResourcesChecked=True,gameRuntime=check_game_runtime(root),archiveRoutes=check_shared_routes(mount))
