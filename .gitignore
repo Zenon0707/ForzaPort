@@ -27,3 +27,10 @@ dist/
 build/
 *.spec
 .build-env/
+
+# Historical investigation documents are retained locally, not published as setup instructions.
+docs/*.md
+docs/*.json
+!docs/README.md
+!docs/CODEBASE_MAP.md
+!docs/RELEASE_CANDIDATE.md

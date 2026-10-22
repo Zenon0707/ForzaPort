@@ -38,4 +38,4 @@ Use a prepared build environment for PyInstaller. ModelProbe requires its separa
 
 `wheel_recipe_cache`, `wheel_asset_reuse`, explicit adapter plans, installed-asset revisions and narrow repair/research commands remain evidence/diagnostic APIs. Their existence does not mean the main GUI depends on or automatically invokes them. Tests and the capability matrix distinguish them. Do not move/remove shared adapters just because their first fixture was named after a car.
 
-Start with [the consolidation report](CONSOLIDATION_REPORT_2026-10-22.md), then [the authoritative capability matrix](CONVERSION_CAPABILITY_MATRIX.md). Use [LOCAL_DEVELOPMENT_MAP](LOCAL_DEVELOPMENT_MAP.md) only for this PC's paths. Old chronological notes are not current setup instructions.
+Historical consolidation reports, capability audits and development-machine maps are retained locally. They are evidence for maintainers, not user setup steps. The root README describes the supported user workflow.

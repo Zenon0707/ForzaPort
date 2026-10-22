@@ -51,7 +51,7 @@ def check(root):
 
 def bundled_folder():
     base = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
-    for parent in (base, base.parent):
+    for parent in (base / 'Dependencies', base, base.parent / 'Dependencies', base.parent):
         candidate = parent / 'Runtime'
         if (candidate / 'winmm.dll').is_file():
             return candidate

@@ -1,3 +1,0 @@
-# Steering limits for imported cars
-
-Yaris user-tested: drift50/50 degrees; other suspensions42/29. Explicit writes on every selected suspension solve persistence after removing drift. Do not rely on native default reload. Generate per-car/per-part maps from source suspension rows and allocated target IDs, including every stock and non-drift option. Native-only parts require an explicit source policy. steering_adapter.py generates and validates mapping plans; it is not yet a generic runtime map reader or CLI integration. The installed Yaris adapter remains a version-guarded native loader extension. Do not blindly reuse Yaris IDs or executable offsets for another game build. Steering response rates remain separate from angle limits.

@@ -22,6 +22,12 @@ class RuntimeTests(unittest.TestCase):
     def test_missing_hook_is_not_a_ready_install(self):
         with self.assertRaisesRegex(ValueError,'media-override'):runtime.check(self.root)
 
+    def test_root_executable_finds_runtime_under_dependencies(self):
+        folder=self.base/'portable/Dependencies/Runtime';folder.mkdir(parents=True)
+        (folder/'winmm.dll').write_bytes(b'known proxy')
+        with patch.object(runtime.sys,'frozen',True,create=True),patch.object(runtime.sys,'executable',str(self.base/'portable/ForzaPort.exe')):
+            self.assertEqual(runtime.bundled_folder(),folder)
+
     def test_unknown_host_and_tls_refused_before_writes(self):
         (self.root/'azimuth.exe').write_bytes(b'0.9.9')
         with self.assertRaisesRegex(ValueError,'0.9.9'):runtime.install(self.root,self.payload)

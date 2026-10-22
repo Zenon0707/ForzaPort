@@ -1,0 +1,51 @@
+"""Create an EXE-first portable folder. Private game/vendor resources are opt-in."""
+from pathlib import Path
+import argparse,json,hashlib,shutil
+
+def package(app,resources,output,private=False):
+    app=Path(app).resolve();resources=Path(resources).resolve();output=Path(output).resolve()
+    if output.exists():raise FileExistsError(output)
+    if not (app/'ForzaPort.exe').is_file():raise ValueError('Built EXE missing')
+    output.mkdir(parents=True);deps=output/'Dependencies';deps.mkdir()
+    shutil.copy2(app/'ForzaPort.exe',output/'ForzaPort.exe')
+    source=Path(__file__).resolve().parents[1]
+    shutil.copy2(source/'README.md',output/'README.txt')
+    notices=deps/'Notices';notices.mkdir()
+    for name in ['BUILD.json','DEPENDENCIES.json','CREDITS.md','RELEASE_CANDIDATE.md']:
+        if (app/name).is_file():shutil.copy2(app/name,notices/name)
+    shutil.copytree(app/'licenses',notices/'licenses')
+    runtime=resources/'Runtime'
+    if not (runtime/'winmm.dll').is_file():raise ValueError('Verified runtime payload missing')
+    shutil.copytree(runtime,deps/'Runtime')
+    for name in ['ModelProbe','TextureRuntime','SourceResources']:
+        src=resources/name;dst=deps/name
+        if private and src.is_dir():shutil.copytree(src,dst)
+        else:dst.mkdir()
+    (deps/'SETUP.txt').write_text('''Keep this Dependencies folder beside ForzaPort.exe.
+Resources are detected automatically when supplied in these locations:
+
+ModelProbe/ModelProbe.dll - complete matching helper and its dependencies.
+TextureRuntime/xg_x.dll and kernelx.dll - separately supplied texture libraries.
+SourceResources/gamedbRC.decrypted.sqlite - your readable FH6 database.
+SourceResources/Materials.zip - your FH6 source materials archive.
+Runtime/ - supplied official Extra Options runtime, license and corresponding source.
+
+Install Microsoft .NET 8 x64 Runtime separately. Python is already in the EXE.
+Choose your FH2/Azimuth folder in Settings; no directory is hardcoded.
+Missing resources are explained by Check setup. Advanced paths support other locations.
+
+Game data and vendor/helper dependencies without cleared redistribution rights
+are external in the shareable tester package. Do not send your private populated
+resource folder wholesale. Notices and runtime corresponding source are retained here.
+''')
+    inventory=[]
+    for p in sorted(output.rglob('*')):
+        if p.is_file():inventory.append(dict(path=p.relative_to(output).as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),size=p.stat().st_size))
+    (deps/'MANIFEST.json').write_text(json.dumps(dict(privateResourcesIncluded=private,files=inventory),indent=2))
+    return output
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ['app','resources','output']:parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--include-private-resources',action='store_true')
+    args=parser.parse_args();print(package(args.app,args.resources,args.output,args.include_private_resources))

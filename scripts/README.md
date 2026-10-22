@@ -1,12 +1,16 @@
-# Build the desktop EXE
+# Build the Windows app
 
-On Windows with Python 3.11 or newer:
+Use Python 3.11 and the pinned dependencies:
 
-1. Create a local build environment: `python -m venv .build-env`
-2. Install build dependencies: `.build-env\Scripts\python -m pip install -r scripts/requirements-build.txt`
-3. Build: `.build-env\Scripts\python scripts/build_windows.py`
-4. Open `dist/ForzaPort.exe`.
+```powershell
+python -m venv .build-env
+.build-env\Scripts\python -m pip install -r scripts/requirements-build.txt
+.build-env\Scripts\python scripts/build_windows.py --dist dist --work build
+.build-env\Scripts\python scripts/package_portable.py --app dist --resources PATH_TO_PREPARED_RESOURCES --output ForzaPort0.10.4
+```
 
-The EXE includes Python and Tcl/Tk. It contains the roster preview and sealed-package installer/undo backend, not the compiled ModelProbe converter or game data. Build on Windows; PyInstaller does not cross-build this Windows app on Linux. Include applicable Python/Tcl/Tk/PyInstaller notices alongside any distributed executable. The current build is unsigned.
+The output puts ForzaPort.exe and README.txt at the top level, with Runtime and all notices under Dependencies. Resource folders are detected relative to the EXE. Missing conversion/vendor/game resources remain external by default. `--include-private-resources` is for an owner's local evaluation folder, not redistribution clearance.
 
-For automated smoke testing, `ForzaPort.exe --smoke-test RESULT_PATH` creates the UI hidden, processes an update, closes it and writes `UI_STARTED_AND_CLOSED` to that file. It does not start a game or modify game files.
+Build on Windows. Python and Tcl/Tk are bundled; ModelProbe, .NET and game resources are separately supplied. Keep all notices. The EXE is unsigned.
+
+`ForzaPort.exe --smoke-test RESULT_PATH` checks hidden GUI startup and writes `GUI_STARTED_AND_CLOSED_NO_CONVERSION_OR_INSTALL`. It does not launch FH2 or install a car.

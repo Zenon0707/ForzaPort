@@ -27,6 +27,8 @@ class App:
             except (ValueError,OSError):pass
         if getattr(sys,'frozen',False):
             from bundle_resources import discover
+            colocated=Path(sys.executable).resolve().parent/'Dependencies'
+            if not defaults['resources'] and colocated.is_dir():defaults['resources']=str(colocated)
             for key,value in discover(sys.executable).items():
                 if not defaults[key] or not Path(defaults[key]).exists():defaults[key]=value
         self.values={k:tk.StringVar(value=v) for k,v in defaults.items()};self.dark=tk.BooleanVar(value=bool(saved.get('_darkMode',True)))

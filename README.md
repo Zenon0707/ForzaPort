@@ -1,72 +1,51 @@
-<p align="center"><img src="docs/assets/forzaport-banner.svg" alt="ForzaPort — experimental single-car conversion for Forza Horizon 2" width="100%"></p>
+# ForzaPort 0.10.4
 
-<p align="center">
-<a href="https://github.com/Zenon0707/ForzaPort/actions/workflows/validate.yml"><img src="https://github.com/Zenon0707/ForzaPort/actions/workflows/validate.yml/badge.svg" alt="Converter validation"></a>
-<img src="https://img.shields.io/badge/status-experimental-f0b564" alt="Experimental">
-<img src="https://img.shields.io/badge/target-FH2%20%2F%20Azimuth-62c9df" alt="FH2 / Azimuth">
-</p>
+Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
-<p align="center"><a href="docs/WORKSHOP_FRONTEND.md">App guide</a> · <a href="docs/TEST_NOW.md">Testing</a> · <a href="docs/STATUS.md">Development log</a> · <a href="CREDITS.md">Credits & dependencies</a></p>
+## Start here
 
-Current candidate: **0.10.2 evaluation** — a two-page GUI, manifest-aware recipient imports and user-confirmed automatic runtime/configuration preparation. Read the [detailed consolidation/repair report](docs/CONSOLIDATION_REPORT_2026-10-22.md) and [codebase map](docs/CODEBASE_MAP.md). External conversion dependencies remain required. All further real conversion/install/gameplay acceptance is performed by users through the GUI; synthetic tests do not establish gameplay readiness.
+1. Extract the whole ZIP. Do not run the app from inside the ZIP.
+2. Open **ForzaPort.exe**.
+3. Open **Settings**, choose your **FH2 / Azimuth folder**, then click **Check setup**.
+4. If asked, allow **Prepare / update runtime**. Close FH2 first.
+5. Open **Convert**, choose your source car ZIP, then click **Convert archive**.
+6. When the build finishes, choose **Export ZIP** to save it, or **Add to game** to install it.
+7. Start FH2 yourself and find the added car in the Autoshow.
 
-## What is ForzaPort?
+Building a car does not install it. To install an already converted ZIP, choose that ZIP on the Convert page and click **Add package to game**.
 
-ForzaPort is building a one-click, general-purpose **FH6 → FH2 vehicle converter and importer**, with eventual batch support for the entire FH6 roster. The tool is the product; individual cars are conversion outputs and regression fixtures. The current implementation is experimental and incomplete. Choose a source car, build it in staging, review the result, then export or install separately.
+## Folder layout
 
-The [universal converter architecture and prioritised plan](docs/UNIVERSAL_CONVERTER_PLAN.md) defines development direction. The [capability matrix](docs/CONVERSION_CAPABILITY_MATRIX.md) records actual automatic support, manual repair evidence, local dependencies and donor fallbacks. Verified per-car recipes are testing oracles, not the intended production mechanism.
-
-**A playable import is a milestone, not a promise of complete fidelity.** Materials, interior detail, lights, physics, upgrades and animation controllers each need their own translation and testing.
-
-## What works today?
-
-| Area | Evidence | Still in progress |
-|---|---|---|
-| FH6 additions | Yaris, GR GT, e-tron GT and GT3 RS have been driven in FH2 | Generic material, wheel, attachment, cabin and animation passes; existing cars are regression fixtures |
-| FH5 additions | KITT loads/drives; user confirmed working pop-up headlights | Cabin appearance, scanner/pursuit controls and donor approximations |
-| Build workflow | Fresh FH5/FH6 builds pass offline package checks | Broader source coverage and clean-machine dependency setup |
-| Installation | Baseline checks, backups, receipts and guarded undo | Portable recipient-side registration and ID allocation |
-| Whole roster | Planning preview | Bulk conversion and cumulative database composition |
-
-[Current test details](docs/TEST_NOW.md) · [Latest confirmed versus staged work](docs/STATUS.md)
-
-See the [documentation index](docs/README.md), [Chat mode / local script map](docs/LOCAL_DEVELOPMENT_MAP.md), and [contribution guide](CONTRIBUTING.md).
-
-## Get started
-
-**The newer single-car app is a local development build.** It is not yet a self-contained public converter ZIP. It needs your own game installation, source archives and prepared conversion resources. Python is included in packaged desktop builds; ModelProbe, .NET and native conversion dependencies remain separately prepared. See the [workshop guide](docs/WORKSHOP_FRONTEND.md).
-
-The [published desktop release](https://github.com/Zenon0707/ForzaPort/releases) is an older roster-planning/package-installer preview. It does **not** contain the latest single-car conversion workflow.
-
-For source users:
-
-```powershell
-python app/desktop.py
+```text
+ForzaPort0.10.4/
+  ForzaPort.exe
+  README.txt
+  Dependencies/
 ```
 
-Use a dedicated test installation. Build and export do not install anything. Installation checks that the game is closed and records a rollback receipt. Existing exports require the database baseline they were built against; they are **not portable Discord installers**. [Portable export plan](docs/PORTABLE_EXPORT_PLAN.md).
+Keep the EXE and Dependencies folder together. Supplied resources are detected automatically. If a resource is missing, Settings explains what you need; individual paths are under **Advanced resource paths**.
 
-## Under the hood
+## What you need
 
-| Folder | Purpose |
-|---|---|
-| `app/` | Desktop, conversion orchestration, registration and regression tests |
-| `ModelProbe/` | Model, material, geometry and animation helper sources |
-| `runtime/` | Experimental native runtime source; separate licensing |
-| `research/` | Investigation tools and compact evidence reports |
-| `docs/` | Guides, compatibility notes and development history |
-| `scripts/` | Windows desktop build instructions and bundled notices |
+- Windows x64 and the supported **Azimuth 0.9.10** FH2 installation.
+- **.NET 8 x64 Runtime** for the conversion helper. Python is included in the EXE.
+- Your own FH6 car ZIP, readable source database, source Materials.zip and the matching conversion helper/native dependencies.
+- Official Extra Options **0.2.98**, supplied in the dependency layout where included. The app can prepare it with backup and undo.
 
-[Physics mass and balance](docs/PHYSICS_MASS.md) · [Integration](docs/INTEGRATION.md) · [Electric cars](docs/ELECTRIC.md) · [Paint groups](docs/PAINT_GROUPS.md) · [Build the Windows app](scripts/README.md)
+Game data and dependencies with unresolved redistribution rights are not supplied in the shareable tester ZIP. See `Dependencies/SETUP.txt`. An NDA does not replace dependency redistribution permission.
 
-## Validation
+## Removing an import
 
-```powershell
-python app/validate_all.py --output validation-results/regressions.json
-```
+Close FH2. Click **Undo / recover import** and choose the receipt created when you added that car. Keep the game's `_forzaport-backups` folder. If the app refuses because a shared file changed, stop and keep the error; do not delete files or replace the database manually.
 
-Add `--package PATH` for a complete package audit. CI runs the Python regressions on Windows and Linux. Geometry and hash checks establish structural properties; gameplay and rendering claims require in-game feedback.
+## Current test status
 
-## Assets and dependencies
+A user has confirmed that a converted FH6 car installs, FH2 starts, and its model renders in the Autoshow with 0.10.4. Driving that fresh import is **not yet confirmed**. Earlier manually repaired cars do not prove that every repair is reproduced by a fresh conversion.
 
-Game archives, databases, saves, keys and compiled helper binaries are excluded. Model conversion requires separately acquired parser/runtime dependencies; the checkout is not a standalone model-converter build. Component licensing and redistribution status are documented in [CREDITS.md](CREDITS.md).
+This is an evaluation build. Materials, interiors, driver alignment, lights, animations, upgrades and physics can still need work. FH5 support is experimental. Whole-roster batch conversion is not release-ready.
+
+## Source and credits
+
+This repository contains the converter, GUI, tests and build scripts. Development-machine paths and historical investigation reports are kept locally rather than presented as user instructions. See [credits and dependency notices](CREDITS.md), [source navigation](docs/CODEBASE_MAP.md) and [build instructions](scripts/README.md).
+
+Older downloads in GitHub Releases may predate this evaluation build; check the version before testing.

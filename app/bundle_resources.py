@@ -5,7 +5,7 @@ from pathlib import Path
 def discover(application):
     app = Path(application).resolve().parent
     result = {}
-    for root in (app, app.parent):
+    for root in (app / 'Dependencies', app, app.parent / 'Dependencies', app.parent):
         for key, relative in [('tool','ModelProbe/ModelProbe.dll'),
                               ('runtime','TextureRuntime'),
                               ('database','SourceResources/gamedbRC.decrypted.sqlite'),
