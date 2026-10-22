@@ -65,18 +65,27 @@ dirty=bool(subprocess.run(['git','status','--porcelain'],cwd=root,capture_output
 import ast
 analysis=ast.literal_eval((Path(a.work).resolve()/'ForzaPort/Analysis-00.toc').read_text(encoding='utf-8'))
 base=Path(sys.base_prefix).resolve();native_files=[]
+# Pillow introduces wheel-owned decoders. Approve exact RECORD-listed files only,
+# checking their recorded digest rather than trusting the whole site-packages tree.
+import base64
+pillow_native={Path(pillow.locate_file(f)).resolve():f.hash for f in pillow.files if str(f).lower().endswith(('.pyd','.dll'))}
 def inspect(value):
     if isinstance(value,(list,tuple)):
         if len(value)==3 and isinstance(value[0],str) and isinstance(value[1],str) and value[2] in ('BINARY','EXTENSION'):
             source=Path(value[1]).resolve()
-            if not source.is_relative_to(base):raise ValueError('Unapproved native binary origin: '+value[0]+'; use a clean official CPython build environment')
-            native_files.append(dict(name=value[0],sha256=hashlib.sha256(source.read_bytes()).hexdigest(),origin='CPython build installation; see accompanying notices'))
+            digest=hashlib.sha256(source.read_bytes()).digest();origin='CPython build installation; see accompanying notices'
+            if not source.is_relative_to(base):
+                record=pillow_native.get(source)
+                if not record or record.mode!='sha256' or record.value!=base64.urlsafe_b64encode(digest).decode().rstrip('='):
+                    raise ValueError('Unapproved native binary origin: '+value[0]+'; use a clean official CPython build environment')
+                origin='Pillow '+pillow.version+' wheel; RECORD digest verified; see Pillow notices'
+            native_files.append(dict(name=value[0],sha256=digest.hex(),origin=origin))
         else:
             for child in value:inspect(child)
 inspect(analysis)
 (out/'DEPENDENCIES.json').write_text(json.dumps(dict(pythonVersion=sys.version.split()[0],pyinstallerVersion=importlib.metadata.version('pyinstaller'),
     buildRequirements='scripts/requirements-build.txt',bundledNativeFiles=native_files,
-    external=['.NET 8 x64 runtime','Complete matching prepared ModelProbe helper folder','granny2_x64.dll','Texture runtime xg_x.dll and kernelx.dll','User-owned game files and readable source database'],
+    external=['.NET 8 x64 runtime','Complete matching prepared ModelProbe helper folder','granny2_x64.dll','Texture runtime xg_x.dll and kernelx.dll','Native Xbox One PC xg.dll for AO; not Azimuth adapter','User-owned game files and readable source database'],
     publicReleaseCleared=False,reason='Original-code license, helper provenance/redistribution and clean-machine/gameplay verification remain open'),indent=2),encoding='utf-8')
 (out/'BUILD.json').write_text(json.dumps(dict(sourceRevision=revision,workingTreeModified=dirty,
     executableSha256=hashlib.sha256((out/'ForzaPort.exe').read_bytes()).hexdigest(),
