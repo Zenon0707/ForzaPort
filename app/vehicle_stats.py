@@ -5,10 +5,10 @@ def adapt(s,t,sid,tid):
  s.row_factory=t.row_factory=sqlite3.Row
  a=dict(s.execute('select * from Data_Car where Id=?',(sid,)).fetchone());b=dict(t.execute('select * from Data_Car where Id=?',(tid,)).fetchone());v={k:a[k] for k in FIELDS if k in a and k in b}
  if any(isinstance(x,float) and not math.isfinite(x) for x in v.values()):raise ValueError('Nonfinite showroom statistics')
- policy=None
+ policy=None;translated=None
  if 'ClassID' in a and 'ClassID' in b:
   from pi_diagnostics import classes,translate
   translated=translate(classes(s),classes(t),a['ClassID'],a['PerformanceIndex'])
   v.update(ClassID=translated['classId'],PerformanceIndex=translated['rawPI']);policy=translated['policy']
  if v:t.execute('update Data_Car set '+','.join('"'+k+'"=?'for k in v)+' where Id=?',list(v.values())+[tid])
- return dict(fields=v,classPolicy=policy,limits='Source showroom statistics are cached source figures, not an FH2 physics benchmark.')
+ return dict(fields=v,classPolicy=policy,piProvenance=dict(source=dict(classId=a.get('ClassID'),rawPI=a.get('PerformanceIndex'),cachedDisplayPI=a.get('PI')),nativeBefore=dict(classId=b.get('ClassID'),rawPI=b.get('PerformanceIndex'),cachedDisplayPI=b.get('PI')),translatedCatalogue=translated,runtimeCalculatedRawPI=None),limits='Source showroom statistics are cached source figures, not an FH2 physics benchmark. Runtime owned-car PI remains unmeasured.')

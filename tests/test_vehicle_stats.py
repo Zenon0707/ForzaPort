@@ -13,3 +13,7 @@ class StatsTests(unittest.TestCase):
  def test_rating_outside_class_refused(self):
   s,t=self.fixture(True),self.fixture(False);s.execute('update Data_Car set PerformanceIndex=.95')
   with self.assertRaisesRegex(ValueError,'outside'):adapt(s,t,1,1)
+ def test_pi_provenance_does_not_claim_runtime_measurement(self):
+  s,t=self.fixture(True),self.fixture(False);r=adapt(s,t,1,1)['piProvenance']
+  self.assertEqual(r['source']['rawPI'],.65);self.assertEqual(r['nativeBefore']['rawPI'],.4)
+  self.assertAlmostEqual(r['translatedCatalogue']['rawPI'],.825);self.assertIsNone(r['runtimeCalculatedRawPI'])

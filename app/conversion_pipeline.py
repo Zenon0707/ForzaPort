@@ -51,4 +51,6 @@ def coverage(profile,meta):
         if report[feature]['status']!='UNIMPLEMENTED':continue
         if report[feature]['evidence']:continue
         report[feature]['evidence']='Dedicated conversion and validation still required; donor retention is not source conversion'
+    if profile.get('piTranslation'):mark('pi',profile['piTranslation'],'APPROXIMATION')
+    if profile.get('ambientOcclusion'):mark('materials',dict(materialPolicy='Native finish approximations',ambientOcclusion=profile['ambientOcclusion']),'PARTIAL')
     return dict(schemaVersion=1,status='PARTIAL_CONVERSION_RUNTIME_UNPROVEN',features=report,complete=False,limitations=['Structural verification does not establish render/drive compatibility.','All requested features are enumerated; missing steps remain explicit.'])

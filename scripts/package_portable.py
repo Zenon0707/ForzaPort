@@ -25,7 +25,7 @@ def package(app,resources,output,private=False):
 Resources are detected automatically when supplied in these locations:
 
 ModelProbe/ModelProbe.dll - complete matching helper and its dependencies.
-TextureRuntime/xg_x.dll and kernelx.dll - separately supplied texture libraries.
+TextureRuntime/xg_x.dll and kernelx.dll - separately supplied texture libraries.\nTextureRuntime/xg.dll - native Xbox One PC XG library for AO alpha adaptation.\nThis is not Azimuth's similarly named adapter; never copy it into the game.
 SourceResources/gamedbRC.decrypted.sqlite - your readable FH6 database.
 SourceResources/Materials.zip - your FH6 source materials archive.
 Runtime/ - supplied official Extra Options runtime, license and corresponding source.

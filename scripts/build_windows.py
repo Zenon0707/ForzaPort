@@ -19,13 +19,17 @@ import shutil,importlib.metadata
 out=Path(a.dist).resolve();licenses=out/'licenses';licenses.mkdir(exist_ok=True)
 shutil.copy2(Path(sys.base_prefix)/'LICENSE.txt',licenses/'Python.txt')
 for name in ['Tcl.txt','Tk.txt']:shutil.copy2(root/'scripts/licenses'/name,licenses/name)
+pillow=importlib.metadata.distribution('Pillow')
+for notice in pillow.files:
+    if '/licenses/' in str(notice):
+        dest=licenses/'Pillow'/str(notice).split('/licenses/',1)[1];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(pillow.locate_file(notice),dest)
 dist=importlib.metadata.distribution('pyinstaller')
 notice=next(f for f in dist.files if str(f).endswith('licenses/COPYING.txt'))
 shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
 shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
 shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
-(out/'README.txt').write_text("""ForzaPort 0.10.7 - body graph attachment reconciliation evaluation candidate
+(out/'README.txt').write_text("""ForzaPort 0.10.7 - source AO evaluation candidate
 
 Double-click ForzaPort.exe. Python is included.
 

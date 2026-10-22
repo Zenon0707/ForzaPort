@@ -18,9 +18,10 @@ def resolve(source, car, archive, materials=None, requested_name=None):
     report = dict(status='SOURCE_PRESENTATION_PARTIAL', name=requested_name or generated,
                   nameOrigin='EXPLICIT' if requested_name and requested_name != generated else 'ARCHIVE_FALLBACK',
                   thumbnails={}, limitations=[])
+    locale = next((root / 'stripped/stringtables/EN.zip' for root in roots
+                   if (root / 'stripped/stringtables/EN.zip').is_file()), None)
+    if locale:report['locale']=str(locale)
     if report['nameOrigin'] != 'EXPLICIT':
-        locale = next((root / 'stripped/stringtables/EN.zip' for root in roots
-                       if (root / 'stripped/stringtables/EN.zip').is_file()), None)
         if locale:
             model = text(locale, 'Data_Car', car['DisplayName']).strip()
             make_row = source.execute('SELECT DisplayName FROM List_CarMake WHERE ID=?', (car['MakeID'],)).fetchone()

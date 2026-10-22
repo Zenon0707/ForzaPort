@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.7-presentation-evaluation'
+VERSION='0.10.7-ao-evaluation'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -191,17 +191,28 @@ def build(a):
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
  from vehicle_category import adapt as adapt_category
  from conversion_contracts import driver_report
- source_locale=getattr(a,'source_category_locale',None)
+ source_locale=getattr(a,'source_category_locale',None) or presentation.get('locale')
  if source_locale is None and getattr(a,'source_materials',None):
   source_locale=a.source_materials.resolve().parents[2]/'stripped/stringtables/EN.zip'
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
   profile['categoryTranslation']=adapt_category(source,target,car['Id'],meta['newCarId'],source_locale,mount/'media/stripped/stringtables/EN.zip')
  meta['categoryTranslation']=profile['categoryTranslation']
+ from pi_diagnostics import diagnose as diagnose_pi
+ with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target:
+  profile['piTranslation']=diagnose_pi(source,target,car['Id'],meta['newCarId'])
+ meta['piTranslation']=profile['piTranslation']
+ (out/'pi-report.json').write_text(json.dumps(profile['piTranslation'],indent=2))
  (out/'category-report.json').write_text(json.dumps(profile['categoryTranslation'],indent=2),encoding='utf-8')
  meta['driverPlacement']=driver_report(package/'files/mediapc/cars'/a.media_name.lower(),native,profile.get('cabinLocators',{}),profile.get('driverAlignment'))
  profile['driverPlacement']=meta['driverPlacement'];meta['conversionContractVersion']=1
  (out/'driver-placement-report.json').write_text(json.dumps(meta['driverPlacement'],indent=2),encoding='utf-8')
  (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
+ if a.rigid_shell:
+  from ambient_occlusion import stage as stage_ao
+  profile['ambientOcclusion']=stage_ao(a.source_zip,package/'files/mediapc/cars'/a.media_name.lower(),out/'ambient-occlusion',tool,a.texture_runtime)
+  meta['ambientOcclusion']=profile['ambientOcclusion']
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'
  meta.update(version=VERSION,sourceCar=profile['sourceIdentity'],baseline=donor,status='DONOR_TEST_VEHICLE_RUNTIME_UNPROVEN');(package/'package.json').write_text(json.dumps(meta,indent=2))
  rows=[]

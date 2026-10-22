@@ -31,6 +31,8 @@ def check(tool, runtime=None, source_cabin=True):
         raise ValueError('ModelProbe is too old for this app; select the matching prepared helper')
     if not caps.get('bodyKitGraph') or not caps.get('bodyKitStockAlias'):
         raise ValueError('ModelProbe is too old for automatic body kits; select the updated Dependencies folder')
+    if not caps.get('sourceAoAlpha'):
+        raise ValueError('ModelProbe is too old for source AO adaptation; select the matching updated Dependencies folder')
     if source_cabin and not caps.get('driverHipsTranslation'):
         raise ValueError('ModelProbe is too old for source driver retargeting; select the matching prepared helper')
     if source_cabin and not tool.with_name('granny2_x64.dll').is_file():

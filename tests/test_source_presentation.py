@@ -30,7 +30,8 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(r['nameOrigin'],'SOURCE_LOCALIZATION')
 
     def test_explicit_label_preserved(self):
-        self.assertEqual(self.call('My test car')['name'],'My test car')
+        r=self.call('My test car');self.assertEqual(r['name'],'My test car')
+        self.assertEqual(r['locale'],str(self.locale))
 
     def test_unavailable_locales_report_fallback(self):
         self.locale.unlink();r=self.call()

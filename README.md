@@ -44,7 +44,9 @@ A user has confirmed converted Autoshow geometry with 0.10.4 and a fresh source 
 
 The presentation evaluation update resolves names from source English localization and finds catalogue images automatically beside the original source game's car archive. Keep that game's `media/stripped` resources available. Missing images retain an explicitly reported donor fallback; explicit custom names remain supported. Existing converted ZIPs retain their original contents: reconvert the source to apply these changes.
 
-Source ambient-occlusion scene bindings are currently not transferred. Native material approximations can lose source shading detail. AO/bent-normal channel adaptation remains a release limitation; this update does not claim to fix it.
+The AO evaluation pass adapts unambiguous default source AO maps from BC7 alpha to native tiled R8 and binds them to converted stock/kit models. Thanks to Rock for the texture adapter. Supply the native Xbox One PC `xg.dll` in `Dependencies/TextureRuntime`; Azimuth's adapter is incompatible. Missing dependencies, conditional AO selectors and unavailable shared-library maps are reported. This is existing AO adaptation, not a new bake or a bent-normal shader port. Runtime appearance and UV sampling still need testing.
+
+`pi-report.json` records source PI/class, translated target catalogue data and the unmeasured runtime PI separately. Category assignment uses localized source/native category hierarchies, never copied numeric IDs. Source English labels are discovered beside the source car archive, including when a custom vehicle name is used.
 
 0.10.5 adds source-driven body-kit ownership and conditional part conversion for supported rigid layouts. Kit selection and driving require user testing. Use the matching helper in the supplied Dependencies folder; older helpers are rejected by setup.
 
