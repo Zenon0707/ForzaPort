@@ -70,8 +70,11 @@ def allowed(path,media,cid):
  if p.is_absolute() or '..' in p.parts or ':' in v:raise ValueError('Unsafe payload path')
  if v.startswith('mediapc/cars/'+media.lower()+'/'):return
  if v in ('mediapc/cars/'+media.lower()+'.zip','mediapc/cars/_library/scene/wheels/'+media.lower()+'.zip'):return
+ if v in ('media/cars/'+media.lower()+'.zip','media/cars/_library/scene/wheels/'+media.lower()+'.zip'):return
+ if v=='mediapc/zipmanifest.xml':return
  if v=='mediapc/stripped/gamedbrc.slt':return
  if v in ['mediapc/stripped/stringtables/en.zip','mediapc/stripped/stringtables/gb.zip']:return
+ if v in ['media/stripped/stringtables/en.zip','media/stripped/stringtables/gb.zip']:return
  if re.fullmatch(r'mediapc/stripped/rc0(?:hires)?/thumbnail_'+str(cid)+r'_(big|small)\.swatchbin',v):return
  raise ValueError('Payload path outside own-car/shared manifest allowlist: '+v)
 def main():

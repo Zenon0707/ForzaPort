@@ -13,7 +13,7 @@ def main():
  with tempfile.TemporaryDirectory(prefix='forzaport-validation-',dir=out.parent) as tmp:
   old=tempfile.tempdir;tempfile.tempdir=tmp
   try:
-   suite=unittest.defaultTestLoader.discover(str(Path(__file__).parent),pattern='test_*.py')
+   suite=unittest.defaultTestLoader.discover(str(Path(__file__).resolve().parents[1]/'tests'),pattern='test_*.py')
    with contextlib.redirect_stdout(stream),contextlib.redirect_stderr(stream):result=unittest.TextTestRunner(stream=stream,verbosity=2).run(suite)
   finally:tempfile.tempdir=old
  packages=[]

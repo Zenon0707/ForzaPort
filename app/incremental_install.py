@@ -12,6 +12,8 @@ import zipfile
 from registration_delta import (DB,LOCALES,load,apply_database,effective,merge_strings,
     connect,schema,links,rows,counter,qi,rewrite_locale,digest,reseal)
 from process_runner import run_process
+import zip_manifest as manifests
+from locale_layout import recorded_source, mirror_changes
 
 def checked_destination(root,operation,relative):
     from install_package import inside,allowed
@@ -33,7 +35,7 @@ def registry(root):
 
 def shared_snapshots(root,mount):
     from install_package import sha
-    paths=[root/'_forzaport-incremental.json']
+    paths=[root/'_forzaport-incremental.json',mount/manifests.BASE_MANIFEST,mount/manifests.OVERLAY_MANIFEST]
     for relative in [DB,*LOCALES]:
         paths.extend([mount/relative,mount/relative.replace('mediapc/','media/',1)])
     return {p:sha(p) for p in paths}
@@ -52,7 +54,8 @@ def preflight(delta,root,mount):
         if not item['path'].startswith('media/') or item['path']==DB.replace('mediapc/','media/'):raise ValueError('Invalid native dependency')
         if sha(inside(mount/item['path'],mount))!=item['sha256']:raise ValueError('Required native game resource differs: '+item['path'])
     media=delta['mediaName']
-    if any((mount/p).exists() for p in ['mediapc/cars/'+media.lower(),'mediapc/cars/'+media+'.zip','mediapc/cars/_library/scene/wheels/'+media+'.zip']):raise ValueError('Vehicle assets already exist; overwrite refused')
+    if any((mount/p).exists() for p in ['mediapc/cars/'+media.lower(),'mediapc/cars/'+media+'.zip','mediapc/cars/_library/scene/wheels/'+media+'.zip', 'media/cars/'+media.lower()+'.zip','media/cars/_library/scene/wheels/'+media.lower()+'.zip']):raise ValueError('Vehicle assets already exist; overwrite refused')
+    manifests.preflight(mount,media)
 
 def rebind_scene(own,delta,result,tool,work):
     if not tool or not Path(tool).is_file():raise ValueError('Select the matching prepared ModelProbe DLL for recipient-side scene ID binding')
@@ -78,6 +81,9 @@ def prepare(package,root,mount,work,tool):
             destination=path.with_name(path.name.replace('Thumbnail_'+str(oldid)+'_','Thumbnail_'+str(cid)+'_',1))
             if destination!=path:path.rename(destination)
     finalize(files,media,old.get('donorMedia',media))
+    manifest=manifests.install_plan(mount,files,media)
+    overlay=files/manifests.OVERLAY_MANIFEST;overlay.parent.mkdir(parents=True,exist_ok=True)
+    overlay.write_bytes(manifest.pop('bytes'))
     # Reuse conversion contracts after rebinding every recipient-dependent proof.
     meta=json.loads(json.dumps(old));meta.pop('registrationDelta',None);meta.pop('packageFormat',None);meta['newCarId']=cid
     if 'categoryTranslation' in meta:meta['categoryTranslation']['targetCar']=cid
@@ -90,7 +96,7 @@ def prepare(package,root,mount,work,tool):
     validate(staged)
     receipt=dict(format='incremental-car-v1',sourceKey=source_key(delta),mediaName=media,carId=cid,
                  inserted=result['inserted'],idMaps=result['maps'],strings=strings,schema=delta['schema'],
-                 source=delta['source'],sourcePackageSHA256=digest(package/'registration-delta.json'))
+                 source=delta['source'],sourcePackageSHA256=digest(package/'registration-delta.json'),manifest=manifest)
     return staged,receipt
 
 def commit_files(root,mount,changes,operation,expected=None):
@@ -177,9 +183,12 @@ def run(package,root,mount,mode,tool):
         if any(sha(p)!=value for p,value in snapshots.items()):raise RuntimeError('Recipient database/locales/history changed during staging; retry')
         meta=json.loads((staged/'package.json').read_text());payload=json.loads((staged/'payload.json').read_text());changes=[]
         for row in payload:
-            allowed(row['path'],operation['mediaName'],operation['carId']);destination=inside(mount/row['path'],mount)
-            if row['path'] not in [DB,*LOCALES] and destination.exists():raise ValueError('Unrelated asset overwrite refused: '+row['path'])
+            target=manifests.install_path(row['path'],operation['mediaName'])
+            allowed(target,operation['mediaName'],operation['carId']);destination=inside(mount/target,mount)
+            if row['path'] not in [DB,*LOCALES,manifests.OVERLAY_MANIFEST] and destination.exists():raise ValueError('Unrelated asset overwrite refused: '+row['path'])
             changes.append((destination,staged/'files'/row['path']))
+            if row['path'] in LOCALES:
+                changes.append((inside(mount/row['path'],mount),staged/'files'/row['path']))
         history=registry(root);entry=dict(carId=operation['carId'],mediaName=operation['mediaName'],source=operation['source'])
         history['imports'][operation['sourceKey']]=entry;reg=Path(temp)/'registry.json';reg.write_text(json.dumps(history,indent=2));changes.append((root/'_forzaport-incremental.json',reg))
         expected=dict(snapshots)
@@ -249,21 +258,30 @@ def undo(receipt,root,mount,confirm_unused=False):
                     if counter(dst,table)!=expected:raise ValueError('Undo changed unrelated rows')
                 if Counter(dst.execute('PRAGMA foreign_key_check'))-fk:raise ValueError('Undo creates dangling foreign keys')
                 if dst.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('Undo database integrity failed')
-        changes=[(mount/DB,database)]
+        changes=[(mount/DB,database)];refreshed={}
         for relative,members in operation['strings'].items():
-            source=effective(mount,relative);target=work/relative;target.parent.mkdir(parents=True,exist_ok=True)
+            source=recorded_source(operation,mount,relative);target=work/relative;target.parent.mkdir(parents=True,exist_ok=True)
             with zipfile.ZipFile(source) as z:changed={member:remove_strings(z.read(member),items) for member,items in members.items()}
-            rewrite_locale(source,target,changed);changes.append((mount/relative,target))
+            rewrite_locale(source,target,changed)
+            if operation.get('manifest'):
+                changes.extend(mirror_changes(mount,relative,target));refreshed[relative]=target
+            else:changes.append((mount/relative,target))
         prefix='Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount/'
         for row in operation['files']:
             relative=row['path']
             if not relative.startswith(prefix):continue
             rel=relative[len(prefix):]
-            if rel in [DB,*LOCALES]:continue
+            locale_targets=[manifests.install_path(p,operation['mediaName']) for p in LOCALES]
+            if rel in [DB,*LOCALES,manifests.OVERLAY_MANIFEST,manifests.BASE_MANIFEST,*locale_targets]:continue
             destination=checked_destination(root,operation,relative)
             if row['before'] is not None or sha(destination)!=row['after']:raise ValueError('Imported asset changed; undo refused')
             changes.append((destination,None))
             snapshots[destination]=row['after']
+        if operation.get('manifest'):
+            overlay=manifests.undo_plan(mount,operation,refreshed);destination=mount/manifests.OVERLAY_MANIFEST
+            if overlay is None:changes.append((destination,None))
+            else:
+                path=work/'zipmanifest.xml';path.write_bytes(overlay);changes.append((destination,path))
         history['imports'].pop(operation['sourceKey']);reg=work/'registry.json';reg.write_text(json.dumps(history,indent=2));changes.append((root/'_forzaport-incremental.json',reg))
         if any(sha(p)!=value for p,value in snapshots.items()):raise RuntimeError('Recipient changed during undo staging; retry')
         result=commit_files(root,mount,changes,dict(format='incremental-undo-v1',action='undo',mediaName=operation['mediaName'],carId=operation['carId'],importReceipt=str(receipt)),snapshots)

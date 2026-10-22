@@ -34,7 +34,7 @@ jobs:
         shell: pwsh
         run: |
           $process = Start-Process -FilePath "$pwd/dist/ForzaPort.exe" -ArgumentList @('--smoke-test', "$pwd/dist/smoke.txt") -WindowStyle Hidden -Wait -PassThru
-          if ($process.ExitCode -ne 0 -or (Get-Content dist/smoke.txt) -ne 'UI_STARTED_AND_CLOSED') { throw 'Desktop smoke test failed' }
+          if ($process.ExitCode -ne 0 -or (Get-Content dist/smoke.txt) -ne 'GUI_STARTED_AND_CLOSED_NO_CONVERSION_OR_INSTALL') { throw 'Desktop smoke test failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-desktop-build

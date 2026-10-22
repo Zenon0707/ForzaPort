@@ -6,6 +6,7 @@ import install_package as app
 
 class InstallerTests(unittest.TestCase):
  def setUp(self):
+  runtime=patch('game_runtime.check');runtime.start();self.addCleanup(runtime.stop)
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
   self.base=Path(self.tmp.name);self.root=self.base/'test';self.root.mkdir()
   (self.root/'azimuth.exe').write_bytes(b'fixture marker, not executable')

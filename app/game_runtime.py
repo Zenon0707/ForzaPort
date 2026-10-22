@@ -10,7 +10,8 @@ import time
 
 HOST_SHA256 = '78a5f635b3241918707b5acddeaa96bd59ccb3819490e9218ee152497ca73639'
 TLS_SHA256 = 'd92ff5c173ec42c2f371d8d28a30c5535489f7f0dffa43363860cf1fe70ee695'
-PROXY_SHA256 = 'dd4085d4296fafb711874c57017a152f9c4aac6c95650b584f1e3da0c5c0d25a'
+PROXY_SHA256 = 'd372b3a331c93cbbbf984d9a3b5df63836fdfb2aee26a10660c838c4806ff3d5'
+LEGACY_PROXY_SHA256 = 'dd4085d4296fafb711874c57017a152f9c4aac6c95650b584f1e3da0c5c0d25a'
 
 
 def digest(path):
@@ -32,7 +33,8 @@ def supported(root):
 
 def check(root):
     root = supported(root)
-    if digest(root / 'winmm.dll') != PROXY_SHA256:
+    proxy = digest(root / 'winmm.dll')
+    if proxy not in (PROXY_SHA256, LEGACY_PROXY_SHA256):
         raise ValueError('Required ForzaPort media-override runtime is missing or differs. '
                          'Use Settings > Prepare FH2 runtime with the supplied Runtime folder. '
                          'Add Car writes mediapc assets which require this runtime.')
@@ -42,7 +44,8 @@ def check(root):
         raise ValueError('FH2_ExtraOptions.ini must enable Global/Enabled and Files/EnableMediaOverrides. '
                          'Existing settings are preserved; enable these two options and check setup again.')
     return dict(status='RUNTIME_FILES_VERIFIED_GAMEPLAY_UNPROVEN', hostSHA256=HOST_SHA256,
-                proxySHA256=PROXY_SHA256, version='Azimuth 0.9.10',
+                proxySHA256=proxy, version='Azimuth 0.9.10',
+                profile='Official Extra Options 0.2.98' if proxy==PROXY_SHA256 else 'Legacy ForzaPort custom 0.2.88; optional historical hooks retained',
                 limitation='File checks do not prove the hook executed or the vehicle renders correctly')
 
 
@@ -65,7 +68,7 @@ def install(root, payload):
     with target_lock(root):
         closed()
         current = digest(root / 'winmm.dll')
-        if current not in (None, PROXY_SHA256):
+        if current not in (None, PROXY_SHA256, LEGACY_PROXY_SHA256):
             raise ValueError('Another winmm.dll already exists. Refusing to overwrite another mod; resolve that conflict first.')
         if current == PROXY_SHA256:
             return check(root) | dict(changed=False)
@@ -90,7 +93,11 @@ def install(root, payload):
             if not ini.getboolean('Global','Enabled',fallback=False) or not ini.getboolean('Files','EnableMediaOverrides',fallback=False):
                 raise ValueError('Existing INI disables overrides. Enable Global/Enabled and Files/EnableMediaOverrides; settings will not be overwritten.')
         for name, source in sources.items():
-            record['files'].append(dict(path=name, before=digest(root / name), after=digest(source)))
+            row=dict(path=name, before=digest(root / name), after=digest(source))
+            if row['before']:
+                saved=backup/('before-'+name);shutil.copy2(root/name,saved);row['backup']=saved.name
+                if digest(saved)!=row['before']:raise ValueError('Runtime backup verification failed')
+            record['files'].append(row)
         record['status'] = 'INSTALLING'
         receipt.write_text(json.dumps(record, indent=2))
         try:
@@ -105,8 +112,10 @@ def install(root, payload):
         except BaseException:
             # Only newly created, hash-matching files may be removed.
             for row in record['files']:
-                if row['before'] is None and digest(root / row['path']) == row['after']:
-                    (root / row['path']).unlink()
+                if digest(root / row['path']) == row['after']:
+                    if row['before'] is None:(root / row['path']).unlink()
+                    elif digest(backup/row['backup'])==row['before']:
+                        shutil.copy2(backup/row['backup'],root/row['path'])
                 (root / (row['path'] + '.forzaport-runtime-new')).unlink(missing_ok=True)
             record['status'] = 'ROLLED_BACK'
             receipt.write_text(json.dumps(record, indent=2))
@@ -120,7 +129,8 @@ def undo(root, receipt):
     record = json.loads(receipt.read_text())
     if record.get('format') != 'forzaport-runtime-v1' or record.get('root') != str(root) or record.get('status') not in ('INSTALLED','INSTALLING'):
         raise ValueError('Select an installed/interrupted ForzaPort runtime receipt')
-    if any(row.get('path') not in ('winmm.dll','FH2_ExtraOptions.ini') or row.get('before') is not None for row in record['files']):
+    if any(row.get('path') not in ('winmm.dll','FH2_ExtraOptions.ini') or
+           (row.get('before') is not None and (row.get('path')!='winmm.dll' or row['before']!=LEGACY_PROXY_SHA256 or row.get('backup')!='before-winmm.dll' or digest(receipt.parent/row['backup'])!=row['before'])) for row in record['files']):
         raise ValueError('Unsupported runtime receipt scope')
     with target_lock(root):
         closed()
@@ -131,7 +141,10 @@ def undo(root, receipt):
         if any(digest(root / row['path']) not in (row['after'], None) for row in record['files']):
             raise ValueError('Runtime/config changed since installation; refusing removal')
         for row in record['files']:
-            (root / row['path']).unlink(missing_ok=True)
+            if row['before']:
+                temporary=root/(row['path']+'.forzaport-runtime-restore')
+                shutil.copy2(receipt.parent/row['backup'],temporary);os.replace(temporary,root/row['path'])
+            else:(root / row['path']).unlink(missing_ok=True)
         record['status'] = 'ROLLED_BACK'
         receipt.write_text(json.dumps(record, indent=2))
     return dict(status='RUNTIME_REMOVED', receipt=str(receipt))

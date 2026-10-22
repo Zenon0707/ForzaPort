@@ -60,6 +60,13 @@ def links(db,table):
     return result
 
 def effective(mount,relative):
+    if relative in LOCALES and (Path(mount)/'mediapc/zipmanifest.xml').is_file():
+        native=Path(mount)/relative.replace('mediapc/','media/',1)
+        overlay=Path(mount)/relative
+        if native.is_file():
+            if overlay.is_file() and digest(overlay)!=digest(native):
+                raise ValueError('Localization overlay differs from manifest physical archive; use the owning receipt Undo before another import')
+            return native
     path=Path(mount)/relative
     return path if path.is_file() else Path(mount)/relative.replace('mediapc/','media/',1)
 

@@ -34,10 +34,7 @@ def prepare(values):
             options=[r for r in donors(game) if (game/MOUNT/'media/cars'/(r['media'].lower()+'.zip')).is_file()]
             if not options:raise ValueError('No native donor archive found')
             token=archive.stem.casefold();make=token.split('_')[0]
-            overrides=json.loads((Path(__file__).parent/'profiles/import-overrides.json').read_text())['cars']
-            profile=next((v for k,v in overrides.items() if k.casefold()==archive.stem.casefold()),None)
-            match=next((r for r in options if profile and r['id']==profile['donorId'] and r['media']==profile['nativeMedia']),None)
-            donor=match['id'] if match else max(options,key=lambda r:(r['media'].casefold().split('_')[0]==make,SequenceMatcher(None,token,r['media'].casefold()).ratio(),-r['id']))['id']
+            donor=max(options,key=lambda r:(r['media'].casefold().split('_')[0]==make,SequenceMatcher(None,token,r['media'].casefold()).ratio(),-r['id']))['id']
         suffix=re.search(r'_(\d{2})$',archive.stem)
         if not suffix:raise ValueError('Cannot infer source year from archive name; use the experimental CLI with an explicit year')
         yy=int(suffix[1]);year=2000+yy if yy<=30 else 1900+yy

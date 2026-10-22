@@ -20,6 +20,8 @@ class IncrementalTests(unittest.TestCase):
         self.root=self.base/'recipient';self.root.mkdir();(self.root/'azimuth.exe').write_bytes(b'not an executable')
         self.mount=self.root/'Anthem_1.0.0.64_x64__8wekyb3d8bbwe/Mount'
         self.native=self.mount/'media/stripped/gamedbRC.slt';self.native.parent.mkdir(parents=True)
+        import zip_manifest
+        (self.mount/'media/zipmanifest.xml').write_bytes(zip_manifest.render('3',[]))
         with contextlib.closing(sqlite3.connect(self.native)) as c,c:
             c.executescript('CREATE TABLE Data_Car(Id INTEGER PRIMARY KEY, MediaName TEXT, MakeID INT, ModelId INT, StockWheelID INT, BaseCost INT, Thumbnail TEXT);'
                 'CREATE TABLE List_CarMake(ID INTEGER PRIMARY KEY, ManufacturerCode TEXT, DisplayName TEXT);'

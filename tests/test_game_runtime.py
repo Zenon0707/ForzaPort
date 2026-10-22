@@ -46,6 +46,16 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Another winmm'):runtime.install(self.root,self.payload)
         self.assertEqual((self.root/'winmm.dll').read_bytes(),b'other mod')
 
+    def test_known_legacy_upgrade_has_verified_backup_and_undo(self):
+        legacy=b'known legacy';hashvalue=hashlib.sha256(legacy).hexdigest()
+        (self.root/'winmm.dll').write_bytes(legacy)
+        (self.root/'FH2_ExtraOptions.ini').write_text('[Global]\nEnabled=1\n[Files]\nEnableMediaOverrides=1\n')
+        with patch.object(runtime,'LEGACY_PROXY_SHA256',hashvalue):
+            result=runtime.install(self.root,self.payload)
+            self.assertEqual((self.root/'winmm.dll').read_bytes(),b'known proxy')
+            runtime.undo(self.root,result['receipt'])
+            self.assertEqual((self.root/'winmm.dll').read_bytes(),legacy)
+
     def test_disabled_ini_is_preserved(self):
         ini=self.root/'FH2_ExtraOptions.ini';ini.write_text('[Global]\nEnabled=0\n')
         with self.assertRaisesRegex(ValueError,'Existing INI'):runtime.install(self.root,self.payload)

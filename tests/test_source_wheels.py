@@ -71,7 +71,7 @@ class SourceWheelTests(unittest.TestCase):
 
     def test_normal_build_uses_source_converter_not_repair_cache(self):
         import ast
-        tree = ast.parse(Path(__file__).with_name('convert_car.py').read_text(encoding='utf-8'))
+        tree = ast.parse((Path(__file__).resolve().parents[1]/'app/convert_car.py').read_text(encoding='utf-8'))
         imports = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
         self.assertIn('source_wheels', imports)
         self.assertNotIn('wheel_recipe_cache', imports)

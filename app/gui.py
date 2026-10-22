@@ -1,0 +1,225 @@
+"""Single-archive desktop. Workers own conversion; this module never launches FH2."""
+import datetime
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import sys
+import threading
+import tkinter as tk
+from tkinter import ttk,filedialog,messagebox
+import zipfile
+
+
+class App:
+    def __init__(self,root):
+        self.root=root;root.title('ForzaPort');root.geometry('920x720');root.minsize(780,600)
+        self.busy=False;self.events=queue.Queue();self.last_built=None;self.last_output=None;self.generation=0
+        self.home=Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'ForzaPort'
+        self.home.mkdir(parents=True,exist_ok=True);self.settings_file=self.home/'settings.json'
+        defaults=dict(archive='',game='',database='',materials='',tool='',runtime='',thumbnails='',sourceGame='FH6',
+                      builds=str(Path.home()/'Documents/ForzaPort Builds'),name='',media='',resources='')
+        saved={}
+        if self.settings_file.is_file():
+            try:
+                saved=json.loads(self.settings_file.read_text());defaults.update({k:v for k,v in saved.items() if k in defaults and isinstance(v,str)})
+            except (ValueError,OSError):pass
+        if getattr(sys,'frozen',False):
+            from bundle_resources import discover
+            for key,value in discover(sys.executable).items():
+                if not defaults[key] or not Path(defaults[key]).exists():defaults[key]=value
+        self.values={k:tk.StringVar(value=v) for k,v in defaults.items()};self.dark=tk.BooleanVar(value=bool(saved.get('_darkMode',True)))
+        shell=ttk.Frame(root,padding=20);shell.pack(fill='both',expand=True)
+        ttk.Label(shell,text='ForzaPort',font=('Segoe UI',24,'bold')).pack(anchor='w',pady=(0,12))
+        self.tabs=ttk.Notebook(shell);self.tabs.pack(fill='both',expand=True)
+        convert=ttk.Frame(self.tabs,padding=18);settings=ttk.Frame(self.tabs,padding=18)
+        self.tabs.add(convert,text='Convert');self.tabs.add(settings,text='Settings')
+        ttk.Label(convert,text='Choose a car archive',font=('Segoe UI',18,'bold')).pack(anchor='w',pady=(5,14))
+        row=ttk.Frame(convert);row.pack(fill='x');ttk.Entry(row,textvariable=self.values['archive']).pack(side='left',fill='x',expand=True)
+        ttk.Button(row,text='Choose ZIP',command=self.choose_archive).pack(side='left',padx=(8,0))
+        ttk.Label(convert,text='Source archive → converted package. Existing package → add to game.').pack(anchor='w',pady=10)
+        style=ttk.Style(root);style.configure('Primary.TButton',font=('Segoe UI',17,'bold'),padding=(20,14))
+        self.primary=ttk.Button(convert,text='Convert archive',style='Primary.TButton',command=lambda:self.guard(self.convert))
+        self.primary.pack(anchor='w',pady=12)
+        self.status=tk.StringVar(value='Set your folders once in Settings, then choose an archive.')
+        ttk.Label(convert,textvariable=self.status,wraplength=790).pack(anchor='w',pady=12)
+        row=ttk.Frame(convert);row.pack(anchor='w');self.export_button=ttk.Button(row,text='Export ZIP',command=lambda:self.guard(self.export))
+        self.export_button.pack(side='left',padx=(0,8));self.add_button=ttk.Button(row,text='Add to game',command=lambda:self.guard(self.add))
+        self.add_button.pack(side='left');self.result_buttons(False)
+        row=ttk.Frame(convert);row.pack(anchor='w',pady=16)
+        ttk.Button(row,text='Undo / recover import',command=lambda:self.guard(self.undo)).pack(side='left',padx=(0,8))
+        ttk.Button(row,text='Open results',command=self.open_results).pack(side='left')
+        self.field(settings,'FH2 / Azimuth folder','game','folder')
+        self.field(settings,'Source resources folder','resources','resources')
+        row=ttk.Frame(settings);row.pack(fill='x',pady=4);ttk.Label(row,text='Source game',width=25).pack(side='left')
+        ttk.Combobox(row,textvariable=self.values['sourceGame'],values=['FH6','FH5'],state='readonly',width=10).pack(side='left')
+        self.field(settings,'Builds folder','builds','folder')
+        row=ttk.Frame(settings);row.pack(anchor='w',pady=10)
+        ttk.Button(row,text='Check setup',command=lambda:self.guard(self.check_setup)).pack(side='left',padx=(0,8))
+        ttk.Button(row,text='Prepare / update runtime',command=lambda:self.guard(self.prepare_runtime)).pack(side='left',padx=(0,8))
+        ttk.Button(row,text='Save settings',command=lambda:self.guard(self.save)).pack(side='left')
+        ttk.Label(settings,text='Azimuth 0.9.10. Standard runtime: official Extra Options 0.2.98. No game is launched.',wraplength=770).pack(anchor='w',pady=5)
+        self.advanced=ttk.Frame(settings);self.advanced_visible=False
+        ttk.Button(settings,text='Advanced resource paths',command=self.toggle_advanced).pack(anchor='w',pady=4)
+        for title,key in [('Readable source database','database'),('Source Materials.zip','materials'),('ModelProbe.dll','tool'),('Texture runtime folder','runtime'),('Optional thumbnails','thumbnails')]:
+            self.field(self.advanced,title,key,'folder' if key=='runtime' else 'file')
+        ttk.Checkbutton(settings,text='Dark mode',variable=self.dark,command=self.theme).pack(anchor='w',pady=4)
+        self.activity=ttk.Progressbar(shell,mode='indeterminate');self.activity.pack(fill='x',pady=(10,4))
+        ttk.Label(shell,text='Activity').pack(anchor='w');self.log=tk.Text(shell,height=8,wrap='word',font=('Consolas',9));self.log.pack(fill='both',expand=False)
+        for value in self.values.values():value.trace_add('write',self.invalidate)
+        root.protocol('WM_DELETE_WINDOW',self.close);self.theme();root.after(100,self.poll)
+
+    def field(self,parent,title,key,kind):
+        row=ttk.Frame(parent);row.pack(fill='x',pady=3);ttk.Label(row,text=title,width=25).pack(side='left')
+        ttk.Entry(row,textvariable=self.values[key]).pack(side='left',fill='x',expand=True)
+        ttk.Button(row,text='Browse',command=lambda:self.browse(key,kind)).pack(side='left',padx=(6,0))
+
+    def browse(self,key,kind):
+        if self.busy:return
+        selected=filedialog.askdirectory() if kind in ('folder','resources') else filedialog.askopenfilename()
+        if not selected:return
+        self.values[key].set(selected)
+        if kind=='resources':
+            from bundle_resources import discover
+            root=Path(selected)
+            for k,v in discover(root/'App/ForzaPort.exe').items():self.values[k].set(v)
+            for k,relative in [('database','gamedbRC.decrypted.sqlite'),('materials','Materials.zip'),('tool','ModelProbe.dll')]:
+                if (root/relative).is_file():self.values[k].set(str(root/relative))
+
+    def choose_archive(self):
+        if self.busy:return
+        selected=filedialog.askopenfilename(title='Choose source car or converted package',filetypes=[('Archives','*.zip')])
+        if not selected:return
+        self.values['archive'].set(selected)
+        self.primary.configure(text='Add package to game' if self.is_package(selected) else 'Convert archive')
+        self.status.set(Path(selected).name+' selected.')
+
+    @staticmethod
+    def is_package(path):
+        with zipfile.ZipFile(path) as archive:return 'registration-delta.json' in archive.namelist() and 'package.json' in archive.namelist()
+
+    def invalidate(self,*_):
+        self.generation+=1;self.last_built=None;self.result_buttons(False)
+
+    def result_buttons(self,enabled):
+        for button in (self.export_button,self.add_button):button.configure(state='normal' if enabled and not self.busy else 'disabled')
+
+    def save(self):
+        data={k:v.get() for k,v in self.values.items() if k not in ('archive','name','media')}
+        data['_darkMode']=self.dark.get()
+        self.settings_file.write_text(json.dumps(data,indent=2));self.write('Settings saved for this Windows user.')
+
+    def check_setup(self):
+        from resource_preflight import check_setup
+        result=check_setup({k:v.get() for k,v in self.values.items()});self.save()
+        self.write('Setup verified. '+result['gameRuntime']['profile']+'. Gameplay is tested separately.')
+
+    def prepare_runtime(self):
+        from game_runtime import bundled_folder,supported,install
+        target=supported(self.values['game'].get())
+        try:payload=bundled_folder()
+        except ValueError:
+            chosen=filedialog.askdirectory(title='Choose the supplied Runtime folder')
+            if not chosen:return
+            payload=Path(chosen)
+        if messagebox.askyesno('Prepare runtime',f'Prepare official Extra Options for {target}? Close FH2 first. Known legacy proxies can be upgraded with a backup; unknown mods are refused. Game executables and saves are preserved.'):
+            self.write(json.dumps(install(target,payload),indent=2))
+
+    def convert(self):
+        if self.busy:return
+        archive=self.values['archive'].get()
+        if not archive:raise ValueError('Choose a car ZIP first')
+        if self.is_package(archive):return self.add_archive(archive)
+        from workshop_request import prepare
+        values={k:v.get() for k,v in self.values.items()}
+        from resource_preflight import check_setup
+        check_setup(values)
+        parent=Path(values['builds']).expanduser();parent.mkdir(parents=True,exist_ok=True)
+        name=Path(archive).stem;values.update(mode='build',media=('FP_'+re.sub('[^A-Za-z0-9_]','_',name))[:64],
+            name=name.replace('_',' '),output=str(parent/(name+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
+        request=prepare(values);self.save();self.last_output=Path(request['output'])
+        self.launch(request['module'],request['args'],request['package'])
+
+    def add_archive(self,archive):
+        from roster_plan import locate
+        game=locate(self.values['game'].get())
+        if messagebox.askyesno('Add package',f'Add this package to {game}? Close FH2 first. A receipt and rollback backup will be saved.'):
+            self.launch('portable_import',['--archive',archive,'--test-root',str(game),'--tool',self.values['tool'].get()])
+
+    def add(self):
+        if not self.last_built:raise ValueError('Convert an archive first')
+        from roster_plan import locate
+        game=locate(self.values['game'].get())
+        if messagebox.askyesno('Add to game',f'Add the converted package to {game}? Close FH2 first. A receipt supports guarded undo.'):
+            self.launch('install_package',['install','--package',str(self.last_built),'--test-root',str(game),'--tool',self.values['tool'].get()])
+
+    def export(self):
+        if not self.last_built:raise ValueError('Convert an archive first')
+        selected=filedialog.asksaveasfilename(title='Export converted car',defaultextension='.zip',initialfile=self.last_built.parent.name+'.zip')
+        if selected:self.launch('export_package',['--package',str(self.last_built),'--destination',selected])
+
+    def undo(self):
+        if self.busy:return
+        from roster_plan import locate
+        game=locate(self.values['game'].get())
+        selected=filedialog.askopenfilename(title='Choose import receipt',initialdir=str(game/'_forzaport-backups'),filetypes=[('Receipt','*.json')])
+        if not selected:return
+        receipt=json.loads(Path(selected).read_text());mode='recover' if receipt.get('status')=='INSTALLING' else 'rollback'
+        if receipt.get('format')=='forzaport-runtime-v1':
+            from game_runtime import undo
+            if messagebox.askyesno('Undo runtime','Restore the runtime recorded in this receipt? Dependent imports and newer changes block removal.'):
+                self.write(json.dumps(undo(game,selected),indent=2))
+            return
+        if not messagebox.askyesno('Guarded undo','Confirm this car is not owned/referenced by saves, tunes or another mod. Saves will not be edited. Receipt ownership checks may refuse removal. Continue?'):return
+        args=[mode,'--test-root',str(game),'--receipt',selected]
+        if mode=='rollback' and receipt.get('format')=='incremental-car-v1':args.append('--confirm-unused-car')
+        self.launch('install_package',args)
+
+    def launch(self,module,args,package=None):
+        if self.busy:raise ValueError('Wait for the current operation')
+        self.busy=True;self.activity.start();self.primary.configure(state='disabled');self.result_buttons(False)
+        generation=self.generation;self.status.set('Working. Details are recorded below.');self.write('Starting '+module.replace('_',' '))
+        output=Path(args[args.index('--output')+1]) if '--output' in args else None
+        def worker():
+            try:
+                from worker_process import run
+                from build_feedback import save_feedback
+                result=run(module,args,capture_output=True);summary=save_feedback(module,result,output)
+                logs=self.home/'logs';logs.mkdir(exist_ok=True)
+                (logs/(datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.log')).write_text((result.stdout or '')+'\n'+(result.stderr or ''),encoding='utf-8')
+                self.events.put((result.returncode,summary,package,generation))
+            except Exception as exc:self.events.put((1,str(exc),None,generation))
+        threading.Thread(target=worker,daemon=True).start()
+
+    def poll(self):
+        try:
+            while True:
+                code,text,package,generation=self.events.get_nowait();self.busy=False;self.activity.stop();self.primary.configure(state='normal')
+                if code==0 and package and generation==self.generation:
+                    self.last_built=Path(package);self.status.set('Package built. Export it or add it to your game. Gameplay testing is still required.')
+                elif code:self.status.set('Operation refused or failed. Read the details below; no successful result is claimed.')
+                else:self.status.set('Operation completed. See the receipt or exported file in the details.')
+                self.result_buttons(self.last_built is not None);self.write(text)
+        except queue.Empty:pass
+        self.root.after(100,self.poll)
+
+    def write(self,text):self.log.insert('end',str(text)+'\n');self.log.see('end')
+    def guard(self,fn):
+        try:return fn()
+        except Exception as exc:self.write(str(exc));messagebox.showerror('ForzaPort',str(exc))
+    def open_results(self):
+        path=self.last_output or Path(self.values['builds'].get())
+        if path.is_dir():os.startfile(path)
+    def toggle_advanced(self):
+        self.advanced_visible=not self.advanced_visible
+        if self.advanced_visible:self.advanced.pack(fill='x',pady=4)
+        else:self.advanced.pack_forget()
+    def theme(self):
+        bg,fg,field=('#202124','#eeeeee','#303238') if self.dark.get() else ('#f0f0f0','#202124','#ffffff')
+        style=ttk.Style(self.root);style.theme_use('clam');style.configure('.',background=bg,foreground=fg,fieldbackground=field)
+        style.map('TCombobox',fieldbackground=[('readonly',field)],foreground=[('readonly',fg)])
+        self.root.configure(background=bg);self.log.configure(background=field,foreground=fg,insertbackground=fg)
+    def close(self):
+        if self.busy:messagebox.showinfo('Operation running','Let the active operation finish before closing.');return
+        self.root.destroy()
