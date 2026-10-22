@@ -1,5 +1,17 @@
 # Chat mode handoff and local file map
 
+## Current 0.10.2 portable GUI candidate — 22 October 2026
+
+Target folder: `C:\Users\Sham\Downloads\ForzaPort-0.10.2-Portable-Test`. Run `App\ForzaPort.exe`; the sibling `ForzaPort-0.10.2-Portable-Test-Tester-App.zip` excludes owner-supplied helper/vendor/game resources. Do not send the complete private local folder wholesale. Packaging verification is under workspace `outputs/day81-portable`.
+
+Frozen implementation commit: `ae3a7b4867ef6c28cca25234aacbdd2698faaaad` (clean). EXE SHA-256: `08b21bfd000271f9bbf65159cf247a75b24625b795f935fb664a8a89294398ac`. The matching ModelProbe helper remains `outputs/day78-rc/ModelProbe-helper/ModelProbe.dll` (unchanged). Official Extra Options 0.2.98 and corresponding source/metadata are staged in `outputs/day81-portable/Runtime`; historical custom source is not the standard runtime payload.
+
+Read [the detailed consolidation/repair-provenance report](CONSOLIDATION_REPORT_2026-10-22.md) and [codebase map](CODEBASE_MAP.md) first. The GUI has Convert and Settings only. Normal Convert/Add Car offers required known-runtime and INI preparation with confirmation/backup/undo; no manual extra-options edits are required. Manifest/locale routing belongs to the installer transaction. Tests are now in tests/; `python tests/run.py ...` runs targeted tests and `python app/validate_all.py --output ...` runs the synthetic suite.
+
+Final suite: 315 synthetic tests passed, zero real packages audited. GUI startup passed. **No real car conversion, game copy, game launch or B/C-drive installation was performed in this consolidation. All further real conversion/install acceptance is by the user through the GUI.** Current B/C host, game executable, TLS, legacy proxy and INI hashes match. The existing Candidate 3 import's later unrecorded display-name change still prevents guarded Undo; its media/mediapc locale shadow mismatch is now a setup refusal, not something to overwrite automatically. Preserve its registry, saves and receipts. Evidence: `environment-comparison.json`, `locale-comparison.json`, `current-locale-guards.json`, `active-manifest-locale-audit.json` under day81.
+
+The 0.10.1/RC1 sections below are historical checkpoints, not the current runtime or GUI instructions.
+
 ## Current evaluation folder — 22 October 2026
 
 Use `C:\Users\Sham\Downloads\ForzaPort-0.10.1-Private-Evaluation\App\ForzaPort.exe` (packaged and copied successfully). Its BUILD.json identifies clean implementation commit `0fbdc20977b596839859eece024bf600e46a95ec`; EXE SHA-256 `13b6edfb3062035e84b5f6376fc6350c087c54c957050e9d253d28d934099e9b`. The matching helper remains `outputs/day78-rc/ModelProbe-helper/ModelProbe.dll`, hash `37beb1f02051a1c8b3724ee982e1f1f22a488ed4fbf582b38608be9b7bc16dba`.
