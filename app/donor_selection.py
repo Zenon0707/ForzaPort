@@ -101,7 +101,7 @@ def choose(source, native, car, archives, source_zip, override=None):
                 raise ValueError('Electric/combustion foundation mismatch')
             candidate_engine = None if electric else stock_engine(native, row['Id'])
             if not electric and any(candidate_engine[k] != engine[k] for k in
-                                    ('ConfigID', 'CylinderID', 'AspirationID_Stock', 'VariableTimingID')):
+                                    ('ConfigID', 'AspirationID_Stock', 'VariableTimingID')):
                 raise ValueError('Stock engine adapter layout/cylinder/aspiration/timing incompatible')
             path = Path(archives) / (row['MediaName'] + '.zip')
             if not path.is_file():
@@ -112,17 +112,22 @@ def choose(source, native, car, archives, source_zip, override=None):
             if requirements['steering'] and not caps['animationBind']:
                 raise ValueError('Native animation bind required for source steering')
             value, terms = score(src, row | body(native, row['Id']))
+            engine_approximation = None
+            if not electric and candidate_engine['CylinderID'] != engine['CylinderID']:
+                from engine_compatibility import cylinder_approximation
+                engine_approximation = cylinder_approximation(source,native,engine,candidate_engine)
+                terms['CylinderApproximation'] = 100 + abs(engine_approximation['sourceCylinders']-engine_approximation['nativeCylinders'])
             compatibility=controller_compatibility(requirements,caps)
             terms['MissingDeclaredControllers']=3*len(compatibility['unmappedControllers'])
             terms['MissingProjectorSides']=8*len(compatibility['missingProjectorSides'])
             value=round(sum(terms.values()),8)
             accepted.append(dict(id=row['Id'], media=row['MediaName'], score=value,
-                                 scoreTerms=terms, capabilities=caps,controllerCompatibility=compatibility))
+                                 scoreTerms=terms, capabilities=caps,controllerCompatibility=compatibility,engineApproximation=engine_approximation))
         except (ValueError, OSError, zipfile.BadZipFile) as exc:
             rejected.append(dict(id=row['Id'], reason=str(exc)))
     if not accepted:
         raise ValueError('No structurally compatible native donor; override cannot bypass requirements. '+ '; '.join(str(n)+' '+reason for reason,n in Counter(r['reason'] for r in rejected).most_common(4)))
-    accepted.sort(key=lambda r: (r['score'], r['id']))
+    accepted.sort(key=lambda r: (r['engineApproximation'] is not None, abs(r['engineApproximation']['sourceCylinders']-r['engineApproximation']['nativeCylinders']) if r['engineApproximation'] else 0, r['score'], r['id']))
     best = accepted[0]
     return best | dict(electric=electric, reason='Structural requirements plus deterministic layout/dimension/physics score',
                        requirements=requirements, candidates=accepted[:10], rejected=rejected,

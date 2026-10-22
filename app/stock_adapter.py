@@ -32,7 +32,10 @@ def adapt(s,t,sid,tid):
  else:
   source,target=owner('Engine','EngineID');eid=source['EngineID'];teid=target['EngineID'];engine=one(s,'select * from Data_Engine where EngineID=?',(eid,));native=one(t,'select * from Data_Engine where EngineID=?',(teid,))
   # Layout changes require the complete compatible native engine family; no guessing.
-  if engine['ConfigID']!=native['ConfigID'] or engine['CylinderID']!=native['CylinderID']:raise NotImplementedError('Combustion layout/cylinder change requires a compatible donor engine')
+  if engine['ConfigID']!=native['ConfigID']:raise NotImplementedError('Combustion layout/cylinder change requires a compatible donor engine')
+  if engine['CylinderID']!=native['CylinderID']:
+   from engine_compatibility import cylinder_approximation
+   changes.append(dict(engineApproximation=cylinder_approximation(s,t,engine,native)))
   rootfields={k:v for k,v in engine.items() if k in columns(t,'Data_Engine') and k not in ['EngineID','MediaName','EngineName','ConfigID','CylinderID','AspirationID_Stock','VariableTimingID']}
   if engine['VariableTimingID']!=native['VariableTimingID']:raise NotImplementedError('Variable timing topology mismatch')
   if engine['AspirationID_Stock']!=native['AspirationID_Stock']:raise NotImplementedError('Aspiration topology mismatch')

@@ -53,6 +53,7 @@ def stage(source, target, source_car, target_car, media, package_files, mount,
                               (make['ManufacturerCode'],)).fetchall()
     if len(existing) > 1:
         raise ValueError('Ambiguous native manufacturer code')
+    country_report=None
     if existing:
         native = dict(existing[0]); created = False
     else:
@@ -66,11 +67,16 @@ def stage(source, target, source_car, target_car, media, package_files, mount,
         native_locale = mount / 'media/stripped/stringtables/EN.zip'
         countries = [r['CountryID'] for r in target.execute('SELECT * FROM List_Country')
                      if text(native_locale, 'List_Country', r['Country']).casefold() == country_name.casefold()]
-        if len(countries) != 1:
-            raise ValueError('Source manufacturer country has no unique semantic match')
+        if len(countries)>1:
+            raise ValueError('Source manufacturer country has ambiguous semantic matches')
         native = dict(target.execute('SELECT m.* FROM List_CarMake m JOIN Data_Car c ON c.MakeID=m.ID WHERE c.Id=?',
                                      (target_car,)).fetchone())
         template = dict(native)
+        country_report=dict(sourceCountry=country_name,sourceCountryID=make['CountryID'],status='SEMANTIC_MATCH' if countries else 'NATIVE_COUNTRY_FALLBACK',sourceAccurate=bool(countries))
+        if not countries:
+            countries=[native['CountryID']]
+            country_report['limitation']='Source country absent from FH2; native foundation country retained, not source-accurate'
+        country_report['targetCountryID']=countries[0]
         native.update(ID=target.execute('SELECT coalesce(max(ID),0)+1 FROM List_CarMake').fetchone()[0],
                       ManufacturerCode=make['ManufacturerCode'], CountryID=countries[0],
                       IconPathBase=make['ManufacturerCode'])
@@ -106,6 +112,6 @@ def stage(source, target, source_car, target_car, media, package_files, mount,
     target.execute('UPDATE Data_Car SET MakeID=?,MakeName=?,MakeIcon=? WHERE Id=?',
                    (native['ID'], native['DisplayName'], source_car.get('MakeIcon', native['IconPathBase']), target_car))
     return dict(status='SOURCE_MANUFACTURER_REGISTERED_RUNTIME_UNPROVEN', sourceCode=make['ManufacturerCode'],
-                targetMake=native['ID'], created=created, sourceLogoConverted=created,
+                targetMake=native['ID'], country=country_report, created=created, sourceLogoConverted=created,
                 limitations=['New logos use native texture dimensions; UI rendering requires gameplay verification',
                              'Manufacturer profile uses the source display label, not full source descriptive text'])

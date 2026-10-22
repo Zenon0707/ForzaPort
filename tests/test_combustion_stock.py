@@ -43,6 +43,14 @@ class CombustionTests(unittest.TestCase):
   self.assertEqual(self.t.execute('select RedlineRPM from List_UpgradeEngineCamshaft').fetchone()[0],9000)
   self.assertEqual(self.t.execute('select Torque from List_TorqueCurve where TorqueCurveID=1').fetchone()[0],350)
   self.assertEqual(self.t.execute('select Torque from List_TorqueCurve where TorqueCurveID=2').fetchone()[0],465)
+ def test_piston_approximation_preserves_native_identity_and_copies_stock_curve(self):
+  for db in (self.s,self.t):db.executescript('CREATE TABLE List_Cylinders(CylinderID INT,Number INT,Rotors INT);INSERT INTO List_Cylinders VALUES(3,6,0),(99,1,0);')
+  self.s.execute('UPDATE Data_Engine SET CylinderID=99')
+  self.s.execute('UPDATE List_TorqueCurve SET Torque=8')
+  report=adapt(self.s,self.t,101,202)
+  self.assertEqual(self.t.execute('SELECT CylinderID FROM Data_Engine').fetchone()[0],3)
+  self.assertEqual(self.t.execute('SELECT Torque FROM List_TorqueCurve WHERE TorqueCurveID=2').fetchone()[0],8)
+  self.assertTrue(any('engineApproximation' in x for x in report['changes']))
  def test_donor_selection_requires_timing_match(self):
   self.t.execute('update Data_Engine set VariableTimingID=1')
   with self.assertRaises(NotImplementedError):choose_compatible_donor(self.s,self.t,dict(self.s.execute('select * from Data_Car').fetchone()))

@@ -17,13 +17,18 @@ def adapt(s,t,sid,tid):
  s.row_factory=t.row_factory=sqlite3.Row;so,to=owners(s,sid),owners(t,tid);parts=[];skipped=[];copies=[];cache={}
  for group,key in [('CarBody','CarBodyID'),('Drivetrain','DrivetrainID'),('Engine','EngineID'),('Motor','MotorID')]:
   if to[group] is not None and t.execute('select count(distinct Ordinal) from List_Upgrade'+group+' where '+key+'=?',(to[group],)).fetchone()[0]!=1:raise ValueError('Shared target upgrade owner: '+group)
+ engine_compatible=True
  if so['Engine'] is not None and to['Engine'] is not None:
   se=one(s,'select * from Data_Engine where EngineID=?',(so['Engine'],));te=one(t,'select * from Data_Engine where EngineID=?',(to['Engine'],))
-  if any(se[k]!=te[k] for k in ['ConfigID','CylinderID','AspirationID_Stock','VariableTimingID']):raise ValueError('Incompatible engine family for upgrade calibration')
+  if any(se[k]!=te[k] for k in ['ConfigID','AspirationID_Stock','VariableTimingID']):raise ValueError('Incompatible engine family for upgrade calibration')
+  if se['CylinderID']!=te['CylinderID']:
+   from engine_compatibility import cylinder_approximation
+   approximation=cylinder_approximation(s,t,se,te);engine_compatible=False
+   skipped.append(dict(table='List_UpgradeEngine*',reason='Native engine upgrade tiers retained for cylinder approximation',approximation=approximation))
  tables={r[0] for r in t.execute("select name from sqlite_master where type='table'")}
  engine_tables=[name for name in tables if name.startswith('List_UpgradeEngine') and name!='List_UpgradeEngine' and 'EngineID' in columns(t,name)]
  specs=[(name,'Ordinal',sid,tid) for name in CAR_TABLES]+[(name,'CarBodyId',so['CarBody'],to['CarBody']) for name in BODY_TABLES]+[(name,'DrivetrainID',so['Drivetrain'],to['Drivetrain']) for name in DRIVE_TABLES]
- if so['Engine'] is not None and to['Engine'] is not None:specs += [(name,'EngineID',so['Engine'],to['Engine']) for name in sorted(engine_tables)]
+ if engine_compatible and so['Engine'] is not None and to['Engine'] is not None:specs += [(name,'EngineID',so['Engine'],to['Engine']) for name in sorted(engine_tables)]
  if so['Motor'] is not None and to['Motor'] is not None:specs += [('List_UpgradeMotorParts','MotorID',so['Motor'],to['Motor'])]
  def fresh(table,key):return t.execute('select coalesce(max("'+key+'"),0)+1 from "'+table+'"').fetchone()[0]
  def clone(table,key,source_id,template_id):

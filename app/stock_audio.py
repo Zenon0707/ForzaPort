@@ -13,7 +13,13 @@ def adapt(source,native,target,sid,tid,mount):
  if len(engines)==1:
   choice=one(target,'select EngineID from List_UpgradeEngine where Ordinal=? and IsStock=1',(tid,))
   if target.execute('select count(distinct Ordinal) from List_UpgradeEngine where EngineID=?',(choice['EngineID'],)).fetchone()[0]!=1:raise ValueError('Shared stock engine audio owner')
-  report=choose_sound(dict(engines[0]),native,set(banks));media=report['nativeMedia']
+  try:report=choose_sound(dict(engines[0]),native,set(banks))
+  except NotImplementedError:
+   foundation=one(target,'select * from Data_Engine where EngineID=?',(choice['EngineID'],))
+   from engine_compatibility import cylinder_approximation
+   proof=cylinder_approximation(source,target,dict(engines[0]),foundation)
+   report=choose_sound(foundation,native,set(banks));report.update(status='NATIVE_CYLINDER_AUDIO_APPROXIMATION',sourceEngine=engines[0]['EngineID'],sourceMedia=engines[0]['MediaName'],approximation=proof)
+  media=report['nativeMedia']
   target.execute('update Data_Engine set MediaName=?,EngineName=? where EngineID=?',(media,report['label'],choice['EngineID']))
  elif not engines and len(motors)==1:
   row=one(target,'select m.* from Data_Motor m join List_UpgradeMotor u on u.MotorID=m.MotorID where u.Ordinal=? and u.IsStock=1',(tid,))

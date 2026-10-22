@@ -49,6 +49,17 @@ class ManufacturerTests(unittest.TestCase):
         self.assertIn('newcar', row[2]); self.assertNotIn('DONOR', row[2])
         self.assertEqual(self.t.execute('SELECT MakeID,MakeName FROM Data_Car').fetchone()[:], (6, '_&42'))
 
+    def test_missing_country_retains_native_field_and_reports_true_source(self):
+        def label(locale,table,token):
+            return 'Brand' if table=='List_CarMake' else ('China' if token=='source-country' else 'Japan')
+        with patch('manufacturer_adapter.text',side_effect=label), patch('manufacturer_adapter.append_label',return_value='_&42'), patch('manufacturer_adapter.run_process',side_effect=self.converter):
+            report=self.call()
+        self.assertEqual(report['country']['sourceCountry'],'China')
+        self.assertEqual(report['country']['status'],'NATIVE_COUNTRY_FALLBACK')
+        self.assertFalse(report['country']['sourceAccurate'])
+        self.assertEqual(self.t.execute('SELECT CountryID FROM List_CarMake WHERE ID=6').fetchone()[0],3)
+        self.assertEqual(self.t.execute('SELECT count(*) FROM List_Country').fetchone()[0],1)
+
     def test_existing_source_make_reused_without_texture_resources(self):
         self.t.execute("UPDATE List_CarMake SET ManufacturerCode='UNFAMILIAR'")
         with patch('manufacturer_adapter.run_process') as run:

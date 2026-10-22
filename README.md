@@ -1,4 +1,4 @@
-# ForzaPort 0.10.10
+# ForzaPort 0.10.11
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.10-Test/
+ForzaPort0.10.11-Test/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -72,10 +72,18 @@ New manufacturer registration uses the discovered source-game locale and logo ar
 
 Vinyl mask conversion does not yet prove model UV sampling. Glass vinyl and dedicated source dirt mapping remain unsupported; conversion coverage reports dirt separately.
 
-## 0.10.10 surface mapping evaluation
+## 0.10.11 surface mapping evaluation
 
 Source model conversion now restores source TEXCOORD0–4 and per-mesh UV transforms, including UV4 previously removed by the wire converter. Every referenced UV sample is checked again after serialization. Independent auxiliary-buffer copies protect position, index and normal data; conflicting/unrepresentable UV layouts fail explicitly.
 
 The final scene pass restores supported source dirt/splatter participation on converted stock/kit models. The earlier scene reconstruction defaulted those fields to off. Native-only geometry and kit IDs are preserved. Source exclusions remain off; unknown masks are reported.
 
 Reconvert original source ZIPs to apply these repairs. Test body vinyl orientation/seams, upgraded panels and off-road dirt buildup. Glass vinyl remains withheld and native dirt-shader appearance is an approximation; offline UV parity does not establish rendered fidelity.
+
+## 0.10.11 backend compatibility evaluation
+
+Missing source countries use the native foundation country field explicitly; the manufacturer remains the source manufacturer and diagnostics retain its true country. This is an approximation, not a country-resource port.
+
+Unfamiliar positive piston counts can use a native engine with the same layout, aspiration and timing topology. Exact families take priority; otherwise closest cylinder count is ranked before body dimensions. Native cylinder identity and mechanical engine upgrade tiers remain approximations; source stock scalars and torque curves are adapted through existing checks. Rotor/piston, hybrid and incompatible engine topology are still refused. Audio uses a verified native bank.
+
+GUI unchanged. Interior animation retargeting remains partial and is the next investigation. New fallbacks have synthetic regression coverage, not gameplay confirmation. Reconvert the original source ZIP to exercise them; old converted exports are unchanged.

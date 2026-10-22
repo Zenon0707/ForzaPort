@@ -23,6 +23,19 @@ class DonorTests(unittest.TestCase):
  def select(self,car=1,override=None):
   row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=?',(car,)).fetchone())
   return choose(self.db,self.db,row,self.root,self.root/(row['MediaName']+'.zip'),override)
+ def test_unfamiliar_piston_count_uses_nearest_family_and_reports(self):
+  self.db.executescript('CREATE TABLE List_Cylinders(CylinderID INT,Number INT,Rotors INT);INSERT INTO List_Cylinders VALUES(4,4,0),(99,1,0);')
+  self.db.execute('UPDATE Data_Engine SET CylinderID=99 WHERE EngineID=1')
+  self.db.execute("UPDATE Data_Car SET MediaName='ABSENT' WHERE Id=1")
+  row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=1').fetchone())
+  r=choose(self.db,self.db,row,self.root,self.root/'UNFAMILIAR.zip')
+  self.assertEqual(r['engineApproximation']['sourceCylinders'],1)
+  self.assertEqual(r['engineApproximation']['nativeCylinders'],4)
+  self.assertEqual(r['id'],3)
+ def test_rotor_count_is_not_piston_approximation(self):
+  self.db.executescript('CREATE TABLE List_Cylinders(CylinderID INT,Number INT,Rotors INT);INSERT INTO List_Cylinders VALUES(4,4,0),(99,2,1);')
+  self.db.execute('UPDATE Data_Engine SET CylinderID=99 WHERE EngineID=1')
+  with self.assertRaisesRegex(ValueError,'structurally compatible'):self.select(1,3)
  def test_dimensions_select_compatible_body_not_only_engine(self):
   self.db.execute("UPDATE Data_Car SET MediaName='ABSENT' WHERE Id=1");row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=1').fetchone());r=choose(self.db,self.db,row,self.root,self.root/'UNFAMILIAR.zip')
   self.assertEqual(r['id'],3);self.assertIn('Wheelbase',r['scoreTerms'])
