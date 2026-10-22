@@ -12,6 +12,23 @@ public static class SourceVisualGraph {
   var stock=new Upgrade{IsStock=true};var part=CreatePart(CCarParts.FrontBumper,42,3,99,stock);
   if(part.Version!=2||part.Upgrades.Count!=1||part.Upgrades[0].Id!=42||!part.Upgrades[0].IsStock||part.Upgrades[0].CarBodyId!=99||part.Upgrades[0].Models.Count!=0)throw new Exception("Native default branch not preserved");
   bool refused=false;try{CreatePart(CCarParts.FrontBumper,42,3,99,new Upgrade{IsStock=false});}catch(InvalidDataException){refused=true;}if(!refused)throw new Exception("Nonstock default accepted");
+  var source=new CarbinFile{Scene=new Scene()};source.Scene.UpgradableParts.Add(new UpgradablePart{Type=CCarParts.CarBody,Upgrades=new(){new Upgrade{Id=10,IsStock=true,ParentIsStock=true},new Upgrade{Id=20,IsStock=false,ParentIsStock=true}}});
+  source.Scene.UpgradableParts.Add(new UpgradablePart{Type=CCarParts.FrontBumper,Upgrades=new(){new Upgrade{Id=11,CarBodyId=100,IsStock=true,ParentIsStock=true},new Upgrade{Id=21,CarBodyId=200,IsStock=true,ParentIsStock=false}}});
+  using var proof=JsonDocument.Parse("{\"bindings\":[{\"type\":\"CarBody\",\"sourcePart\":10,\"targetPart\":30,\"carBodyId\":-1,\"sourceStock\":true,\"models\":[]},{\"type\":\"CarBody\",\"sourcePart\":20,\"targetPart\":40,\"carBodyId\":-1,\"sourceStock\":false,\"models\":[]},{\"type\":\"FrontBumper\",\"sourcePart\":11,\"targetPart\":31,\"carBodyId\":300,\"sourceStock\":true,\"models\":[]},{\"type\":\"FrontBumper\",\"sourcePart\":21,\"targetPart\":41,\"carBodyId\":400,\"sourceStock\":false,\"models\":[]}]}");
+  var target=new CarbinFile{Scene=new Scene{Version=5,MediaName="GENERIC",SkeletonPath=""}};AssembleBodyGraph(source,target,proof.RootElement,(m,s)=>m);
+  var kitDefault=target.Scene.UpgradableParts.Single(p=>p.Type==CCarParts.FrontBumper).Upgrades.Single(u=>u.Id==41);
+  if(!kitDefault.IsStock||kitDefault.ParentIsStock||kitDefault.CarBodyId!=400)throw new Exception("Kit default lost body ownership");
+  using(var buffer=new MemoryStream()){target.Save(buffer);using var input=new MemoryStream(buffer.ToArray());var check=new CarbinFile();check.Load(input);if(check.Scene.UpgradableParts.Sum(p=>p.Upgrades.Count)!=4)throw new Exception("Body graph roundtrip lost selections");}
+  using var incomplete=JsonDocument.Parse("{\"bindings\":[]}");refused=false;try{AssembleBodyGraph(source,target,incomplete.RootElement,(m,s)=>m);}catch(InvalidDataException){refused=true;}if(!refused)throw new Exception("Incomplete body graph accepted");
+  string temp=Path.Combine(Path.GetTempPath(),"forzaport-body-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
+  try{
+   string input=Path.Combine(temp,"GENERIC.carbin"),map=Path.Combine(temp,"map.json"),output=Path.Combine(temp,"rebased.carbin");
+   using(var file=File.Create(input))target.Save(file);
+   File.WriteAllText(map,"{\"donorMedia\":\"GENERIC\",\"newMedia\":\"REBASED\",\"carId\":91,\"partIds\":{\"List_UpgradeCarBody\":{\"30\":130,\"40\":140},\"List_UpgradeCarBodyFrontBumper\":{\"31\":131,\"41\":141}},\"bodyOwners\":{\"300\":700,\"400\":800}}");
+   NativeSceneClone.Build(input,map,output);var rebound=new CarbinFile();using(var file=File.OpenRead(output))rebound.Load(file);
+   var branch=rebound.Scene.UpgradableParts.Single(p=>p.Type==CCarParts.FrontBumper).Upgrades.Single(u=>u.Id==141);
+   if(branch.CarBodyId!=800||branch.ParentIsStock||!branch.IsStock||rebound.Scene.Ordinal!=91)throw new Exception("Recipient rebase broke body graph");
+  }finally{Directory.Delete(temp,true);}
   Console.WriteLine("PASS: new visual part uses native stock ID/body default; source stock models remain in stock shell");
  }
  public static void Stage(string sourceZip,string sourceScene,string currentScene,string planPath,string output){
@@ -19,6 +36,9 @@ public static class SourceVisualGraph {
   var src=new CarbinFile();using(var f=File.OpenRead(sourceScene))src.Load(f);
   var dst=new CarbinFile();using(var f=File.OpenRead(currentScene))dst.Load(f);
   using var plan=JsonDocument.Parse(File.ReadAllText(planPath));
+  if(plan.RootElement.TryGetProperty("bodyKitGraph",out var bodyKit)&&bodyKit.GetBoolean()){
+   StageBodyGraph(sourceZip,src,dst,plan.RootElement,output);return;
+  }
   Directory.CreateDirectory(output);var records=new List<object>();
   foreach(var binding in plan.RootElement.GetProperty("bindings").EnumerateArray()){
    string type=binding.GetProperty("type").GetString();
@@ -59,5 +79,62 @@ public static class SourceVisualGraph {
    if(upgrade.IsStock||upgrade.Models.Count!=binding.GetProperty("models").GetArrayLength())throw new InvalidDataException("Graph roundtrip differs");
   }
   File.WriteAllText(Path.Combine(output,"graph-report.json"),JsonSerializer.Serialize(new{status="STAGED_SOURCE_AERO_RUNTIME_UNPROVEN",models=records,limitations="Source extra aero geometry under native menus; common stock shell retained, materials approximate"},new JsonSerializerOptions{WriteIndented=true}));
+ }
+
+ static string Norm(string path)=>path.Replace('\\','/').ToLowerInvariant();
+ public static void AssembleBodyGraph(CarbinFile src,CarbinFile dst,JsonElement plan,Func<CarRenderModel,bool,CarRenderModel> convert){
+  var bindings=plan.GetProperty("bindings").EnumerateArray().ToArray();
+  var expected=src.Scene.UpgradableParts.SelectMany(p=>p.Upgrades.Select(u=>(p.Type,u.Id))).ToHashSet();
+  var supplied=bindings.Select(b=>(Enum.Parse<CCarParts>(b.GetProperty("type").GetString()),b.GetProperty("sourcePart").GetInt32())).ToArray();
+  if(supplied.Length!=supplied.Distinct().Count()||!expected.SetEquals(supplied))throw new InvalidDataException("Incomplete/duplicate body graph binding plan");
+  var assembled=new List<UpgradablePart>();
+  foreach(var sourcePart in src.Scene.UpgradableParts){
+   var part=new UpgradablePart{Version=2,Type=sourcePart.Type};
+   foreach(var original in sourcePart.Upgrades){
+    var binding=bindings.Single(b=>b.GetProperty("type").GetString()==sourcePart.Type.ToString()&&b.GetProperty("sourcePart").GetInt32()==original.Id);
+    var candidates=original.Models.Concat(sourcePart.SharedModels.Where(s=>s.UpgradeIds.Contains(original.Id)).Select(s=>s.Model)).ToArray();
+    var records=binding.GetProperty("models").EnumerateArray().ToArray();
+    if(!candidates.Select(m=>Norm(m.Path)).ToHashSet().SetEquals(records.Select(r=>Norm(r.GetProperty("source").GetString()))))throw new InvalidDataException("Body graph model completeness differs");
+    var models=records.Select(r=>convert(candidates.First(m=>Norm(m.Path)==Norm(r.GetProperty("source").GetString())),binding.GetProperty("sourceStock").GetBoolean())).ToList();
+    part.Upgrades.Add(new Upgrade{Version=2,Id=binding.GetProperty("targetPart").GetInt32(),CarBodyId=binding.GetProperty("carBodyId").GetInt32(),Level=original.Level,IsStock=original.IsStock,ParentIsStock=original.ParentIsStock,Bounds=original.Bounds,Models=models});
+   }
+   assembled.Add(part);
+  }
+  dst.Scene.UpgradableParts.Clear();dst.Scene.UpgradableParts.AddRange(assembled);
+ }
+
+ static void StageBodyGraph(string sourceZip,CarbinFile src,CarbinFile dst,JsonElement plan,string output){
+  if(Directory.Exists(output))throw new IOException("Fresh body graph output required");
+  Directory.CreateDirectory(output);
+  var baseline=dst.Scene.NonUpgradableParts.SelectMany(p=>p.Part.Models).ToArray();
+  var paths=plan.GetProperty("bindings").EnumerateArray().SelectMany(b=>b.GetProperty("models").EnumerateArray()).GroupBy(r=>Norm(r.GetProperty("source").GetString())).ToDictionary(g=>g.Key,g=>g.First().GetProperty("converted").GetString());
+  var reused=new HashSet<string>();var cache=new Dictionary<string,CarRenderModel>();
+  string Relative(string path){string marker="/cars/"+src.Scene.MediaName.ToLowerInvariant()+"/";string n=Norm(path);int at=n.IndexOf(marker,StringComparison.Ordinal);if(at<0)throw new InvalidDataException("External body graph model");return n[(at+marker.Length)..];}
+  CarRenderModel ConvertModel(CarRenderModel source,bool stock){
+   string key=Norm(source.Path),relative=Relative(source.Path);
+   string stockPath=Norm(@"game:\media\cars\"+dst.Scene.MediaName+@"\source_shell\"+relative.Replace('/','\\'));
+   var existing=baseline.Where(m=>Norm(m.Path)==stockPath).ToArray();
+   if(existing.Length>1)throw new InvalidDataException("Ambiguous stock shell model binding");
+   if(existing.Length==1){reused.Add(stockPath);return existing[0];}
+   if(stock)throw new InvalidDataException("Body stock graph model absent from validated stock shell: "+source.Path);
+   if(cache.TryGetValue(key,out var cached))return cached;
+   if(!source.Transform.IsIdentity||source.BoneId!=0)throw new InvalidDataException("Body model placement requires explicit transform adapter: "+source.Path);
+   string target=Path.GetFullPath(Path.Combine(output,"source_upgrades",relative.Replace('/',Path.DirectorySeparatorChar)));
+   if(!target.StartsWith(Path.GetFullPath(output)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Unsafe body graph model path");
+   Directory.CreateDirectory(Path.GetDirectoryName(target));GeometryEquivalence.Run(sourceZip,relative,paths[key],target+".geometry.json");File.Copy(paths[key],target);
+   using var stream=File.OpenRead(target);var bundle=VisualRefinement.Read(stream);MaterialBindings.Validate(bundle);
+   var model=new CarRenderModel{Version=15,Path=@"game:\media\cars\"+dst.Scene.MediaName.ToLowerInvariant()+@"\source_upgrades\"+relative.Replace('/','\\'),Transform=Matrix4x4.Identity,LODDetails=new LODFlags((ushort)(source.LODDetails.Value&127)),DrawGroups=new DrawGroups(source.DrawGroups.Value&127),BoneId=0,BoneName="<root>",SnapToParent=false,AOSwatchPath=""};
+   model.MaterialIndexes.AddRange(BodyPaintPolicy.Bindings(bundle));cache[key]=model;return model;
+  }
+  AssembleBodyGraph(src,dst,plan,ConvertModel);
+  foreach(var part in dst.Scene.NonUpgradableParts)part.Part.Models.RemoveAll(m=>reused.Contains(Norm(m.Path)));
+  // The same source-stock model must be selected exactly once after moving it
+  // from the fixed shell into the appropriate conditional part.
+  var selected=dst.Scene.NonUpgradableParts.SelectMany(p=>p.Part.Models).Concat(dst.Scene.UpgradableParts.SelectMany(p=>p.Upgrades.Where(u=>u.IsStock&&u.ParentIsStock).SelectMany(u=>u.Models))).Select(m=>Norm(m.Path)).OrderBy(x=>x).ToArray();
+  if(!baseline.Select(m=>Norm(m.Path)).OrderBy(x=>x).SequenceEqual(selected))throw new InvalidDataException("Body graph changed stock geometry selection");
+  string dest=Path.Combine(output,dst.Scene.MediaName+".carbin");using(var f=File.Create(dest))dst.Save(f);
+  var check=new CarbinFile();using(var f=File.OpenRead(dest))check.Load(f);
+  foreach(var part in dst.Scene.UpgradableParts){var actual=check.Scene.UpgradableParts.Single(p=>p.Type==part.Type);if(actual.Upgrades.Count!=part.Upgrades.Count)throw new InvalidDataException("Body choice count changed after serialization");foreach(var u in part.Upgrades){var v=actual.Upgrades.Single(x=>x.Id==u.Id);if(v.CarBodyId!=u.CarBodyId||v.IsStock!=u.IsStock||v.ParentIsStock!=u.ParentIsStock||!v.Models.Select(m=>m.Path).SequenceEqual(u.Models.Select(m=>m.Path)))throw new InvalidDataException("Body graph binding changed after serialization");}}
+  File.WriteAllText(Path.Combine(output,"graph-report.json"),JsonSerializer.Serialize(new{status="BODY_GRAPH_SERIALIZED_RUNTIME_UNPROVEN",parts=check.Scene.UpgradableParts.Count,models=cache.Count,stockModelsReused=reused.Count,stockSelectionPreserved=true},new JsonSerializerOptions{WriteIndented=true}));
  }
 }

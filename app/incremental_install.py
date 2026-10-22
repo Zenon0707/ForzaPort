@@ -87,9 +87,8 @@ def prepare(package,root,mount,work,tool):
     # Reuse conversion contracts after rebinding every recipient-dependent proof.
     meta=json.loads(json.dumps(old));meta.pop('registrationDelta',None);meta.pop('packageFormat',None);meta['newCarId']=cid
     if 'categoryTranslation' in meta:meta['categoryTranslation']['targetCar']=cid
-    for binding in meta.get('sourceVisualUpgrades',{}).get('bindings',[]):
-        table={'RearWing':'List_UpgradeRearWing','FrontBumper':'List_UpgradeCarBodyFrontBumper'}.get(binding['type'])
-        if table:binding['targetPart']=result['maps'][table][str(binding['targetPart'])]
+    from bodykit_adapter import rebind as rebind_visual_proofs
+    rebind_visual_proofs(meta.get('sourceVisualUpgrades',{}),result['maps'])
     meta['stockWheelId']=result['maps'].get('List_Wheels',{}).get(str(old.get('stockWheelId')),old.get('stockWheelId'))
     # Reports below use original IDs as provenance; conversion contracts above use recipient IDs.
     (staged/'package.json').write_text(json.dumps(meta,indent=2));reseal(staged)

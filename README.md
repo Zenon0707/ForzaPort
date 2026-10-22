@@ -1,4 +1,4 @@
-# ForzaPort 0.10.4
+# ForzaPort 0.10.5
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.4/
+ForzaPort0.10.5/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -41,6 +41,8 @@ Close FH2. Click **Undo / recover import** and choose the receipt created when y
 ## Current test status
 
 A user has confirmed that a converted FH6 car installs, FH2 starts, and its model renders in the Autoshow with 0.10.4. Driving that fresh import is **not yet confirmed**. Earlier manually repaired cars do not prove that every repair is reproduced by a fresh conversion.
+
+0.10.5 adds source-driven body-kit ownership and conditional part conversion for supported rigid layouts. Kit selection and driving require user testing. Use the matching helper in the supplied Dependencies folder; older helpers are rejected by setup.
 
 This is an evaluation build. Materials, interiors, driver alignment, lights, animations, upgrades and physics can still need work. FH5 support is experimental. Whole-roster batch conversion is not release-ready.
 

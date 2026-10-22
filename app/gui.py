@@ -28,9 +28,10 @@ class App:
         if getattr(sys,'frozen',False):
             from bundle_resources import discover
             colocated=Path(sys.executable).resolve().parent/'Dependencies'
-            if not defaults['resources'] and colocated.is_dir():defaults['resources']=str(colocated)
+            moved=saved.get('_bundle')!=str(Path(sys.executable).resolve().parent)
+            if (moved or not defaults['resources']) and colocated.is_dir():defaults['resources']=str(colocated)
             for key,value in discover(sys.executable).items():
-                if not defaults[key] or not Path(defaults[key]).exists():defaults[key]=value
+                if moved or not defaults[key] or not Path(defaults[key]).exists():defaults[key]=value
         self.values={k:tk.StringVar(value=v) for k,v in defaults.items()};self.dark=tk.BooleanVar(value=bool(saved.get('_darkMode',True)))
         shell=ttk.Frame(root,padding=20);shell.pack(fill='both',expand=True)
         ttk.Label(shell,text='ForzaPort',font=('Segoe UI',24,'bold')).pack(anchor='w',pady=(0,12))
@@ -110,6 +111,7 @@ class App:
     def save(self):
         data={k:v.get() for k,v in self.values.items() if k not in ('archive','name','media')}
         data['_darkMode']=self.dark.get()
+        if getattr(sys,'frozen',False):data['_bundle']=str(Path(sys.executable).resolve().parent)
         self.settings_file.write_text(json.dumps(data,indent=2));self.write('Settings saved for this Windows user.')
 
     def check_setup(self):

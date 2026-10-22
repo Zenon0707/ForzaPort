@@ -8,11 +8,11 @@ def analyse(inventory,stock_body,body_owners=None):
     if bodies and [body_owners[u['Id']]for u in bodies['upgrades']if u['IsStock']]!=[stock_body]:raise ValueError('Source stock body differs from graph')
     resolved=[]
     for part in inventory['parts']:
-        if part['type']=='CarBody':continue
         ids=[u['Id']for u in part['upgrades']]
         if len(ids)!=len(set(ids)):raise ValueError('Duplicate part identity within category')
         for shared in part['shared']:
             if not shared['UpgradeIds'] or not set(shared['UpgradeIds'])<=set(ids):raise ValueError('Dangling shared model selection')
+        if part['type']=='CarBody':continue
         for u in part['upgrades']:
             owner=u['CarBodyId']
             if owner>=0 and owner not in variants:raise ValueError('Visual part references unknown body owner')

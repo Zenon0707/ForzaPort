@@ -62,6 +62,10 @@ def audit(meta,db,own):
         audit_wheels(wheels,own)
     visuals=meta.get('sourceVisualUpgrades')
     if visuals:
+        if visuals.get('bodyKitGraph'):
+            from bodykit_adapter import audit as audit_bodykits
+            audit_bodykits(db,visuals)
+            return
         owner=db.execute('SELECT CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=? AND IsStock=1',(cid,)).fetchall()
         if len(owner)!=1:raise ValueError('Visual contract body owner ambiguous')
         expected={table:set() for table in TABLES}
