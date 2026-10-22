@@ -26,7 +26,7 @@ public static class UvPreservation {
     static int Id(BundleBlob b)=>(int)b.Metadatas.OfType<IdentifierMetadata>().Single().Id;
     record Attribute(short Channel,short Slot,int Offset,int Format);
 
-    static int Size(int f)=>f switch {2=>16,6=>12,10 or 13 or 16 or 37=>8,24 or 28 or 34 or 35=>4,_=>throw new InvalidDataException("Unsupported UV stream format: "+f)};
+    static int Size(int f)=>f switch {2=>16,6=>12,10 or 13 or 16=>8,24 or 28 or 34 or 35 or 37=>4,_=>throw new InvalidDataException("Unsupported UV stream format: "+f)};
     static List<Attribute> Attributes(VertexLayoutBlob layout){
         var cursor=new Dictionary<short,int>();var result=new List<Attribute>();
         foreach(var e in layout.Elements){
@@ -47,7 +47,8 @@ public static class UvPreservation {
         int at=checked((int)u.Offset+index*(int)u.Stride+a.Offset);
         if(at<0||at>data.Length-Size(a.Format))throw new InvalidDataException("UV vertex bounds");
         float Value(int k)=>a.Format switch {
-            35 or 13=>BitConverter.ToUInt16(data,at+2*k)/65535f,
+            35=>BitConverter.ToUInt16(data,at+2*k)/65535f,
+            13 or 37=>Math.Max(-1f,BitConverter.ToInt16(data,at+2*k)/32767f),
             34 or 10=>(float)BitConverter.UInt16BitsToHalf(BitConverter.ToUInt16(data,at+2*k)),
             16 or 2 or 6=>BitConverter.ToSingle(data,at+4*k),
             _=>throw new InvalidDataException("Unsupported source UV encoding: "+a.Format)};
@@ -77,6 +78,9 @@ public static class UvPreservation {
         using(var ms=new MemoryStream()){target.SerializeConverted(ms);ms.Position=0;var saved=new Bundle();saved.Load(ms);Validate(source,saved);}
         int stableBuffers=target.Blobs.OfType<VertexBufferBlob>().Count();Apply(source,target);if(target.Blobs.OfType<VertexBufferBlob>().Count()!=stableBuffers)throw new Exception("UV pass not idempotent");var mesh=target.Blobs.OfType<MeshBlob>().Single();var buffer=target.Blobs.OfType<VertexBufferBlob>().Single(v=>Id(v)==mesh.VertexBuffers.Single(u=>u.InputSlot==1).Index);var bytes=buffer.Header.GetRawData();for(int k=0;k<8;k++)if(bytes[k]!=(byte)(k+31))throw new Exception("Normal bytes changed by UV repair");bytes[12]^=128;buffer.Header.SetRawData(bytes,3,buffer.Header.Stride);bool refused=false;try{Validate(source,target);}catch(InvalidDataException){refused=true;}if(!refused)throw new Exception("UV corruption accepted");
         var offset=Make(true);var offsetBuffer=offset.Blobs.OfType<VertexBufferBlob>().Single(v=>Id(v)==0);var packed=offsetBuffer.Header.GetRawData();offsetBuffer.Header.SetRawData(new byte[16].Concat(packed).ToArray(),4,16);offset.Blobs.OfType<MeshBlob>().Single().VertexBuffers.Single(u=>u.InputSlot==1).Offset=16;Apply(offset,Make(false));
+        var compact=Make(true);var compactLayout=compact.Blobs.OfType<VertexLayoutBlob>().Single();compactLayout.Elements[0].Format=(DXGI_FORMAT)37;foreach(var e in compactLayout.Elements)e.AlignedByteOffset=-1;
+        var compactBuffer=compact.Blobs.OfType<VertexBufferBlob>().Single(v=>Id(v)==0);var full=compactBuffer.Header.GetRawData();var packedUvs=new byte[36];for(int i=0;i<3;i++){Array.Copy(full,i*16,packedUvs,i*12,4);Array.Copy(full,i*16+8,packedUvs,i*12+4,8);}compactBuffer.Header.SetRawData(packedUvs,3,12);compact.Blobs.OfType<MeshBlob>().Single().VertexBuffers.Single(u=>u.InputSlot==1).Stride=12;Apply(compact,Make(false));
+        var half=Make(false);half.Blobs.OfType<VertexLayoutBlob>().Single().Elements[1].Format=(DXGI_FORMAT)34;var halfBuffer=half.Blobs.OfType<VertexBufferBlob>().Single(v=>Id(v)==0);var halfData=halfBuffer.Header.GetRawData();for(int i=0;i<3;i++){BitConverter.TryWriteBytes(halfData.AsSpan(i*12+8,2),BitConverter.HalfToUInt16Bits((Half).25f));BitConverter.TryWriteBytes(halfData.AsSpan(i*12+10,2),BitConverter.HalfToUInt16Bits((Half).75f));}halfBuffer.Header.SetRawData(halfData,3,12);Apply(half,Make(false));
         var transforms=Make(true);transforms.Blobs.OfType<MeshBlob>().Single().TexCoordTransforms[0]=Vector4.Zero;var matching=Make(true);Apply(transforms,matching);if(matching.Blobs.OfType<MeshBlob>().Single().TexCoordTransforms[0]!=Vector4.Zero)throw new Exception("Zero UV transform not preserved");
         Console.WriteLine("PASS: source UV4 restored, UV0/transforms and index bytes preserved, serialization parity, UV corruption rejected");
     }
