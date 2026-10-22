@@ -5,6 +5,7 @@ from pathlib import Path
 from json_digest import summarise,short
 
 PROGRESS_REPORTS={
+    "instruments/report.json":"Dial/screen declarations analysed; runtime mapping is not yet implemented",
     "surface-mapping/report.json":"Source dirt/splatter participation report available",
     "ambient-occlusion/report.json":"Source AO adaptation report available",
     "pi-report.json":"Source/catalogue PI provenance available; owned PI unmeasured",
@@ -106,13 +107,16 @@ def summarise_operation(module,returncode,output=None,stdout="",stderr=""):
     return "\n".join(rows[:60])
 
 
-def save_feedback(module,result,output=None,log_root=None):
+def save_feedback(module,result,output=None,log_root=None,log_label=None):
     # Never put mutable logs inside the sealed payload/package.
     folder=Path(output)/"logs" if output and Path(output).is_dir() and module in BUILD_MODULES else Path(log_root or Path.home()/"Documents/Codex/ForzaPort Logs")
     folder.mkdir(parents=True,exist_ok=True)
-    stem=datetime.now().strftime("%Y%m%d-%H%M%S-%f")+"-"+module
+    import re
+    label=re.sub(r"[^A-Za-z0-9_-]+","_",log_label or module)[:120]
+    stem=datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")+"-"+label
     log=folder/(stem+".log");log.write_text((result.stdout or "")+"\n[stderr]\n"+(result.stderr or ""),encoding="utf-8")
     summary=summarise_operation(module,result.returncode,output,result.stdout or "",result.stderr or "")
+    if log_label:summary="Operation: "+log_label+"\n"+summary
     summary+="\nFull log: "+str(log)
     (folder/(stem+".summary.txt")).write_text(summary+"\n",encoding="utf-8")
     return summary

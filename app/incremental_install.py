@@ -95,7 +95,7 @@ def prepare(package,root,mount,work,tool):
     validate(staged)
     receipt=dict(format='incremental-car-v1',sourceKey=source_key(delta),mediaName=media,carId=cid,
                  inserted=result['inserted'],idMaps=result['maps'],strings=strings,schema=delta['schema'],
-                 source=delta['source'],sourcePackageSHA256=digest(package/'registration-delta.json'),manifest=manifest)
+                 displayName=meta.get('sourcePresentation',{}).get('name',media),source=delta['source'],sourcePackageSHA256=digest(package/'registration-delta.json'),manifest=manifest)
     return staged,receipt
 
 def commit_files(root,mount,changes,operation,expected=None):
@@ -106,7 +106,9 @@ def commit_files(root,mount,changes,operation,expected=None):
     """
     from install_package import sha,inside,prune_empty
     backup=root/'_forzaport-backups'/('incremental-'+str(time.time_ns()));backup.mkdir(parents=True)
-    journal=dict(operation,status='PREPARING',root=str(root),files=[])
+    from receipt_history import next_operation
+    from datetime import datetime,timezone
+    journal=dict(operation,status='PREPARING',root=str(root),files=[],operationNumber=next_operation(root),createdAtUTC=datetime.now(timezone.utc).isoformat())
     for destination,source in changes:
         destination=inside(destination,root);relative=destination.relative_to(root).as_posix();checked_destination(root,operation,relative)
         before=sha(destination);after=sha(source) if source is not None else None
@@ -226,7 +228,8 @@ def remove_strings(data,items):
 def undo(receipt,root,mount,confirm_unused=False):
     from install_package import closed,inside,sha
     no_pending(root);receipt=inside(receipt,root/'_forzaport-backups');operation=json.loads(receipt.read_text())
-    if operation['format']!='incremental-car-v1' or operation['status']!='INSTALLED_RUNTIME_UNPROVEN' or Path(operation['root']).resolve()!=root:raise ValueError('Invalid/non-active incremental receipt')
+    if operation['format']!='incremental-car-v1' or Path(operation['root']).resolve()!=root:raise ValueError('This is not a car installation receipt for the selected game folder. Choose the installed car in Undo history.')
+    if operation['status']!='INSTALLED_RUNTIME_UNPROVEN':raise ValueError('This import is not active (status: '+operation['status']+'). It may already have been removed. Choose an Installed entry in Undo history; completed Undo records cannot be undone again.')
     if not confirm_unused:raise ValueError('Undo requires explicit confirmation that this car is not owned/referenced by any save or other mod. Saves are not parsed or edited.')
     history=registry(root);expected=history['imports'].get(operation['sourceKey'])
     if not expected or expected['carId']!=operation['carId']:raise ValueError('Import history differs')

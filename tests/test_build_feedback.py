@@ -17,6 +17,12 @@ class BuildFeedbackTests(unittest.TestCase):
    root=Path(tmp);package=root/'package';package.mkdir();raw="detail"*10000;result=subprocess.CompletedProcess([],0,raw,"error stream")
    text=save_feedback("convert_car",result,root)
    log=next((root/'logs').glob('*.log'));self.assertIn(raw,log.read_text());self.assertIn("error stream",log.read_text());self.assertFalse(list(package.iterdir()));self.assertIn(str(log),text)
+ def test_undo_log_includes_operation_number_and_date(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   result=subprocess.CompletedProcess([],0,'car removed','')
+   text=save_feedback('install_package',result,log_root=tmp,log_label='Undo-operation-19-OWN')
+   log=next(Path(tmp).glob('*.log'))
+   self.assertIn('Undo-operation-19-OWN',log.name);self.assertIn('Operation: Undo-operation-19-OWN',text)
  def test_failure_retains_error_tail_and_bounded_console(self):
   text=summarise_operation("convert_car",1,stdout=("x"*500+"\n")*100,stderr="missing wheel dependency")
   self.assertIn("Operation failed",text);self.assertIn("missing wheel",text);self.assertLess(len(text),5000)

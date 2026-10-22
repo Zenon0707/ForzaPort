@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.13-evaluation'
+VERSION='0.10.14-evaluation'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -39,6 +39,9 @@ def build(a):
   with closing(sqlite3.connect((mount/'media/stripped/gamedbRC.slt').as_uri()+'?mode=ro',uri=True)) as native_catalog:
    donor=choose_donor(source,native_catalog,car,donor_override,mount/'media/cars',a.source_zip)
  profile=plan(a.source_database,db,a.source_zip);profile['resources']=resources;native=mount/'media/cars'/(donor['media']+'.zip')
+ from instrument_mapping import stage as instrument_stage
+ # Declaration analysis only; telemetry/curve compatibility is not inferred.
+ # Saved after the build output is created below.
  from source_presentation import resolve as resolve_presentation
  with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source:
   presentation=resolve_presentation(source,car,a.source_zip,getattr(a,'source_materials',None),a.name)
@@ -61,6 +64,7 @@ def build(a):
  if part and not a.baseline_only:command+=['--source-zip',str(a.source_zip.resolve()),'--part',part]
  run_python('native_clone',command,check=True)
  staged=package/'files/mediapc/stripped/gamedbRC.slt';meta=json.loads((package/'package.json').read_text());meta['sourcePresentation']=presentation
+ profile['instruments']=instrument_stage(a.source_zip,native,out/'instruments');meta['instruments']=profile['instruments']
  if a.rigid_shell or getattr(a,'auto_stock',False) or getattr(a,'auto_lights',False) or getattr(a,'auto_audio',False) or getattr(a,'auto_upgrades',False) or getattr(a,'auto_visual_upgrades',False) or getattr(a,'auto_livery',False) or getattr(a,'thumbnail_archive',None):
   meta['automaticBuildState']='INCOMPLETE';(package/'package.json').write_text(json.dumps(meta,indent=2))
  if a.rigid_shell:

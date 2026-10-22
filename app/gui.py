@@ -179,13 +179,43 @@ class App:
         selected=filedialog.asksaveasfilename(title='Export converted car',defaultextension='.zip',initialfile=self.last_built.parent.name+'.zip')
         if selected:self.launch('export_package',['--package',str(self.last_built),'--destination',selected])
 
+    def choose_undo_receipt(self,game):
+        from receipt_history import history
+        rows=history(game);choice=[]
+        window=tk.Toplevel(self.root);window.title('Installed cars and undo history');window.geometry('1000x440');window.transient(self.root)
+        ttk.Label(window,text='Select an installed car to undo. Removed cars and Undo records are history only.',padding=12).pack(anchor='w')
+        tree=ttk.Treeview(window,columns=('number','date','vehicle','status'),show='headings',selectmode='browse')
+        for key,title,width in [('number','Operation #',90),('date','Date / time',205),('vehicle','Vehicle',280),('status','Status',360)]:
+            tree.heading(key,text=title);tree.column(key,width=width)
+        tree.pack(fill='both',expand=True,padx=12)
+        lookup={}
+        for index,row in enumerate(rows):
+            key=str(index);lookup[key]=row;tree.insert('', 'end',iid=key,values=(f"#{row['number']:04d}",row['date'],row['vehicle'],row['status']))
+        buttons=ttk.Frame(window,padding=12);buttons.pack(fill='x')
+        def select():
+            selected=tree.selection()
+            if selected and lookup[selected[0]]['action']:
+                choice.append(lookup[selected[0]]['path']);window.destroy()
+        button=ttk.Button(buttons,text='Undo selected car',command=select,state='disabled');button.pack(side='left')
+        def changed(event=None):
+            selected=tree.selection();row=lookup[selected[0]] if selected else None
+            button.configure(state='normal' if row and row['action'] else 'disabled',text='Recover interrupted operation' if row and row['action']=='recover' else 'Undo selected car')
+        tree.bind('<<TreeviewSelect>>',changed)
+        def other():
+            path=filedialog.askopenfilename(parent=window,title='Advanced: runtime or recovery receipt',initialdir=str(game/'_forzaport-backups'),filetypes=[('Receipt','*.json')])
+            if path:choice.append(path);window.destroy()
+        ttk.Button(buttons,text='Other receipt...',command=other).pack(side='left',padx=8)
+        ttk.Button(buttons,text='Cancel',command=window.destroy).pack(side='right')
+        window.grab_set();self.root.wait_window(window)
+        return choice[0] if choice else None
+
     def undo(self):
         if self.busy:return
         from roster_plan import locate
         game=locate(self.values['game'].get())
-        selected=filedialog.askopenfilename(title='Choose import receipt',initialdir=str(game/'_forzaport-backups'),filetypes=[('Receipt','*.json')])
+        selected=self.choose_undo_receipt(game)
         if not selected:return
-        receipt=json.loads(Path(selected).read_text());mode='recover' if receipt.get('status')=='INSTALLING' else 'rollback'
+        receipt=json.loads(Path(selected).read_text());self.write('Selected '+receipt.get('displayName',receipt.get('mediaName','receipt'))+' | '+receipt.get('status','unknown')+' | '+str(selected));mode='recover' if receipt.get('status')=='INSTALLING' else 'rollback'
         from install_package import validate_undo_selection
         validate_undo_selection(receipt)
         if receipt.get('format')=='forzaport-runtime-v1':
@@ -196,18 +226,21 @@ class App:
         if not messagebox.askyesno('Guarded undo','Confirm this car is not owned/referenced by saves, tunes or another mod. Saves will not be edited. Receipt ownership checks may refuse removal. Continue?'):return
         args=[mode,'--test-root',str(game),'--receipt',selected]
         if mode=='rollback' and receipt.get('format')=='incremental-car-v1':args.append('--confirm-unused-car')
-        self.launch('install_package',args)
+        from receipt_history import history
+        entry=next((r for r in history(game) if r['path']==str(Path(selected))),{})
+        label=('Recover' if mode=='recover' else 'Undo')+'-operation-'+str(entry.get('number',receipt.get('operationNumber','unknown')))+'-'+receipt.get('mediaName','receipt')
+        self.launch('install_package',args,log_label=label)
 
-    def launch(self,module,args,package=None):
+    def launch(self,module,args,package=None,log_label=None):
         if self.busy:raise ValueError('Wait for the current operation')
         self.busy=True;self.activity.start();self.primary.configure(state='disabled');self.result_buttons(False)
-        generation=self.generation;self.status.set('Working. Details are recorded below.');self.write('Starting '+module.replace('_',' '))
+        generation=self.generation;self.status.set('Working. Details are recorded below.');self.write('Starting '+(log_label or module.replace('_',' ')))
         output=Path(args[args.index('--output')+1]) if '--output' in args else None
         def worker():
             try:
                 from worker_process import run
                 from build_feedback import save_feedback
-                result=run(module,args,capture_output=True);summary=save_feedback(module,result,output)
+                result=run(module,args,capture_output=True);summary=save_feedback(module,result,output,log_label=log_label)
                 logs=self.home/'logs';logs.mkdir(exist_ok=True)
                 (logs/(datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.log')).write_text((result.stdout or '')+'\n'+(result.stderr or ''),encoding='utf-8')
                 self.events.put((result.returncode,summary,package,generation))

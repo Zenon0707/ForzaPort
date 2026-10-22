@@ -52,6 +52,12 @@ class TyreTests(unittest.TestCase):
   self.assertEqual(report['parts'][0]['sourceCompound'],51)
  def test_source_part_cannot_bypass_car_or_level(self):
   with self.assertRaisesRegex(ValueError,'Source tyre choice'):stage_tyres(self.s,self.t,999,20,[dict(targetLevel=5,sourceLevel=5,sourcePartID=10)])
+ def test_stock_slick_and_offroad_choices_do_not_require_road_level(self):
+  for source_level in (6,7):
+   with self.subTest(stockLevel=source_level):
+    self.s.execute('UPDATE List_UpgradeTireCompound SET Level=?',(source_level,))
+    r=stage_tyres(self.s,self.t,10,20,[dict(targetLevel=5,sourceLevel=source_level,sourcePartID=10)])
+    self.assertEqual(r['parts'][0]['sourceCompound'],51)
  def test_other_car_source_refused(self):
   with self.assertRaises(ValueError):stage_tyres(self.s,self.t,999,20,[dict(targetLevel=5,sourceLevel=5)])
  def test_missing_menu_choice_not_guessed(self):
