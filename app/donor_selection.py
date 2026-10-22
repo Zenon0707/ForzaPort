@@ -4,17 +4,48 @@ from pathlib import Path
 import math
 import sqlite3
 import zipfile
+import xml.etree.ElementTree as ET
 
 
 def archive_capabilities(path):
     with zipfile.ZipFile(path) as archive:
         names = [n.replace('\\', '/').lower() for n in archive.namelist()]
+        by_name={n.replace('\\','/').lower():n for n in archive.namelist()}
+        clips={Path(n).stem:n for n in names if n.startswith('animations/') and n.endswith('.gr2')}
+        declared=set()
+        for name in names:
+            if not name.endswith('/mojoconfig.xml'):continue
+            raw=archive.read(by_name[name])
+            if len(raw)>1024*1024:raise ValueError('Animation controller config exceeds bound')
+            try:config=ET.fromstring(raw)
+            except ET.ParseError as error:raise ValueError('Malformed animation controller config') from error
+            for element in config.iter():
+                if element.tag in ('AutovistaEvent','GaugeNormaliser') and element.get('Name'):
+                    declared.add(element.get('Name').casefold())
+        projector_sides=[]
+        if 'lightpresets.bin' in by_name:
+            from lighting_adapter import parse,side
+            projector_sides=sorted({s for row in parse(archive.read(by_name['lightpresets.bin'])) if (s:=side(row))})
     return dict(scene=any(n.endswith('.carbin') for n in names),
                 skeleton=any(n.endswith('_skeleton.modelbin') for n in names),
                 animationBind=any(n.endswith('_skeleton.gr2') for n in names),
                 stockWheels=any(n.endswith(('wheellf.modelbin', 'wheel_lf.modelbin',
                                            'wheellr.modelbin', 'wheel_lr.modelbin')) for n in names),
-                steering=any('steeringwheel' in n and n.endswith('.modelbin') for n in names))
+                steering=any('steeringwheel' in n and n.endswith('.modelbin') for n in names),
+                clips=clips,declaredControllers=sorted(declared),projectorSides=projector_sides)
+
+
+def controller_compatibility(source,native):
+    mapped={};missing=[]
+    for name in source.get('declaredControllers',[]):
+        clips=native.get('clips',{})
+        keys=[name] if name in clips else [name+'_open',name+'_close']
+        if all(k in clips for k in keys):mapped[name]=[clips[k] for k in keys]
+        else:missing.append(name)
+    sides=sorted(set(source.get('projectorSides',[]))-set(native.get('projectorSides',[])))
+    return dict(mappedControllers=mapped,unmappedControllers=missing,missingProjectorSides=sides,
+                status='DECLARATION_MATCH_ONLY_NOT_RETARGETED',
+                limits='Clip names and projector sides guide donor selection; pivots, skeleton curves and visible lamp channels still need independent conversion/validation.')
 
 
 def score(source, candidate):
@@ -81,8 +112,12 @@ def choose(source, native, car, archives, source_zip, override=None):
             if requirements['steering'] and not caps['animationBind']:
                 raise ValueError('Native animation bind required for source steering')
             value, terms = score(src, row | body(native, row['Id']))
+            compatibility=controller_compatibility(requirements,caps)
+            terms['MissingDeclaredControllers']=3*len(compatibility['unmappedControllers'])
+            terms['MissingProjectorSides']=8*len(compatibility['missingProjectorSides'])
+            value=round(sum(terms.values()),8)
             accepted.append(dict(id=row['Id'], media=row['MediaName'], score=value,
-                                 scoreTerms=terms, capabilities=caps))
+                                 scoreTerms=terms, capabilities=caps,controllerCompatibility=compatibility))
         except (ValueError, OSError, zipfile.BadZipFile) as exc:
             rejected.append(dict(id=row['Id'], reason=str(exc)))
     if not accepted:

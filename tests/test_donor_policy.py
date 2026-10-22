@@ -1,6 +1,6 @@
 import sqlite3,tempfile,unittest,zipfile
 from pathlib import Path
-from donor_selection import choose,score
+from donor_selection import choose,score,archive_capabilities,controller_compatibility
 
 class DonorTests(unittest.TestCase):
  def setUp(self):
@@ -37,3 +37,21 @@ class DonorTests(unittest.TestCase):
   self.db.execute('UPDATE Data_CarBody SET Wheelbase=3');self.assertEqual(self.select()['id'],1)
  def test_nonfinite_metric_refused(self):
   with self.assertRaisesRegex(ValueError,'Invalid'):score({'Wheelbase':float('inf')},{'Wheelbase':3})
+ def test_controller_mapping_requires_both_door_clips(self):
+  source=dict(declaredControllers=['doorlf','tachometer'],projectorSides=['left','right'])
+  native=dict(clips={'doorlf_open':'Animations/doorlf_open.gr2','tachometer':'Animations/tachometer.gr2'},projectorSides=['left'])
+  r=controller_compatibility(source,native)
+  self.assertEqual(r['unmappedControllers'],['doorlf']);self.assertEqual(r['missingProjectorSides'],['right']);self.assertIn('tachometer',r['mappedControllers'])
+ def test_mojo_declared_controllers_are_read_without_claiming_animation(self):
+  p=self.root/'SOURCE.zip'
+  with zipfile.ZipFile(p,'w') as z:z.writestr('Scene/animations/Mojo/MojoConfig.xml','<Root><AutovistaEvents><AutovistaEvent Name="doorLF" /></AutovistaEvents><GaugeNormalisers><GaugeNormaliser Name="fuel" /></GaugeNormalisers></Root>')
+  r=archive_capabilities(p);self.assertEqual(r['declaredControllers'],['doorlf','fuel']);self.assertEqual(r['clips'],{})
+ def test_compatible_controllers_break_otherwise_equal_donor_tie(self):
+  with zipfile.ZipFile(self.root/'UNFAMILIAR.zip','a') as z:z.writestr('Scene/animations/Mojo/MojoConfig.xml','<Root><AutovistaEvent Name="doorLF" /></Root>')
+  with zipfile.ZipFile(self.root/'RIGHT_BODY.zip','a') as z:
+   for n in ('doorLF_open','doorLF_close'):z.writestr('Animations/'+n+'.gr2',b'fixture')
+  self.db.execute('UPDATE Data_CarBody SET Wheelbase=3 WHERE Id=2')
+  self.db.execute("UPDATE Data_Car SET MediaName='ABSENT' WHERE Id=1")
+  row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=1').fetchone())
+  r=choose(self.db,self.db,row,self.root,self.root/'UNFAMILIAR.zip')
+  self.assertEqual(r['id'],3);self.assertEqual(r['controllerCompatibility']['unmappedControllers'],[])

@@ -8,7 +8,7 @@ def adapt(s,t,sid,tid):
  policy=None;translated=None
  if 'ClassID' in a and 'ClassID' in b:
   from pi_diagnostics import classes,translate
-  translated=translate(classes(s),classes(t),a['ClassID'],a['PerformanceIndex'])
+  translated=translate(classes(s),classes(t),a['ClassID'],a['PerformanceIndex'],a.get('PI'))
   v.update(ClassID=translated['classId'],PerformanceIndex=translated['rawPI']);policy=translated['policy']
  if v:t.execute('update Data_Car set '+','.join('"'+k+'"=?'for k in v)+' where Id=?',list(v.values())+[tid])
  return dict(fields=v,classPolicy=policy,piProvenance=dict(source=dict(classId=a.get('ClassID'),rawPI=a.get('PerformanceIndex'),cachedDisplayPI=a.get('PI')),nativeBefore=dict(classId=b.get('ClassID'),rawPI=b.get('PerformanceIndex'),cachedDisplayPI=b.get('PI')),translatedCatalogue=translated,runtimeCalculatedRawPI=None),limits='Source showroom statistics are cached source figures, not an FH2 physics benchmark. Runtime owned-car PI remains unmeasured.')

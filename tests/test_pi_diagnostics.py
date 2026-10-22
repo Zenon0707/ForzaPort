@@ -29,3 +29,17 @@ class PITests(unittest.TestCase):
  def test_badge_identity_preferred_over_localized_display_name(self):
   db=self.db(True);db.execute('ALTER TABLE CarClasses ADD COLUMN BadgeTexturePathPrefix TEXT');db.execute('UPDATE CarClasses SET BadgeTexturePathPrefix=DisplayName,DisplayName="_&localized"')
   self.assertEqual(classes(db)[0]['label'],'CLASS_D')
+ def actual_display_bands(self):
+  s,t=self.db(True),self.db(False)
+  for db,values in [(s,[400,500,600,700,800,900,998,999]),(t,[500,600,700,800,900,998,999,999])]:
+   db.executemany('UPDATE CarClasses SET MaxDisplayPerformanceIndex=? WHERE Id=?',[(v,i) for i,v in enumerate(values)])
+  return s,t
+ def test_additional_source_class_does_not_inflate_native_badge(self):
+  s,t=self.actual_display_bands();r=translate(classes(s),classes(t),5,.75,871)
+  self.assertEqual(r['classLabel'],'CLASS_S1');self.assertEqual(r['catalogueDisplayPI'],871)
+ def test_source_r_maps_to_active_native_s2_by_display_range(self):
+  s,t=self.actual_display_bands();r=translate(classes(s),classes(t),6,.85,950)
+  self.assertEqual(r['classLabel'],'CLASS_S2');self.assertLess(r['rawPI'],.997086)
+ def test_invalid_cached_pi_does_not_override_valid_source_band(self):
+  s,t=self.actual_display_bands();r=translate(classes(s),classes(t),5,.75,400)
+  self.assertEqual(r['basis'],'SOURCE_RAW_BAND_DISPLAY_APPROXIMATION');self.assertEqual(r['sourceCachedDisplayPI'],400)

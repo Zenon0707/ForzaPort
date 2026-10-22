@@ -29,7 +29,7 @@ shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
 shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
 shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
-(out/'README.txt').write_text("""ForzaPort 0.10.7 - source AO evaluation candidate
+(out/'README.txt').write_text("""ForzaPort 0.10.8 - PI and donor compatibility evaluation candidate
 
 Double-click ForzaPort.exe. Python is included.
 

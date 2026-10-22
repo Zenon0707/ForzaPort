@@ -186,6 +186,8 @@ class App:
         selected=filedialog.askopenfilename(title='Choose import receipt',initialdir=str(game/'_forzaport-backups'),filetypes=[('Receipt','*.json')])
         if not selected:return
         receipt=json.loads(Path(selected).read_text());mode='recover' if receipt.get('status')=='INSTALLING' else 'rollback'
+        from install_package import validate_undo_selection
+        validate_undo_selection(receipt)
         if receipt.get('format')=='forzaport-runtime-v1':
             from game_runtime import undo
             if messagebox.askyesno('Undo runtime','Restore the runtime recorded in this receipt? Dependent imports and newer changes block removal.'):

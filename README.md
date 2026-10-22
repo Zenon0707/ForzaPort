@@ -1,4 +1,4 @@
-# ForzaPort 0.10.7
+# ForzaPort 0.10.8
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.7/
+ForzaPort0.10.8-Test/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -57,3 +57,11 @@ This is an evaluation build. Materials, interiors, driver alignment, lights, ani
 This repository contains the converter, GUI, tests and build scripts. Development-machine paths and historical investigation reports are kept locally rather than presented as user instructions. See [credits and dependency notices](CREDITS.md), [source navigation](docs/CODEBASE_MAP.md) and [build instructions](scripts/README.md).
 
 Older downloads in GitHub Releases may predate this evaluation build; check the version before testing.
+
+## 0.10.8 evaluation changes
+
+Catalogue PI translation now preserves valid source display PI against native display bands instead of matching badge names. FH6's additional class no longer shifts that score into the wrong native badge. Native raw PI is interpolated: driving/owned PI is still calculated separately and unverified.
+
+Donor selection ranks explicitly declared Mojo events/gauges against available native clips, and projector-side compatibility. Reports distinguish matched clip declarations from actual retargeting. Missing/conditional visible lamp channels, animation pivots and source clip conversion remain open. No speculative lamp-state remaps were added.
+
+Undo-result receipts are explicitly refused with instructions to select a converted ZIP for reinstalling; they are not passed to legacy rollback. Existing backup and hash guards remain intact. AO remains awaiting user gameplay acceptance.

@@ -77,6 +77,10 @@ def allowed(path,media,cid):
  if v in ['media/stripped/stringtables/en.zip','media/stripped/stringtables/gb.zip']:return
  if re.fullmatch(r'mediapc/stripped/rc0(?:hires)?/thumbnail_'+str(cid)+r'_(big|small)\.swatchbin',v):return
  raise ValueError('Payload path outside own-car/shared manifest allowlist: '+v)
+
+def validate_undo_selection(receipt):
+ if receipt.get('format')=='incremental-undo-v1':
+  raise ValueError('This receipt records an undo, not an installed car. An UNDO_COMPLETE receipt needs no further undo. To add the car again, select its converted ZIP on Convert and choose Add package to game.')
 def main():
  # Hold one target-wide lock across preflight, backup and mutation.
  if len(__import__('sys').argv)>1 and __import__('sys').argv[1] in ('install','rollback','recover'):
@@ -94,7 +98,8 @@ def run():
   return recover(a.receipt,root)
  if a.mode=='rollback' and a.receipt:
   receipt=inside(a.receipt,root/'_forzaport-backups')
-  if json.loads(receipt.read_text()).get('format')=='incremental-car-v1':
+  selected=json.loads(receipt.read_text());validate_undo_selection(selected)
+  if selected.get('format')=='incremental-car-v1':
    from incremental_install import undo
    return undo(receipt,root,mount,a.confirm_unused_car)
  if a.mode!='rollback' and a.package and json.loads((a.package/'package.json').read_text()).get('packageFormat')=='incremental-car-v1':
