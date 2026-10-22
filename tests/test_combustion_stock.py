@@ -51,6 +51,16 @@ class CombustionTests(unittest.TestCase):
   self.assertEqual(self.t.execute('SELECT CylinderID FROM Data_Engine').fetchone()[0],3)
   self.assertEqual(self.t.execute('SELECT Torque FROM List_TorqueCurve WHERE TorqueCurveID=2').fetchone()[0],8)
   self.assertTrue(any('engineApproximation' in x for x in report['changes']))
+ def test_neutral_missing_stock_component_is_reported_without_fabrication(self):
+  for db in (self.s,self.t):db.execute('CREATE TABLE List_UpgradeEnginePlaceholder(Id INT,EngineID INT,IsStock INT,MassDiff REAL,DragScale REAL)')
+  self.s.execute('INSERT INTO List_UpgradeEnginePlaceholder VALUES(1,1,1,0,1)')
+  report=adapt(self.s,self.t,101,202)
+  self.assertTrue(any('neutral source stock placeholder' in x for x in report['unsupportedFields']))
+  self.assertEqual(self.t.execute('SELECT count(*) FROM List_UpgradeEnginePlaceholder').fetchone()[0],0)
+ def test_non_neutral_missing_stock_component_remains_blocked(self):
+  for db in (self.s,self.t):db.execute('CREATE TABLE List_UpgradeEnginePlaceholder(Id INT,EngineID INT,IsStock INT,MassDiff REAL,DragScale REAL)')
+  self.s.execute('INSERT INTO List_UpgradeEnginePlaceholder VALUES(1,1,1,8,1)')
+  with self.assertRaisesRegex(NotImplementedError,'topology mismatch'):adapt(self.s,self.t,101,202)
  def test_donor_selection_requires_timing_match(self):
   self.t.execute('update Data_Engine set VariableTimingID=1')
   with self.assertRaises(NotImplementedError):choose_compatible_donor(self.s,self.t,dict(self.s.execute('select * from Data_Car').fetchone()))

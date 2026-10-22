@@ -1,4 +1,4 @@
-# ForzaPort 0.10.12
+# ForzaPort 0.10.13
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
@@ -17,7 +17,7 @@ Building a car does not install it. To install an already converted ZIP, choose 
 ## Folder layout
 
 ```text
-ForzaPort0.10.12-Test/
+ForzaPort0.10.13-Test/
   ForzaPort.exe
   README.txt
   Dependencies/
@@ -72,7 +72,7 @@ New manufacturer registration uses the discovered source-game locale and logo ar
 
 Vinyl mask conversion does not yet prove model UV sampling. Glass vinyl and dedicated source dirt mapping remain unsupported; conversion coverage reports dirt separately.
 
-## 0.10.12 surface mapping evaluation
+## 0.10.13 surface mapping evaluation
 
 Source model conversion now restores source TEXCOORD0–4 and per-mesh UV transforms, including UV4 previously removed by the wire converter. Every referenced UV sample is checked again after serialization. Independent auxiliary-buffer copies protect position, index and normal data; conflicting/unrepresentable UV layouts fail explicitly.
 
@@ -80,7 +80,7 @@ The final scene pass restores supported source dirt/splatter participation on co
 
 Reconvert original source ZIPs to apply these repairs. Test body vinyl orientation/seams, upgraded panels and off-road dirt buildup. Glass vinyl remains withheld and native dirt-shader appearance is an approximation; offline UV parity does not establish rendered fidelity.
 
-## 0.10.12 backend compatibility evaluation
+## 0.10.13 backend compatibility evaluation
 
 Missing source countries use the native foundation country field explicitly; the manufacturer remains the source manufacturer and diagnostics retain its true country. This is an approximation, not a country-resource port.
 
@@ -91,3 +91,5 @@ GUI unchanged. Interior animation retargeting remains partial and is the next in
 ## Driver pose consistency
 
 The driver pass requires every native driver clip to retarget before replacing the pose set. Unsupported gearshift/gesture clips retain the entire native set, with explicit reporting. Publication failures restore original clips. Source hand IK, orientation retargeting and arbitrary cabin controllers remain unsupported.
+
+0.10.13: neutral optional engine placeholders and same-level stock/optional tyre choices now adapt without guessing identities. Non-neutral unsupported components still fail. AO and native material finish approximations remain separate validation concerns.

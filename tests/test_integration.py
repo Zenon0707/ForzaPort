@@ -45,6 +45,13 @@ class TyreTests(unittest.TestCase):
   multi=self.t.execute('select FrictionMultiCurveLateralID from List_TireCompound where TireCompoundID=?',(nid,)).fetchone()[0]
   curves=self.t.execute('select TireFrictionCurveID0,TireFrictionCurveID1 from List_TireFrictionMultiCurve where FrictionMultiCurveID=?',(multi,)).fetchone()
   self.assertEqual([self.t.execute('select v0 from List_TireFrictionCurve where FrictionCurveID=?',(i,)).fetchone()[0] for i in curves],[0.8,1.2])
+ def test_same_level_stock_and_optional_use_exact_source_part(self):
+  self.s.execute('INSERT INTO List_UpgradeTireCompound VALUES(11,10,5,51)')
+  with self.assertRaisesRegex(ValueError,'Source tyre choice'):stage_tyres(self.s,self.t,10,20,[dict(targetLevel=5,sourceLevel=5)])
+  report=stage_tyres(self.s,self.t,10,20,[dict(targetLevel=5,sourceLevel=5,sourcePartID=10)])
+  self.assertEqual(report['parts'][0]['sourceCompound'],51)
+ def test_source_part_cannot_bypass_car_or_level(self):
+  with self.assertRaisesRegex(ValueError,'Source tyre choice'):stage_tyres(self.s,self.t,999,20,[dict(targetLevel=5,sourceLevel=5,sourcePartID=10)])
  def test_other_car_source_refused(self):
   with self.assertRaises(ValueError):stage_tyres(self.s,self.t,999,20,[dict(targetLevel=5,sourceLevel=5)])
  def test_missing_menu_choice_not_guessed(self):

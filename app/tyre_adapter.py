@@ -26,7 +26,11 @@ def stage_tyres(source,target,source_car,target_car,selections):
   rr=target.execute('select Id,TireCompoundID from List_UpgradeTireCompound where Ordinal=? and Level=?',(target_car,level)).fetchall()
   if len(rr)!=1:raise ValueError('Target tyre level is missing/ambiguous; no menu guessed')
   part,template=rr[0];source_level=int(selection['sourceLevel'])
-  choices=source.execute('select TireCompoundID from List_UpgradeTireCompound where Ordinal=? and Level=?',(source_car,source_level)).fetchall()
+  query='select TireCompoundID from List_UpgradeTireCompound where Ordinal=? and Level=?'
+  args=(source_car,source_level)
+  if 'sourcePartID' in selection:
+   query+=' AND Id=?';args+=(int(selection['sourcePartID']),)
+  choices=source.execute(query,args).fetchall()
   if len(choices)!=1:raise ValueError('Source tyre choice is missing/ambiguous')
   sid=choices[0][0];s=row(source,'List_TireCompound','TireCompoundID',sid);r=row(target,'List_TireCompound','TireCompoundID',template)
   r.update({k:v for k,v in s.items() if k in columns(target,'List_TireCompound')});nid=fresh('List_TireCompound','TireCompoundID');r.update(TireCompoundID=nid,DisplayName='Import_'+str(target_car)+'_'+str(level))

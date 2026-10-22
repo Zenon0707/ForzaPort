@@ -66,8 +66,8 @@ def adapt(s,t,sid,tid):
  selections=[]
  for r in t.execute('select Level,IsStock from List_UpgradeTireCompound where Ordinal=?',(tid,)):
   level,stock=r;sl=level-100 if level>=100 else level
-  rows=s.execute('select Level from List_UpgradeTireCompound where Ordinal=? and '+('IsStock=1' if stock else 'Level=?'),(sid,) if stock else (sid,sl)).fetchall()
-  if len(rows)==1:selections.append(dict(targetLevel=level,sourceLevel=rows[0][0]))
+  rows=s.execute('select Id,Level from List_UpgradeTireCompound where Ordinal=? and '+('IsStock=1' if stock else 'IsStock=0 AND Level=?'),(sid,) if stock else (sid,sl)).fetchall()
+  if len(rows)==1:selections.append(dict(targetLevel=level,sourceLevel=rows[0][1],sourcePartID=rows[0][0]))
   else:skipped.append(dict(table='List_UpgradeTireCompound',level=level,reason='Missing/ambiguous source tyre; native choice retained'))
  tyres=stage_tyres(s,t,sid,tid,selections)
  return dict(sourceCar=sid,targetCar=tid,parts=parts,dependencies=copies,tyres=tyres,skipped=skipped,limits=['Existing mechanical choices only; no new menus, body kits, engine swaps or source upgrade geometry.','Source-only steering/rear-steering, damage, advanced damping and differential profiles are reported, not emulated.','Installed part IDs preserved, including tested Yaris drift/tyre selections.'])

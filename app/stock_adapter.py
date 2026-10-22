@@ -9,6 +9,12 @@ def one(c,q,args):
  if len(r)!=1:raise ValueError('Ambiguous/missing stock identity: '+q)
  return dict(r[0])
 def columns(c,t):return [r[1] for r in c.execute('pragma table_info("'+t+'")')]
+def neutral_component(row):
+ # Only an explicitly neutral stock placeholder may lack a native counterpart.
+ ignored={'Id','EngineID','Ordinal','Level','IsStock'}
+ neutral={'ManufacturerID':0,'PartsStringID':0,'Price':0,'MassDiff':0,'WeightDistDiff':0,'releaseOrder':0,'DragScale':1,'WindInstabilityScale':1,'MaxScaleScale':1}
+ return row.get('IsStock')==1 and all(k in ignored or (k in neutral and v==neutral[k]) for k,v in row.items())
+
 def adapt(s,t,sid,tid):
  s.row_factory=t.row_factory=sqlite3.Row;sc=one(s,'select * from Data_Car where Id=?',(sid,));tc=one(t,'select * from Data_Car where Id=?',(tid,));changes=[];unsupported=[]
  def update(table,key,ident,values):
@@ -45,6 +51,8 @@ def adapt(s,t,sid,tid):
    if 'EngineID' not in cc or 'IsStock' not in cc or not nc:continue
    sr=s.execute('select * from "'+table+'" where EngineID=? and IsStock=1',(eid,)).fetchall();tr=t.execute('select * from "'+table+'" where EngineID=? and IsStock=1',(teid,)).fetchall()
    if not sr:continue
+   if len(sr)==1 and not tr and neutral_component(dict(sr[0])):
+    unsupported.append(table+': neutral source stock placeholder has no native component; no target row added');continue
    if len(sr)!=1 or len(tr)!=1:raise NotImplementedError('Stock component topology mismatch: '+table)
    sr=dict(sr[0]);tr=dict(tr[0]);vals={}
    for k,v in sr.items():
