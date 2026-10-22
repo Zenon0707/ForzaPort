@@ -70,6 +70,11 @@ class IncrementalTests(unittest.TestCase):
         operation=json.loads(receipt.read_text())
         owned=[x for x in operation['manifest']['entries'] if x['owned']]
         self.assertEqual(len(owned),2)
+        # Staging keeps the complete editable tree, but runtime deployment has
+        # one authoritative representation. Official folder mounts outrank ZIPs.
+        self.assertTrue((package/'files/mediapc/cars/generic_archive/GENERIC_ARCHIVE.carbin').is_file())
+        self.assertFalse((self.mount/'mediapc/cars/generic_archive').exists())
+        self.assertFalse(any('/cars/generic_archive/' in x['path'].lower() for x in operation['files']))
         for entry in owned:
             virtual=entry['path']
             self.assertTrue(virtual.startswith('game:\\media\\'))

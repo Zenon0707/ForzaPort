@@ -182,7 +182,15 @@ def run(package,root,mount,mode,tool):
         closed()
         if any(sha(p)!=value for p,value in snapshots.items()):raise RuntimeError('Recipient database/locales/history changed during staging; retry')
         meta=json.loads((staged/'package.json').read_text());payload=json.loads((staged/'payload.json').read_text());changes=[]
+        # validate(staged) has proved byte-for-byte equality and completeness of
+        # loose staging assets versus the finalized car ZIP. Deploy only the
+        # archive, like native cars: a high-priority loose duplicate can select
+        # the folder volume's file-open path instead of the archive volume.
+        # Keep loose staging files for conversion diagnostics, never as a second
+        # competing runtime representation. Old receipts still undo their files.
+        own_prefix='mediapc/cars/'+operation['mediaName'].lower()+'/'
         for row in payload:
+            if row['path'].replace('\\','/').lower().startswith(own_prefix):continue
             target=manifests.install_path(row['path'],operation['mediaName'])
             allowed(target,operation['mediaName'],operation['carId']);destination=inside(mount/target,mount)
             if row['path'] not in [DB,*LOCALES,manifests.OVERLAY_MANIFEST] and destination.exists():raise ValueError('Unrelated asset overwrite refused: '+row['path'])
