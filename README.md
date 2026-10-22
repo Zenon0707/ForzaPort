@@ -8,7 +8,7 @@
 
 <p align="center"><a href="docs/WORKSHOP_FRONTEND.md">App guide</a> · <a href="docs/TEST_NOW.md">Testing</a> · <a href="docs/STATUS.md">Development log</a> · <a href="CREDITS.md">Credits & dependencies</a></p>
 
-Evaluation candidate: [0.10.0-rc1 setup, reproducible build and public-release blockers](docs/RELEASE_CANDIDATE.md). The app-only ZIP requires external conversion dependencies; it is not public-release-cleared.
+Current candidate: **0.10.2 evaluation** — a two-page GUI, manifest-aware recipient imports and user-confirmed automatic runtime/configuration preparation. Read the [detailed consolidation/repair report](docs/CONSOLIDATION_REPORT_2026-10-22.md) and [codebase map](docs/CODEBASE_MAP.md). External conversion dependencies remain required. All further real conversion/install/gameplay acceptance is performed by users through the GUI; synthetic tests do not establish gameplay readiness.
 
 ## What is ForzaPort?
 

@@ -1,5 +1,7 @@
 # Documentation
 
+Current starting point: [detailed consolidation and repair-provenance report](CONSOLIDATION_REPORT_2026-10-22.md) and [codebase navigation](CODEBASE_MAP.md). The new GUI has only Convert and Settings. All further real conversions and installs are user-driven GUI tests; no historical repair-script sequence is required.
+
 Start with these current pages. The [conversion capability matrix](CONVERSION_CAPABILITY_MATRIX.md) is the authoritative feature-status reference, separating automatic conversion, installed repairs, recipe dependencies and donor fallbacks. Older investigation notes remain evidence, not instructions to replay every script.
 
 The [universal converter plan](UNIVERSAL_CONVERTER_PLAN.md) is authoritative for development direction: one-click arbitrary FH6 imports, followed by roster-wide batch conversion. Vehicles are permanent regression fixtures; manual repairs and private recipes are ground truth for reusable passes, not the production workflow.

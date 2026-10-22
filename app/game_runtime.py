@@ -38,7 +38,7 @@ def check(root):
         raise ValueError('Required ForzaPort media-override runtime is missing or differs. '
                          'Use Settings > Prepare FH2 runtime with the supplied Runtime folder. '
                          'Add Car writes mediapc assets which require this runtime.')
-    ini = configparser.ConfigParser()
+    ini = configparser.ConfigParser(inline_comment_prefixes=(';','#'))
     ini.read(root / 'FH2_ExtraOptions.ini', encoding='utf-8-sig')
     if not ini.getboolean('Global', 'Enabled', fallback=False) or not ini.getboolean('Files', 'EnableMediaOverrides', fallback=False):
         raise ValueError('FH2_ExtraOptions.ini must enable Global/Enabled and Files/EnableMediaOverrides. '
@@ -71,12 +71,13 @@ def install(root, payload):
         if current not in (None, PROXY_SHA256, LEGACY_PROXY_SHA256):
             raise ValueError('Another winmm.dll already exists. Refusing to overwrite another mod; resolve that conflict first.')
         if current == PROXY_SHA256:
-            return check(root) | dict(changed=False)
+            try:return check(root) | dict(changed=False)
+            except ValueError:pass
         backup = root / '_forzaport-backups' / ('runtime-' + str(time.time_ns()))
         backup.mkdir(parents=True)
         record = dict(format='forzaport-runtime-v1', root=str(root), status='PREPARING', files=[])
         receipt = backup / 'receipt.json'
-        sources = {'winmm.dll': payload / 'winmm.dll'}
+        sources = {} if current==PROXY_SHA256 else {'winmm.dll': payload / 'winmm.dll'}
         if not (root / 'FH2_ExtraOptions.ini').exists():
             config = backup / 'new.ini'
             # Explicitly disable optional changes; this setup exists for file routing.
@@ -88,10 +89,10 @@ def install(root, payload):
                               '[Compatibility]\nDisableParentalLocks=0\nDisableAzimuthSaveChecksums=0\n')
             sources['FH2_ExtraOptions.ini'] = config
         else:
-            ini = configparser.ConfigParser()
-            ini.read(root / 'FH2_ExtraOptions.ini', encoding='utf-8-sig')
-            if not ini.getboolean('Global','Enabled',fallback=False) or not ini.getboolean('Files','EnableMediaOverrides',fallback=False):
-                raise ValueError('Existing INI disables overrides. Enable Global/Enabled and Files/EnableMediaOverrides; settings will not be overwritten.')
+            from runtime_config import enable_overrides
+            original=(root/'FH2_ExtraOptions.ini').read_bytes();updated=enable_overrides(original)
+            if original!=updated:
+                config=backup/'new.ini';config.write_bytes(updated);sources['FH2_ExtraOptions.ini']=config
         for name, source in sources.items():
             row=dict(path=name, before=digest(root / name), after=digest(source))
             if row['before']:
@@ -102,6 +103,8 @@ def install(root, payload):
         receipt.write_text(json.dumps(record, indent=2))
         try:
             for name, source in sources.items():
+                row=next(r for r in record['files'] if r['path']==name)
+                if digest(root/name)!=row['before']:raise RuntimeError('Runtime configuration changed during setup; retry')
                 temporary = root / (name + '.forzaport-runtime-new')
                 shutil.copy2(source, temporary)
                 os.replace(temporary, root / name)
@@ -129,9 +132,14 @@ def undo(root, receipt):
     record = json.loads(receipt.read_text())
     if record.get('format') != 'forzaport-runtime-v1' or record.get('root') != str(root) or record.get('status') not in ('INSTALLED','INSTALLING'):
         raise ValueError('Select an installed/interrupted ForzaPort runtime receipt')
-    if any(row.get('path') not in ('winmm.dll','FH2_ExtraOptions.ini') or
-           (row.get('before') is not None and (row.get('path')!='winmm.dll' or row['before']!=LEGACY_PROXY_SHA256 or row.get('backup')!='before-winmm.dll' or digest(receipt.parent/row['backup'])!=row['before'])) for row in record['files']):
-        raise ValueError('Unsupported runtime receipt scope')
+    for row in record['files']:
+        if row.get('path') not in ('winmm.dll','FH2_ExtraOptions.ini'):
+            raise ValueError('Unsupported runtime receipt scope')
+        if row.get('before') is not None:
+            if row.get('backup')!='before-'+row['path'] or digest(receipt.parent/row['backup'])!=row['before']:
+                raise ValueError('Runtime backup is missing or changed')
+            if row['path']=='winmm.dll' and row['before']!=LEGACY_PROXY_SHA256:
+                raise ValueError('Unsupported previous proxy identity')
     with target_lock(root):
         closed()
         if (root / '_forzaport-incremental.json').exists() and json.loads((root / '_forzaport-incremental.json').read_text()).get('imports'):

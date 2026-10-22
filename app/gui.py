@@ -124,7 +124,17 @@ class App:
             if not chosen:return
             payload=Path(chosen)
         if messagebox.askyesno('Prepare runtime',f'Prepare official Extra Options for {target}? Close FH2 first. Known legacy proxies can be upgraded with a backup; unknown mods are refused. Game executables and saves are preserved.'):
-            self.write(json.dumps(install(target,payload),indent=2))
+            result=install(target,payload);self.write(json.dumps(result,indent=2));return result
+        return None
+
+    def ensure_runtime(self):
+        from game_runtime import check,PROXY_SHA256,supported
+        game=supported(self.values['game'].get())
+        try:
+            result=check(game)
+            if result['proxySHA256']==PROXY_SHA256:return
+        except ValueError:pass
+        if not self.prepare_runtime():raise ValueError('Runtime preparation was cancelled; no import will start')
 
     def convert(self):
         if self.busy:return
@@ -133,6 +143,7 @@ class App:
         if self.is_package(archive):return self.add_archive(archive)
         from workshop_request import prepare
         values={k:v.get() for k,v in self.values.items()}
+        self.ensure_runtime()
         from resource_preflight import check_setup
         check_setup(values)
         parent=Path(values['builds']).expanduser();parent.mkdir(parents=True,exist_ok=True)
@@ -144,6 +155,7 @@ class App:
     def add_archive(self,archive):
         from roster_plan import locate
         game=locate(self.values['game'].get())
+        self.ensure_runtime()
         if messagebox.askyesno('Add package',f'Add this package to {game}? Close FH2 first. A receipt and rollback backup will be saved.'):
             self.launch('portable_import',['--archive',archive,'--test-root',str(game),'--tool',self.values['tool'].get()])
 
@@ -151,6 +163,7 @@ class App:
         if not self.last_built:raise ValueError('Convert an archive first')
         from roster_plan import locate
         game=locate(self.values['game'].get())
+        self.ensure_runtime()
         if messagebox.askyesno('Add to game',f'Add the converted package to {game}? Close FH2 first. A receipt supports guarded undo.'):
             self.launch('install_package',['install','--package',str(self.last_built),'--test-root',str(game),'--tool',self.values['tool'].get()])
 
@@ -213,7 +226,8 @@ class App:
         if path.is_dir():os.startfile(path)
     def toggle_advanced(self):
         self.advanced_visible=not self.advanced_visible
-        if self.advanced_visible:self.advanced.pack(fill='x',pady=4)
+        if self.advanced_visible:
+            self.advanced.pack(fill='x',pady=4);self.root.geometry('920x900')
         else:self.advanced.pack_forget()
     def theme(self):
         bg,fg,field=('#202124','#eeeeee','#303238') if self.dark.get() else ('#f0f0f0','#202124','#ffffff')

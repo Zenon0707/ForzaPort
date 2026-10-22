@@ -25,18 +25,19 @@ shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
 shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
 shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
-(out/'README.txt').write_text("""ForzaPort 0.10.1 - runtime-integrated evaluation candidate
+(out/'README.txt').write_text("""ForzaPort 0.10.2 - manifest-aware portable evaluation candidate
 
 Double-click ForzaPort.exe. Python is included.
 
 First use:
 1. In Settings, select your exact Azimuth 0.9.10 folder. 0.9.9 is unsupported.
-   Use Prepare FH2 runtime with the supplied Runtime folder, then Check conversion setup.
+   The GUI offers required runtime/config preparation automatically before Convert or Add Car.
+   Standard runtime: official Extra Options 0.2.98; recognized legacy upgrades have backup/undo.
    Runtime setup refuses other proxy DLLs and preserves vendor game files; receipt supports undo.
    Colocated ModelProbe, TextureRuntime and SourceResources folders are detected automatically.
 2. Select source materials and the texture runtime; FH6 also needs a readable source database.
 3. Click Check conversion setup. Conversion needs .NET 8 and the matching helper dependencies.
-4. Select one car ZIP and click Build car package. Building does not install anything.
+4. Select one car ZIP and click Convert archive. Building does not install the converted car.
 5. Review coverage, then export, verify or install separately. Keep receipts and rollback backups.
 
 No source game assets, ModelProbe/vendor libraries or private setup files are bundled.

@@ -1,5 +1,11 @@
 # Latest checkpoint — 22 October 2026
 
+## 0.10.2 universal-tool consolidation (current)
+
+See [the detailed change/repair-provenance report](CONSOLIDATION_REPORT_2026-10-22.md). Candidate 3 ZIP-manifest logic is adapted into normal recipient transactions; physical locale routing, duplicate shadows and manifest refresh are now explicit. Ownership guards remain. Official Extra Options 0.2.98 is the standard payload; recognized legacy proxies/configuration can be prepared by the GUI with backup/undo. Required preparation is offered before Convert/Add Car, rather than left as manual INI edits. The UI is Convert/Settings; 53 test modules are separated into tests/. Full synthetic suite: 307 passed, followed by 34 focused tests for later refinements. No new real car conversion, game copy or live installation was performed; user GUI testing is the acceptance gate. Current B/C runtime/game-executable hashes match, so old host-version differences are no longer a sufficient crash diagnosis.
+
+### Historical 0.10.1 checkpoint
+
 0.10.1 private evaluation is staged in Downloads. RC1 omitted enforcement of the modified Extra Options runtime used by the working C-drive game. Its exact supported host is Azimuth 0.9.10; the clean B-drive test is 0.9.9 and has no root proxy. The new GUI prepares/undoes the pinned runtime with receipts, discovers colocated resources, and blocks Add Car when runtime/version checks fail. This is a confirmed missing dependency/environment mismatch, not a certified explanation of every crash/rendering symptom.
 
 62 focused regressions pass. The clean-built EXE completed two fresh all-supported Porsche conversions, including one from the curated folder using only colocated conversion resources. Frozen GUI, export, isolated Add Car/undo and exported-ZIP import into a second isolated clean-native recipient pass (54 namespaces, ID2502). No manual car repair script/cache reuse, game launch or live installation was performed. **Gameplay acceptance remains outstanding.** Local bundle includes owner-supplied dependencies; the tester ZIP excludes unresolved helper/vendor/game resources. See [0.10.1](EVALUATION_0101.md) and [exact paths](LOCAL_DEVELOPMENT_MAP.md). Removed 12 reproducible PyInstaller work caches (228,296,700 bytes); working references, archives and receipts are preserved.

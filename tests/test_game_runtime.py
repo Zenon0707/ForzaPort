@@ -56,10 +56,12 @@ class RuntimeTests(unittest.TestCase):
             runtime.undo(self.root,result['receipt'])
             self.assertEqual((self.root/'winmm.dll').read_bytes(),legacy)
 
-    def test_disabled_ini_is_preserved(self):
-        ini=self.root/'FH2_ExtraOptions.ini';ini.write_text('[Global]\nEnabled=0\n')
-        with self.assertRaisesRegex(ValueError,'Existing INI'):runtime.install(self.root,self.payload)
-        self.assertEqual(ini.read_text(),'[Global]\nEnabled=0\n')
+    def test_required_ini_options_are_automatic_and_unrelated_settings_preserved(self):
+        ini=self.root/'FH2_ExtraOptions.ini';original='; owner comment\n[Global]\nEnabled=0\n[PhotoMode]\nFreeCamera=0\n'
+        ini.write_text(original);result=runtime.install(self.root,self.payload)
+        self.assertIn('; owner comment',ini.read_text());self.assertIn('FreeCamera=0',ini.read_text())
+        self.assertIn('EnableMediaOverrides=1',ini.read_text());runtime.undo(self.root,result['receipt'])
+        self.assertEqual(ini.read_text(),original)
 
     def test_undo_blocks_installed_cars_and_changed_settings(self):
         result=runtime.install(self.root,self.payload)

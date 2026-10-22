@@ -22,21 +22,23 @@ def package(app, helper, runtime, textures, resources, evidence, output):
     for name in ('xg_x.dll','kernelx.dll'):shutil.copy2(textures/name,output/'TextureRuntime'/name)
     for name in ('gamedbRC.decrypted.sqlite','Materials.zip'):shutil.copy2(resources/name,output/'SourceResources'/name)
     shutil.copy2(runtime/'winmm.dll',output/'Runtime/winmm.dll')
-    shutil.copy2(repo/'runtime/extra-options/LICENSE',output/'Runtime/LICENSE')
-    shutil.copy2(repo/'runtime/extra-options/FORZAPORT-NOTES.md',output/'Runtime/FORZAPORT-NOTES.md')
+    for name in ('LICENSE','SOURCE.zip','PROVENANCE.json'):
+        if not (runtime/name).is_file():raise ValueError('Official runtime provenance/source missing: '+name)
+        shutil.copy2(runtime/name,output/'Runtime'/name)
     # Source checkpoint is included with the GPL runtime and also preserves the app implementation.
     source=output/'ForzaPort-Source.zip'
     subprocess.run(['git','archive','--format=zip','HEAD','-o',str(source.resolve())],cwd=repo,check=True)
-    for name in ('targeted-tests.log','runtime-isolated.json','porsche-validation.json','frozen-smoke.json','environment-comparison.json'):
+    for name in ('all-synthetic-tests.json','latest-targeted.log','gui-startup.json','environment-comparison.json','locale-comparison.json','current-locale-guards.json','active-manifest-locale-audit.json'):
         if (evidence/name).is_file():shutil.copy2(evidence/name,output/'Evidence'/name)
-    for name in ('EVALUATION_0101.md','RC1_RUNTIME_GEOMETRY.md','RELEASE_CANDIDATE.md'):
+    for name in ('CONSOLIDATION_REPORT_2026-10-22.md','CODEBASE_MAP.md','CONVERSION_CAPABILITY_MATRIX.md'):
         shutil.copy2(repo/'docs'/name,output/'Evidence'/name)
-    (output/'START-HERE.txt').write_text('''FORZAPORT 0.10.1 EVALUATION — one current checkpoint
+    (output/'START-HERE.txt').write_text('''FORZAPORT 0.10.2 EVALUATION — generic converter checkpoint
 
 Open App/ForzaPort.exe. Python is included; install .NET 8 x64 separately.
 Select your exact Azimuth 0.9.10 folder in Settings (0.9.9 is unsupported).
-Click Prepare FH2 runtime, then Check conversion setup.
-Choose an FH6 car ZIP, Build car, review coverage, then Export or Add Car.
+Runtime/INI preparation is offered automatically before Convert or Add Car.
+Standard runtime is official Extra Options 0.2.98, with guarded upgrade/undo.
+Choose a car ZIP, Convert archive, review coverage, then Export ZIP or Add to game.
 The app detects colocated ModelProbe, TextureRuntime and SourceResources.
 No previous installed car, per-car wheel cache or manual repair script is required by the normal pipeline.
 Never replace azimuth.exe or data/bin/azimuth-tls.dll using files from another game directory.
@@ -47,8 +49,9 @@ native vendor conversion DLLs, source database/materials, private reports and us
 Testers must supply the matching external dependencies into the named folders themselves.
 Their redistribution rights remain unresolved; an NDA is not licence clearance.
 
-Evidence: 62 focused regressions; see Evidence for frozen-worker/conversion results.
-GAMEPLAY IS NOT CERTIFIED. Missing runtime/version checks are corrected; body selection,
+Evidence: synthetic tests and GUI startup only; all real conversions/installations are user GUI tests.
+Read Evidence/CONSOLIDATION_REPORT_2026-10-22.md for repair provenance and exact gaps.
+GAMEPLAY IS NOT CERTIFIED. Manifest/routing/version checks are corrected; body selection,
 wheel deformation, complete materials/displays and controllers still need runtime acceptance.
 No live game or saves were changed to create this package. Keep installation/undo receipts.
 ''',encoding='utf-8')
@@ -60,13 +63,13 @@ No live game or saves were changed to create this package. Keep installation/und
 - Separately supplied xg_x.dll and kernelx.dll in TextureRuntime.
 - Readable FH6 SQLite database and Cars/_library/Materials.zip in SourceResources.
 - Your own source car ZIP. Source thumbnails are optional.
-Runtime/winmm.dll is the pinned ForzaPort/Extra Options dependency; GPL source is in ForzaPort-Source.zip.
-Read App/BUILD.json for executable provenance and Evidence/EVALUATION_0101.md for limitations.
+Runtime/winmm.dll is official Extra Options 0.2.98; matching GPL source is in Runtime/SOURCE.zip.
+Read App/BUILD.json for executable provenance and Evidence/CONSOLIDATION_REPORT_2026-10-22.md for limitations.
 ''',encoding='utf-8')
     manifest=[]
     for p in sorted(output.rglob('*')):
         if p.is_file():manifest.append(dict(path=p.relative_to(output).as_posix(),size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
-    (output/'MANIFEST.json').write_text(json.dumps(dict(version='0.10.1-evaluation',files=manifest,gameplayVerified=False),indent=2))
+    (output/'MANIFEST.json').write_text(json.dumps(dict(version='0.10.2-evaluation',files=manifest,gameplayVerified=False),indent=2))
     tester=output.with_name(output.name+'-Tester-App.zip')
     # Explicit distribution boundary. Do not include local test/game/vendor dependencies.
     with zipfile.ZipFile(tester,'x',zipfile.ZIP_DEFLATED) as archive:
@@ -77,7 +80,7 @@ Read App/BUILD.json for executable provenance and Evidence/EVALUATION_0101.md fo
         for name in ('ForzaPort-Source.zip','EXTERNAL-DEPENDENCIES.txt'):
             archive.write(output/name,name)
         archive.writestr('START-HERE.txt','Open App/ForzaPort.exe. Supply the external resources listed in EXTERNAL-DEPENDENCIES.txt. '
-                         'Use Azimuth 0.9.10; Prepare FH2 runtime and Check conversion setup before Add Car. '
+                         'Use Azimuth 0.9.10; the GUI offers required runtime/config preparation before Convert or Add Car. '
                          'Evaluation only: gameplay acceptance remains outstanding.\n')
     return dict(localFolder=str(output.resolve()),testerZip=str(tester.resolve()),files=len(manifest),gameplayVerified=False)
 

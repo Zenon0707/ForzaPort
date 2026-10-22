@@ -1,3 +1,7 @@
+# 0.10.2 consolidation — 22 October 2026
+
+See [repair-by-repair status and history](CONSOLIDATION_REPORT_2026-10-22.md) for the current synthesis. Manifest registration and shared archive routing now belong to the recipient transaction; Candidate 3 receipt physical destinations are understood without removing ownership guards. The standard runtime payload is official Extra Options 0.2.98; old custom 0.2.88 remains a recognized legacy dependency, not the standard build. Required runtime/INI preparation is offered by the GUI before normal conversion/Add Car. Tests are synthetic, and **no new real conversion/install/gameplay test was performed in this pass**. Earlier per-vehicle/manual and recipe results below remain historical evidence, not fresh-build guarantees.
+
 # Conversion capability matrix
 
 ## Driver-root implementation checkpoint — 21 October 2026
