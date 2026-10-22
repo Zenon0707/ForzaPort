@@ -47,8 +47,8 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
                 entry=normalized[normalized.lower().index(prefix)+len(prefix):]
                 if '..' in Path(entry).parts or ':' in entry or Path(entry).is_absolute():raise ValueError('Unsafe visual model path')
                 part_dir=output/('model-'+str(len(converted)))
-                run('--part-probe',source_zip,native_zip,entry,part_dir)
-                model=part_dir/Path(entry).name;run('--verify-part-geometry',source_zip,entry,model,part_dir/'geometry.json');converted[key]=str(model.resolve())
+                from visual_model_conversion import convert
+                model=convert(run,source_zip,native_zip,entry,part_dir);converted[key]=str(model.resolve())
     with sqlite3.connect(Path(source_db).resolve().as_uri()+'?mode=ro',uri=True) as s,sqlite3.connect(target_db) as t,sqlite3.connect(output/'before.slt') as before:
         t.backup(before);removals=plan(s,t,sid,tid);(output/'removals.json').write_text(json.dumps(removals,indent=2))
         for row in removals['choices']:
@@ -65,4 +65,4 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
     shutil.copy2(next(graph.glob('*.carbin')),current)
     for p in graph.rglob('*.modelbin'):
         dest=own/p.relative_to(graph);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
-    return dict(status='SUPPORTED_SOURCE_AERO_STAGED_RUNTIME_UNPROVEN',bindings=additions['bindings'],removedDonorChoices=sum(r['action']=='withhold-unconverted-donor-choice'for r in removals['choices']),unsupportedSourceGraphTypes=unsupported,limits=additions['limits'])
+    return dict(status='SUPPORTED_SOURCE_AERO_STAGED_RUNTIME_UNPROVEN',bindings=additions['bindings'],removedDonorChoices=sum(r['action']=='withhold-unconverted-donor-choice'for r in removals['choices']),unsupportedSourceGraphTypes=unsupported,limits=additions['limits']+['Supported skinned visual attachments use audited static rest geometry, not source animation.'])

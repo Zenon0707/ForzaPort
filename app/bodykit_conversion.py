@@ -23,12 +23,14 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output,inve
             if existing.is_file():model=existing
             else:
                 part_dir=output/('kit-model-'+str(len(converted)))
-                run('--part-probe',source_zip,native_zip,entry,part_dir);model=part_dir/Path(entry).name
+                from visual_model_conversion import convert
+                model=convert(run,source_zip,native_zip,entry,part_dir)
             run('--verify-part-geometry',source_zip,entry,model,output/('kit-geometry-'+str(len(converted))+'.json'))
             converted[path.lower()]=str(model.resolve())
     working=output/'bodykits.slt';shutil.copy2(target_db,working)
     with closing(sqlite3.connect(Path(source_db).resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(working)) as target:
         report=migrate(source,target,sid,tid,inventory,graph,converted);target.commit()
+        report['limits'].append('Supported skinned visual attachments use audited static model-root rest geometry; source skin animations are not reproduced.')
         if target.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('Body migration integrity failed')
     plan=output/'bodykit-plan.json';plan.write_text(json.dumps(report,indent=2))
     current=list(own.glob('*.carbin'))

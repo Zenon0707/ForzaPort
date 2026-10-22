@@ -1,4 +1,4 @@
-# ForzaPort 0.10.5
+# ForzaPort 0.10.6
 
 Convert a Forza Horizon 6 car for Forza Horizon 2, then export it or add it to your game.
 
