@@ -24,13 +24,21 @@ def translate(source,target,class_id,raw,cached_display=None):
     sc=matching[0]
     lo=max([r['upper'] for r in source if r['upper']<sc['upper']] or [0])
     if not lo<=raw<=sc['upper']:raise ValueError('Source performance index outside declared class')
-    # FH6 adds bands and shifts the display ceilings. Equal badge names no
-    # longer describe equal PI ranges. Preserve the catalogue score where known.
+    # Numeric display ceilings differ between games. Prefer semantic badges;
+    # numeric translation is an explicit fallback for source-only classes.
     def display_bands(rows):
         active=[r for r in rows if r['active']]
         values=[r.get('maxDisplay') for r in active]
         return active if all(isinstance(v,(int,float)) and math.isfinite(v) and v>0 for v in values) and all(a<b for a,b in zip(values,values[1:])) else None
     sb,tb=display_bands(source),display_bands(target)
+    semantic=next((r for r in target if r['label']==sc['label'] and r['active']),None)
+    if sc['active'] and semantic is not None:
+        tc=semantic
+        fraction=(raw-lo)/(sc['upper']-lo)
+        target_lo=max([r['upper'] for r in target if r['active'] and r['upper']<tc['upper']] or [0])
+        display_low=max([r['maxDisplay'] for r in tb if r['upper']<tc['upper']] or [0]) if tb else None
+        display=display_low+fraction*(tc['maxDisplay']-display_low) if tb else None
+        return dict(classId=tc['id'],classLabel=tc['label'],rawPI=target_lo+fraction*(tc['upper']-target_lo),catalogueDisplayPI=display,basis='SEMANTIC_CLASS_RELATIVE_RAW_POSITION',sourceCachedDisplayPI=cached_display,sourceClassLabel=sc['label'],policy='Preserve supported source class identity and relative raw band position; source numeric display ceilings differ from FH2. Catalogue approximation only; runtime physics PI is unmeasured.')
     if sb and tb:
         source_low=max([r['maxDisplay'] for r in sb if r['upper']<sc['upper']] or [0])
         display=source_low+(raw-lo)/(sc['upper']-lo)*(sc['maxDisplay']-source_low)
@@ -40,7 +48,7 @@ def translate(source,target,class_id,raw,cached_display=None):
         if not sc['active'] or tc is None:raise ValueError('Source PI has no active native display band')
         lower=[r for r in tb if r['upper']<tc['upper']]
         raw_low=max([r['upper'] for r in lower] or [0]);display_low=max([r['maxDisplay'] for r in lower] or [0])
-        return dict(classId=tc['id'],classLabel=tc['label'],rawPI=raw_low+(display-display_low)/(tc['maxDisplay']-display_low)*(tc['upper']-raw_low),catalogueDisplayPI=display,basis='SOURCE_CACHED_DISPLAY' if valid_cache else 'SOURCE_RAW_BAND_DISPLAY_APPROXIMATION',sourceCachedDisplayPI=cached_display,sourceClassLabel=sc['label'],policy='Preserve source catalogue display PI across active native display bands; approximate native raw PI by band interpolation. Runtime physics PI is unmeasured.')
+        return dict(classId=tc['id'],classLabel=tc['label'],rawPI=raw_low+(display-display_low)/(tc['maxDisplay']-display_low)*(tc['upper']-raw_low),catalogueDisplayPI=display,basis='UNSUPPORTED_CLASS_DISPLAY_FALLBACK',sourceCachedDisplayPI=cached_display,sourceClassLabel=sc['label'],policy='Preserve source catalogue display PI across active native display bands; approximate native raw PI by band interpolation. Runtime physics PI is unmeasured.')
     tc=next((r for r in target if r['label']==sc['label'] and r['active']),None)
     if not sc['active'] or tc is None:raise ValueError('Source class has no active semantic target band; review required')
     target_lo=max([r['upper'] for r in target if r['active'] and r['upper']<tc['upper']] or [0])

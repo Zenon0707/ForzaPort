@@ -12,7 +12,9 @@ def rebind(report,maps):
     """Rebase graph proof identities together with the serialized scene/database."""
     for binding in report.get('bindings',[]):
         table=PARTS.get(binding['type'])
-        if table:binding['targetPart']=maps[table][str(binding['targetPart'])]
+        if table:
+            binding['targetPart']=maps[table][str(binding['targetPart'])]
+            if 'targetStockPart' in binding:binding['targetStockPart']=maps[table][str(binding['targetStockPart'])]
         if binding.get('carBodyId',-1)>0:binding['carBodyId']=maps['Data_CarBody'][str(binding['carBodyId'])]
     if report.get('bodyKitGraph'):
         report['bodyOwners']={src:maps['Data_CarBody'][str(dst)] for src,dst in report['bodyOwners'].items()}

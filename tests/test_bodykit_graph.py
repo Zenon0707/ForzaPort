@@ -15,3 +15,15 @@ class BodyGraphTests(unittest.TestCase):
  def test_dangling_shared_reference_refused(self):
   f=self.fixture();f['parts'][1]['shared']=[dict(UpgradeIds=[99],Path='hood.modelbin')]
   with self.assertRaisesRegex(ValueError,'Dangling'):analyse(f,10,{10:10,20:20})
+
+ def test_only_category_owned_inactive_selectors_are_removed(self):
+  import sqlite3
+  from bodykit_graph import reconcile_shared
+  db=sqlite3.connect(':memory:');self.addCleanup(db.close)
+  db.executescript('CREATE TABLE List_UpgradeCarBodyRearBumper(Id INT,CarBodyID INT);INSERT INTO List_UpgradeCarBodyRearBumper VALUES(1,10),(2,10);')
+  f=dict(parts=[dict(type='RearBumper',upgrades=[dict(Id=1),dict(Id=2)],shared=[dict(Path='shared',UpgradeIds=[1,2,3])])])
+  result,proof=reconcile_shared(f,db,9,{7:10})
+  self.assertEqual(result['parts'][0]['shared'][0]['UpgradeIds'],[1,2]);self.assertEqual(f['parts'][0]['shared'][0]['UpgradeIds'],[1,2,3])
+  self.assertTrue(proof['reachableSelectionsUnchanged'])
+  db.execute('INSERT INTO List_UpgradeCarBodyRearBumper VALUES(3,10)')
+  with self.assertRaisesRegex(ValueError,'database choice'):reconcile_shared(f,db,9,{7:10})

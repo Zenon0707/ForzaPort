@@ -1,4 +1,4 @@
-# ForzaPort 0.10.16 experimental RC
+# ForzaPort 0.10.16.2 experimental RC
 
 The normal conversion and incremental installer retain the instrument, wheel, materials, UV, driver-consistency and Undo-history work from 0.10.15. Conversion, structural validation and gameplay acceptance remain distinct.
 
@@ -19,3 +19,11 @@ Source stock and optional suspension rear-steering profiles are preserved in rep
 Test using original source archives through the GUI. Compare stock, experimental additional Race suspension, then stock again; check turning circle, steering movement, both camera views and retention after returning to the garage. Rear steering is not expected to appear. Analogue/digital displays, AO, dirt/vinyl and arbitrary-car compatibility still need gameplay acceptance.
 
 All supplied dependency credits/notices and runtime corresponding source are retained. The EXE is unsigned. The maintainer confirms dependency licences/permissions; each tester supplies their own source game resources. Agent checks use synthetic targets; no real conversion, game launch or installed-car modification is part of this checkpoint.
+
+## 0.10.16.2 corrections
+
+Supported source class badges now retain their semantic identity and relative raw-band position. Preserving absolute source display scores previously demoted source S1 to native A because the games use different display ceilings. Source-only classes retain an explicitly reported numeric fallback; runtime physics PI remains unmeasured.
+
+Supported aero choices select complete source geometry, including shared stock models and removal-only/empty selections. Stock render-model multiplicity and bindings must remain unchanged after migration and serialization. Category-owned database evidence may remove inactive shared selectors; reachable geometry is unchanged and live database choices missing scene branches still fail. A matching helper capability is required.
+
+The user confirmed the earlier Lamborghini output operates in game; AO remains unconfirmed. These new corrections have offline regression coverage, not gameplay acceptance. Reconvert the original source in the GUI; old exported ZIPs retain their previous conversion.

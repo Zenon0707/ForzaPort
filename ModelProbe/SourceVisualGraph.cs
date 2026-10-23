@@ -47,6 +47,7 @@ public static class SourceVisualGraph {
   if(plan.RootElement.TryGetProperty("bodyKitGraph",out var bodyKit)&&bodyKit.GetBoolean()){
    StageBodyGraph(sourceZip,src,dst,plan.RootElement,output);return;
   }
+  if(plan.RootElement.TryGetProperty("selectionGeometryVersion",out var selection)&&selection.GetInt32()==2){SelectionVisualGraph.Stage(sourceZip,src,dst,plan.RootElement,output);return;}
   Directory.CreateDirectory(output);var records=new List<object>();
   foreach(var binding in plan.RootElement.GetProperty("bindings").EnumerateArray()){
    string type=binding.GetProperty("type").GetString();

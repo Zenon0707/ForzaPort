@@ -1,4 +1,4 @@
-"""Stage source visual choices only when exclusive converted models are explicitly supplied."""
+"""Stage complete source visual selections with validated geometry, including empty choices."""
 import sqlite3,math
 from collections import Counter
 TABLES={'RearWing':('List_UpgradeRearWing','Ordinal'),'FrontBumper':('List_UpgradeCarBodyFrontBumper','CarBodyID')}
@@ -20,8 +20,8 @@ def stage(source,target,sid,tid,inventory,converted):
         if len(stocks)!=1:raise ValueError('Ambiguous source stock branch')
         for upgrade in part['upgrades']:
             if upgrade['IsStock']:continue
-            paths=[m['Path']for m in upgrade['models']]+[m['Path']for m in part['shared'] if upgrade['Id'] in m['UpgradeIds'] and stocks[0] not in m['UpgradeIds']]
-            if not paths or any(p.lower() not in converted for p in paths):raise ValueError('Exclusive visual models missing validated conversion')
+            paths=[m['Path']for m in upgrade['models']]+[m['Path']for m in part['shared'] if upgrade['Id'] in m['UpgradeIds']]
+            if any(p.lower() not in converted for p in paths):raise ValueError('Selected visual models missing validated conversion')
             rows=source.execute('SELECT * FROM "'+table+'" WHERE Id=? AND "'+key+'"=? AND IsStock=0',(upgrade['Id'],source_owner)).fetchall()
             if len(rows)!=1:raise ValueError('Source visual ownership mismatch')
             src=dict(rows[0]);templates=target.execute('SELECT * FROM "'+table+'" WHERE Level=? AND ManufacturerId=? AND IsStock=0 ORDER BY Id',(src['Level'],src['ManufacturerId'])).fetchall()
@@ -38,7 +38,7 @@ def stage(source,target,sid,tid,inventory,converted):
             native_stock=target.execute('SELECT Id,Level FROM "'+table+'" WHERE "'+key+'"=? AND IsStock=1',(target_owner,)).fetchall()
             if len(native_stock)!=1:raise ValueError('Unique native stock visual default required')
             bindings.append(dict(type=part['type'],sourcePart=src['Id'],targetPart=new,targetStockPart=native_stock[0][0],targetStockLevel=native_stock[0][1],carBodyId=to[0][0] if key!='Ordinal' else -1,models=[dict(source=p,converted=converted[p.lower()])for p in paths],unrepresentedAeroFields=sorted(set(sa)-set(aero))))
-    return dict(status='STAGED_SOURCE_VISUAL_CHOICES_RUNTIME_UNPROVEN',bindings=bindings,additions=additions,limits=['Compatible native menus and source common aero fields; additional source aero behavior is not emulated.','Requires converted geometry and matching conditional scene branches; database staging alone is not installable.'])
+    return dict(status='STAGED_SOURCE_VISUAL_CHOICES_RUNTIME_UNPROVEN',selectionGeometryVersion=2,bindings=bindings,additions=additions,limits=['Compatible native menus and source common aero fields; additional source aero behavior is not emulated.','Each choice selects its complete source geometry, including removal-only choices; stock geometry must remain unchanged.'])
 
 def audit(before,after,report,tid):
     allowed={'List_AeroPhysics','List_UpgradeRearWing','List_UpgradeCarBodyFrontBumper'}

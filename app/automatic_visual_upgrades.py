@@ -18,17 +18,22 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
         scene=output/'source.carbin';scene.write_bytes(z.read(entries[0]))
     inventory_path=output/'source-inventory.json';run('--source-upgrade-inventory',scene,inventory_path)
     inventory=json.loads(inventory_path.read_text());converted={};unsupported=[]
-    from bodykit_graph import analyse
+    from bodykit_graph import analyse,reconcile_shared
     with closing(sqlite3.connect(Path(source_db).resolve().as_uri()+'?mode=ro',uri=True)) as source:
         body_owners=dict(source.execute('SELECT Id,CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=?',(sid,)))
         stock=source.execute('SELECT CarBodyID FROM List_UpgradeCarBody WHERE Ordinal=? AND IsStock=1',(sid,)).fetchall()
+        inventory,reconciliation=reconcile_shared(inventory,source,sid,body_owners)
     if len(stock)!=1:raise ValueError('Ambiguous source body owner')
+    (output/'shared-selector-report.json').write_text(json.dumps(reconciliation,indent=2))
+    (output/'source-inventory-normalized.json').write_text(json.dumps(inventory,indent=2))
     body_graph=analyse(inventory,stock[0][0],body_owners)
     (output/'source-body-graph.json').write_text(json.dumps(body_graph,indent=2))
     if inventory['ordinal']!=sid:raise ValueError('Source scene/database identity mismatch')
     if body_graph['requiresBodyOwnerMigration']:
         from bodykit_conversion import stage as stage_bodykits
-        return stage_bodykits(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output,inventory,body_graph,run)
+        report=stage_bodykits(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output,inventory,body_graph,run)
+        report["sharedSelectorReconciliation"]=reconciliation
+        return report
     for part in inventory['parts']:
         if part['type'] not in TABLES:
             if any(not u['IsStock'] for u in part['upgrades']):unsupported.append(part['type'])
@@ -38,7 +43,7 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
         for upgrade in part['upgrades']:
             if upgrade['IsStock']:continue
             if not upgrade['ParentIsStock']:raise ValueError('Body-swap visual graph requires separate adapter')
-            paths=[m['Path']for m in upgrade['models']]+[m['Path']for m in part['shared']if upgrade['Id'] in m['UpgradeIds'] and stocks[0] not in m['UpgradeIds']]
+            paths=[m['Path']for m in upgrade['models']]+[m['Path']for m in part['shared']if upgrade['Id'] in m['UpgradeIds']]
             for path in paths:
                 key=path.lower()
                 if key in converted:continue
@@ -48,7 +53,11 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
                 if '..' in Path(entry).parts or ':' in entry or Path(entry).is_absolute():raise ValueError('Unsafe visual model path')
                 part_dir=output/('model-'+str(len(converted)))
                 from visual_model_conversion import convert
-                model=convert(run,source_zip,native_zip,entry,part_dir);converted[key]=str(model.resolve())
+                existing=own/'source_shell'/entry
+                if existing.is_file():
+                    run('--verify-part-geometry',source_zip,entry,existing,output/('reused-geometry-'+str(len(converted))+'.json'));model=existing
+                else:model=convert(run,source_zip,native_zip,entry,part_dir)
+                converted[key]=str(model.resolve())
     with sqlite3.connect(Path(source_db).resolve().as_uri()+'?mode=ro',uri=True) as s,sqlite3.connect(target_db) as t,sqlite3.connect(output/'before.slt') as before:
         t.backup(before);removals=plan(s,t,sid,tid);(output/'removals.json').write_text(json.dumps(removals,indent=2))
         for row in removals['choices']:
@@ -65,4 +74,4 @@ def stage(source_db,source_zip,target_db,sid,tid,own,native_zip,tool,output):
     shutil.copy2(next(graph.glob('*.carbin')),current)
     for p in graph.rglob('*.modelbin'):
         dest=own/p.relative_to(graph);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
-    return dict(status='SUPPORTED_SOURCE_AERO_STAGED_RUNTIME_UNPROVEN',bindings=additions['bindings'],removedDonorChoices=sum(r['action']=='withhold-unconverted-donor-choice'for r in removals['choices']),unsupportedSourceGraphTypes=unsupported,limits=additions['limits']+['Supported skinned visual attachments use audited static rest geometry, not source animation.'])
+    return dict(status='SUPPORTED_SOURCE_AERO_STAGED_RUNTIME_UNPROVEN',bindings=additions['bindings'],sharedSelectorReconciliation=reconciliation,sceneGraph=json.loads((graph/'graph-report.json').read_text()),removedDonorChoices=sum(r['action']=='withhold-unconverted-donor-choice'for r in removals['choices']),unsupportedSourceGraphTypes=unsupported,limits=additions['limits']+['Supported skinned visual attachments use audited static rest geometry, not source animation.'])
