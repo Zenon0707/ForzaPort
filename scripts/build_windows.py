@@ -29,7 +29,7 @@ shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
 shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
 shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
-(out/'README.txt').write_text("""ForzaPort 0.10.15 - country and piston-count compatibility evaluation candidate
+(out/'README.txt').write_text("""ForzaPort 0.10.15 - instruments and readable undo history
 
 Double-click ForzaPort.exe. Python is included.
 
@@ -44,9 +44,10 @@ First use:
 4. Select one car ZIP and click Convert archive. Building does not install the converted car.
 5. Review coverage, then export, verify or install separately. Keep receipts and rollback backups.
 
-No source game assets, ModelProbe/vendor libraries or private setup files are bundled.
-Settings are saved locally; they are not automatically discovered on another PC.
-This unsigned evaluation candidate is not a self-contained/public-cleared converter distribution.
+The EXE includes Python; .NET 8 is installed separately.
+Prepared dependencies are automatically detected beside the EXE. Keep their notices and credits.
+Source game archives, materials and the readable database come from your own installation.
+Settings are saved for the current Windows user. The EXE is unsigned.
 Read RELEASE_CANDIDATE.md for prerequisites, build steps, test evidence and release blockers.
 Unsupported source structures can stop a build. Offline validation does not prove gameplay.
 Factory finishes and audio use documented native approximations; driver/animations remain partial.
@@ -86,7 +87,8 @@ inspect(analysis)
 (out/'DEPENDENCIES.json').write_text(json.dumps(dict(pythonVersion=sys.version.split()[0],pyinstallerVersion=importlib.metadata.version('pyinstaller'),
     buildRequirements='scripts/requirements-build.txt',bundledNativeFiles=native_files,
     external=['.NET 8 x64 runtime','Complete matching prepared ModelProbe helper folder','granny2_x64.dll','Texture runtime xg_x.dll and kernelx.dll','Native Xbox One PC xg.dll for AO; not Azimuth adapter','User-owned game files and readable source database'],
-    publicReleaseCleared=False,reason='Original-code license, helper provenance/redistribution and clean-machine/gameplay verification remain open'),indent=2),encoding='utf-8')
+    distributionStatus='Maintainer confirms supplied dependency licences/permissions; retain notices and credits',
+    runtimeCompatibility='Evaluation checkpoint; clean-machine conversion and gameplay acceptance remain separate'),indent=2),encoding='utf-8')
 (out/'BUILD.json').write_text(json.dumps(dict(sourceRevision=revision,workingTreeModified=dirty,
     executableSha256=hashlib.sha256((out/'ForzaPort.exe').read_bytes()).hexdigest(),
     scope='Development app only; conversion dependencies separately supplied'),indent=2),encoding='utf-8')

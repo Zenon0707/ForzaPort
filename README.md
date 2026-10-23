@@ -29,7 +29,7 @@ The confirmation about saved-car dependencies still applies. Saves are never edi
 
 The tested setup is Azimuth 0.9.10 with official Extra Options 0.2.98. Microsoft .NET 8 x64 Runtime is external; Python is included. Conversion also requires the matching prepared ModelProbe helper, texture libraries, readable source database and source materials. Check setup explains missing requirements. See Dependencies/SETUP.txt.
 
-Game data and vendor libraries without redistribution clearance must be supplied separately. An owner-populated dependency folder is private, not a cleared public distribution.
+Keep the supplied dependency notices and credits. Source game archives, databases and materials come from your own installation. Prepared resources are detected automatically; missing resources are listed by Check setup.
 
 ## Current limits
 
@@ -46,3 +46,9 @@ Source and tests: this repository. Maintainer entry point: docs/CODEBASE_MAP.md.
 History tables now use readable dark/light colours. Compatible analogue needles are split from static geometry, bound to native telemetry bones and placed with a checked pivot compensation. Native clips/binds stay unchanged; incompatible axes, skins or missing controllers are reported. Digital screen materials can use the donor digital-gauge shader and existing XAML/resources; the donor UI is a fallback, not the source screen design. Geometry/UV preservation is checked offline; rendered layout and readings require testing.
 
 Selectable source spacers and rear-steering physics are not implemented. Widebody geometry does not prove either. No third-party wheel-mod source or runtime is bundled or installed.
+
+## Suspension and the next release
+
+Existing compatible donor suspension choices receive supported source calibration. A source-only drift suspension choice is not automatically added, and FH6 drift steering limits/response are not generically implemented. Historical experimental drift hooks are not part of the supplied official runtime.
+
+Four-wheel steering is the primary 0.10.16 development target. It is not a 0.10.15 feature. A release candidate must distinguish rear-wheel visual animation from rear-wheel physics and verify both before claiming support.

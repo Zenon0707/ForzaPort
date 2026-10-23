@@ -34,9 +34,10 @@ Install Microsoft .NET 8 x64 Runtime separately. Python is already in the EXE.
 Choose your FH2/Azimuth folder in Settings; no directory is hardcoded.
 Missing resources are explained by Check setup. Advanced paths support other locations.
 
-Game data and vendor/helper dependencies without cleared redistribution rights
-are external in the shareable tester package. Do not send your private populated
-resource folder wholesale. Notices and runtime corresponding source are retained here.
+Keep all supplied notices, credits and runtime corresponding source.
+Each tester supplies their own game archives, source database and materials.
+An exported converted package does not acquire newer conversion fixes on install:
+reconvert its original source archive to apply those fixes.
 ''')
     inventory=[]
     for p in sorted(output.rglob('*')):
