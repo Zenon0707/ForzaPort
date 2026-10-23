@@ -52,3 +52,7 @@ class WorkshopTests(unittest.TestCase):
   materials=root/'materials.zip';materials.write_bytes(b'fixture');v.update(mode='build',sourceGame='FH6',database=str(db),name='Source',media='FP_Source',runtime=str(root),materials=str(materials))
   with patch('workshop_request.locate',return_value=root):r=prepare(v)
   self.assertNotIn('--skip-factory-paints',r['args']);self.assertIn('--all-supported',r['args'])
+  self.assertNotIn('--experimental-steering',r['args'])
+  v['experimentalSteering']='1'
+  with patch('workshop_request.locate',return_value=root):r=prepare(v)
+  self.assertIn('--experimental-steering',r['args'])

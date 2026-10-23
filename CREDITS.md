@@ -20,3 +20,5 @@ The RC app also carries the unmodified CPython 3.11.9 documentation license page
 **Rock — AO texture adaptation.** `app/rock_ao.py` is Rock's contributed `bc7_alpha_r8.py`, integrated with his express permission on 22 October 2026. Thank you for sharing the BC7 alpha extraction, Xbox tiling, mip handling and FH2 swatchbin writer. ForzaPort's scene-selection adapter and reporting are separate integration work. This permission does not cover redistribution of Microsoft's native `xg.dll`; that dependency remains separately supplied. No blanket third-party licence is inferred for Rock's contribution.
 
 **Pillow contributors — image decoding.** Pillow decodes source BC7 alpha; its licence and bundled notices are retained under `Dependencies/Notices/licenses/Pillow` in packaged builds.
+
+ForzaPort 0.10.16 optionally builds a generic suspension-limit overlay from pinned current FH2 ExtraOptions 0.2.98 source (26225c0). Its complete corresponding source and GPL licence accompany ExperimentalRuntime. The standard official binary remains separate. This overlay does not incorporate third-party wheel-mod code or the historical vehicle-specific drift/anti-lag branches.

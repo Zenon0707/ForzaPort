@@ -5,6 +5,7 @@ from pathlib import Path
 from json_digest import summarise,short
 
 PROGRESS_REPORTS={
+    "experimental-steering-report.json":"Experimental drift/steering limits staged; rear-steer physics is not implemented",
     "digital-gauges/report.json":"Native digital-layout fallback report available; source UI design not reproduced",
     "analog-gauges/report.json":"Native analogue telemetry adaptation report available; digital displays separate",
     "instruments/report.json":"Dial/screen declarations analysed; runtime mapping is not yet implemented",

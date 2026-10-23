@@ -13,8 +13,9 @@ ADDITIVE={'List_SpringDamperPhysics','List_AntiSwayPhysics','List_TorqueCurve','
 def owners(c,cid):
  return {group:one(c,'select * from List_Upgrade'+group+' where Ordinal=? and IsStock=1',(cid,))[key] for group,key in [('CarBody','CarBodyID'),('Drivetrain','DrivetrainID')]}|{group:(lambda rows:rows[0][0] if len(rows)==1 else None)(c.execute('select '+key+' from List_Upgrade'+group+' where Ordinal=? and IsStock=1',(cid,)).fetchall()) for group,key in [('Engine','EngineID'),('Motor','MotorID')]}
 
-def adapt(s,t,sid,tid):
+def adapt(s,t,sid,tid,suspension_parts=None):
  s.row_factory=t.row_factory=sqlite3.Row;so,to=owners(s,sid),owners(t,tid);parts=[];skipped=[];copies=[];cache={}
+ if suspension_parts and not set(suspension_parts)<={r[0] for r in t.execute('select Id from List_UpgradeSpringDamper where Ordinal=?',(tid,))}:raise ValueError('Experimental suspension owner mismatch')
  for group,key in [('CarBody','CarBodyID'),('Drivetrain','DrivetrainID'),('Engine','EngineID'),('Motor','MotorID')]:
   if to[group] is not None and t.execute('select count(distinct Ordinal) from List_Upgrade'+group+' where '+key+'=?',(to[group],)).fetchone()[0]!=1:raise ValueError('Shared target upgrade owner: '+group)
  engine_compatible=True
@@ -47,6 +48,9 @@ def adapt(s,t,sid,tid):
   for row in t.execute('select * from "'+table+'" where "'+key+'"=?',(target_owner,)).fetchall():
    row=dict(row);level=row['Level'];source_level=level-100 if level>=100 else level
    candidates=[r for r in sources if bool(r['IsStock'])==bool(row['IsStock']) and (row['IsStock'] or r['Level']==source_level)]
+   if table=='List_UpgradeSpringDamper' and suspension_parts and row['Id'] in suspension_parts:
+    candidates=[r for r in sources if r['Id']==suspension_parts[row['Id']] and bool(r['IsStock'])==bool(row['IsStock'])]
+    if len(candidates)!=1:raise ValueError('Experimental suspension source mismatch')
    if len(candidates)!=1:skipped.append(dict(table=table,targetPart=row['Id'],level=level,reason='Missing/ambiguous equivalent source choice; native choice retained'));continue
    src=candidates[0]
    if table=='List_UpgradeDrivetrainTransmission' and not 2<=src['NumGears']<=9:skipped.append(dict(table=table,targetPart=row['Id'],reason='Gear count exceeds native convention'));continue

@@ -13,6 +13,17 @@ TLS_SHA256 = 'd92ff5c173ec42c2f371d8d28a30c5535489f7f0dffa43363860cf1fe70ee695'
 PROXY_SHA256 = 'd372b3a331c93cbbbf984d9a3b5df63836fdfb2aee26a10660c838c4806ff3d5'
 LEGACY_PROXY_SHA256 = 'dd4085d4296fafb711874c57017a152f9c4aac6c95650b584f1e3da0c5c0d25a'
 
+def experimental_hash():
+    path=Path(__file__).with_name('experimental_runtime.json')
+    if not path.is_file() and getattr(sys,'frozen',False):path=Path(sys._MEIPASS)/'experimental_runtime.json'
+    return json.loads(path.read_text())['sha256'] if path.is_file() else None
+
+def require_experimental(root):
+    result=check(root)
+    if not experimental_hash() or result['proxySHA256']!=experimental_hash():
+        raise ValueError('This package uses experimental suspension limits. Enable Experimental suspension / steering in Settings and prepare its runtime first.')
+    return result
+
 
 def digest(path):
     path = Path(path)
@@ -34,7 +45,7 @@ def supported(root):
 def check(root):
     root = supported(root)
     proxy = digest(root / 'winmm.dll')
-    if proxy not in (PROXY_SHA256, LEGACY_PROXY_SHA256):
+    if proxy is None or proxy not in (PROXY_SHA256, LEGACY_PROXY_SHA256, experimental_hash()):
         raise ValueError('Required ForzaPort media-override runtime is missing or differs. '
                          'Use Settings > Prepare FH2 runtime with the supplied Runtime folder. '
                          'Add Car writes mediapc assets which require this runtime.')
@@ -45,39 +56,49 @@ def check(root):
                          'Existing settings are preserved; enable these two options and check setup again.')
     return dict(status='RUNTIME_FILES_VERIFIED_GAMEPLAY_UNPROVEN', hostSHA256=HOST_SHA256,
                 proxySHA256=proxy, version='Azimuth 0.9.10',
-                profile='Official Extra Options 0.2.98' if proxy==PROXY_SHA256 else 'Legacy ForzaPort custom 0.2.88; optional historical hooks retained',
+                profile='Official Extra Options 0.2.98' if proxy==PROXY_SHA256 else 'ForzaPort experimental steering on Extra Options 0.2.98' if proxy==experimental_hash() else 'Legacy ForzaPort custom 0.2.88; optional historical hooks retained',
                 limitation='File checks do not prove the hook executed or the vehicle renders correctly')
 
 
-def bundled_folder():
+def bundled_folder(experimental=False):
     base = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
     for parent in (base / 'Dependencies', base, base.parent / 'Dependencies', base.parent):
-        candidate = parent / 'Runtime'
+        candidate = parent / ('ExperimentalRuntime' if experimental else 'Runtime')
         if (candidate / 'winmm.dll').is_file():
             return candidate
     raise ValueError('Runtime folder is missing beside the application. Select the supplied Runtime folder.')
 
 
-def install(root, payload):
+def install(root, payload, experimental=False):
     """Explicit GUI action: known host only; refuse other proxies; journal and undo separately."""
     from install_package import closed, target_lock
     root = supported(root)
     payload = Path(payload).resolve()
-    if digest(payload / 'winmm.dll') != PROXY_SHA256:
+    wanted=experimental_hash() if experimental else PROXY_SHA256
+    if not wanted or digest(payload / 'winmm.dll') != wanted:
         raise ValueError('Runtime payload hash differs from the preserved tested dependency')
     with target_lock(root):
         closed()
         current = digest(root / 'winmm.dll')
-        if current not in (None, PROXY_SHA256, LEGACY_PROXY_SHA256):
+        if current not in (None, PROXY_SHA256, LEGACY_PROXY_SHA256, experimental_hash()):
             raise ValueError('Another winmm.dll already exists. Refusing to overwrite another mod; resolve that conflict first.')
-        if current == PROXY_SHA256:
+        if current is not None and current==experimental_hash() and wanted!=current:
+            from incremental_install import registry
+            from roster_plan import MOUNT
+            import re
+            for imported in registry(root).get('imports',{}).values():
+                media=imported.get('mediaName','')
+                if not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Invalid active import identity')
+                if imported.get('experimentalSteering') or (root/MOUNT/'mediapc/cars'/(media.lower()+'.fpsteering')).is_file():
+                    raise ValueError('Undo experimental suspension imports before returning to the standard runtime; their steering limits depend on this runtime.')
+        if current == wanted:
             try:return check(root) | dict(changed=False)
             except ValueError:pass
         backup = root / '_forzaport-backups' / ('runtime-' + str(time.time_ns()))
         backup.mkdir(parents=True)
         record = dict(format='forzaport-runtime-v1', root=str(root), status='PREPARING', files=[])
         receipt = backup / 'receipt.json'
-        sources = {} if current==PROXY_SHA256 else {'winmm.dll': payload / 'winmm.dll'}
+        sources = {} if current==wanted else {'winmm.dll': payload / 'winmm.dll'}
         if not (root / 'FH2_ExtraOptions.ini').exists():
             config = backup / 'new.ini'
             # Explicitly disable optional changes; this setup exists for file routing.
@@ -138,7 +159,7 @@ def undo(root, receipt):
         if row.get('before') is not None:
             if row.get('backup')!='before-'+row['path'] or digest(receipt.parent/row['backup'])!=row['before']:
                 raise ValueError('Runtime backup is missing or changed')
-            if row['path']=='winmm.dll' and row['before']!=LEGACY_PROXY_SHA256:
+            if row['path']=='winmm.dll' and row['before'] not in (LEGACY_PROXY_SHA256,PROXY_SHA256,experimental_hash()):
                 raise ValueError('Unsupported previous proxy identity')
     with target_lock(root):
         closed()

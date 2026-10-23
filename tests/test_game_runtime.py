@@ -22,6 +22,28 @@ class RuntimeTests(unittest.TestCase):
     def test_missing_hook_is_not_a_ready_install(self):
         with self.assertRaisesRegex(ValueError,'media-override'):runtime.check(self.root)
 
+    def test_experiment_requires_explicit_opt_in_and_restores_standard_proxy(self):
+        experimental=b'experimental steering';sha=hashlib.sha256(experimental).hexdigest()
+        folder=self.base/'ExperimentalRuntime';folder.mkdir();(folder/'winmm.dll').write_bytes(experimental)
+        runtime.install(self.root,self.payload)
+        with patch.object(runtime,'experimental_hash',return_value=sha):
+            with self.assertRaisesRegex(ValueError,'payload hash'):runtime.install(self.root,folder)
+            receipt=runtime.install(self.root,folder,experimental=True)['receipt']
+            self.assertEqual(runtime.require_experimental(self.root)['proxySHA256'],sha)
+            runtime.undo(self.root,receipt)
+            self.assertEqual((self.root/'winmm.dll').read_bytes(),b'known proxy')
+            with self.assertRaisesRegex(ValueError,'experimental suspension'):runtime.require_experimental(self.root)
+
+    def test_standard_runtime_cannot_silently_disable_active_experimental_import(self):
+        experimental=b'experimental steering';sha=hashlib.sha256(experimental).hexdigest()
+        (self.root/'winmm.dll').write_bytes(experimental)
+        (self.root/'_forzaport-incremental.json').write_text(json.dumps({'imports':{'source':{'mediaName':'OWN_CAR'}}}))
+        from roster_plan import MOUNT
+        profile=self.root/MOUNT/'mediapc/cars/own_car.fpsteering';profile.parent.mkdir(parents=True);profile.write_bytes(b'fixture')
+        with patch.object(runtime,'experimental_hash',return_value=sha):
+            with self.assertRaisesRegex(ValueError,'Undo experimental'):runtime.install(self.root,self.payload)
+        self.assertEqual((self.root/'winmm.dll').read_bytes(),experimental)
+
     def test_root_executable_finds_runtime_under_dependencies(self):
         folder=self.base/'portable/Dependencies/Runtime';folder.mkdir(parents=True)
         (folder/'winmm.dll').write_bytes(b'known proxy')

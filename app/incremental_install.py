@@ -54,7 +54,7 @@ def preflight(delta,root,mount):
         if not item['path'].startswith('media/') or item['path']==DB.replace('mediapc/','media/'):raise ValueError('Invalid native dependency')
         if sha(inside(mount/item['path'],mount))!=item['sha256']:raise ValueError('Required native game resource differs: '+item['path'])
     media=delta['mediaName']
-    if any((mount/p).exists() for p in ['mediapc/cars/'+media.lower(),'mediapc/cars/'+media+'.zip','mediapc/cars/_library/scene/wheels/'+media+'.zip', 'media/cars/'+media.lower()+'.zip','media/cars/_library/scene/wheels/'+media.lower()+'.zip']):raise ValueError('Vehicle assets already exist; overwrite refused')
+    if any((mount/p).exists() for p in ['mediapc/cars/'+media.lower(),'mediapc/cars/'+media.lower()+'.fpsteering','mediapc/cars/'+media+'.zip','mediapc/cars/_library/scene/wheels/'+media+'.zip', 'media/cars/'+media.lower()+'.zip','media/cars/_library/scene/wheels/'+media.lower()+'.zip']):raise ValueError('Vehicle assets already exist; overwrite refused')
     manifests.preflight(mount,media)
 
 def rebind_scene(own,delta,result,tool,work):
@@ -71,11 +71,19 @@ def prepare(package,root,mount,work,tool):
     from asset_package import finalize
     validate(package);delta=load(package);preflight(delta,root,mount)
     staged=work/'package';shutil.copytree(package,staged);files=staged/'files';old=json.loads((staged/'package.json').read_text())
+    if old.get('experimentalSteering'):
+        from game_runtime import require_experimental
+        require_experimental(root)
     tokens,strings=merge_strings(delta,mount,files)
     db=files/DB;db.parent.mkdir(parents=True,exist_ok=True)
     result=apply_database(delta,effective(mount,DB),db,tokens)
     cid=result['carId'];oldid=delta['carId'];media=delta['mediaName'];own=files/'mediapc/cars'/media.lower()
     rebind_scene(own,delta,result,tool,work)
+    experimental=None
+    if old.get('experimentalSteering'):
+        from experimental_steering import rebind,sidecar
+        experimental=rebind(own,old['experimentalSteering'],result)
+        sidecar(files,media,experimental)
     for path in list((files/'mediapc/stripped').rglob('Thumbnail_*')):
         if path.name.startswith('Thumbnail_'+str(oldid)+'_'):
             destination=path.with_name(path.name.replace('Thumbnail_'+str(oldid)+'_','Thumbnail_'+str(cid)+'_',1))
@@ -86,6 +94,7 @@ def prepare(package,root,mount,work,tool):
     overlay.write_bytes(manifest.pop('bytes'))
     # Reuse conversion contracts after rebinding every recipient-dependent proof.
     meta=json.loads(json.dumps(old));meta.pop('registrationDelta',None);meta.pop('packageFormat',None);meta['newCarId']=cid
+    if experimental:meta['experimentalSteering']=experimental
     if 'categoryTranslation' in meta:meta['categoryTranslation']['targetCar']=cid
     from bodykit_adapter import rebind as rebind_visual_proofs
     rebind_visual_proofs(meta.get('sourceVisualUpgrades',{}),result['maps'])
@@ -199,6 +208,7 @@ def run(package,root,mount,mode,tool):
             if row['path'] in LOCALES:
                 changes.append((inside(mount/row['path'],mount),staged/'files'/row['path']))
         history=registry(root);entry=dict(carId=operation['carId'],mediaName=operation['mediaName'],source=operation['source'])
+        if meta.get('experimentalSteering'):entry['experimentalSteering']=True
         history['imports'][operation['sourceKey']]=entry;reg=Path(temp)/'registry.json';reg.write_text(json.dumps(history,indent=2));changes.append((root/'_forzaport-incremental.json',reg))
         expected=dict(snapshots)
         for destination,_ in changes:

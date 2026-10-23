@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,hashlib,shutil
 
-def package(app,resources,output,private=False):
+def package(app,resources,output,private=False,tools=False):
     app=Path(app).resolve();resources=Path(resources).resolve();output=Path(output).resolve()
     if output.exists():raise FileExistsError(output)
     if not (app/'ForzaPort.exe').is_file():raise ValueError('Built EXE missing')
@@ -17,9 +17,10 @@ def package(app,resources,output,private=False):
     runtime=resources/'Runtime'
     if not (runtime/'winmm.dll').is_file():raise ValueError('Verified runtime payload missing')
     shutil.copytree(runtime,deps/'Runtime')
+    if (resources/'ExperimentalRuntime/winmm.dll').is_file():shutil.copytree(resources/'ExperimentalRuntime',deps/'ExperimentalRuntime')
     for name in ['ModelProbe','TextureRuntime','SourceResources']:
         src=resources/name;dst=deps/name
-        if private and src.is_dir():shutil.copytree(src,dst)
+        if (private or (tools and name!='SourceResources')) and src.is_dir():shutil.copytree(src,dst)
         else:dst.mkdir()
     (deps/'SETUP.txt').write_text('''Keep this Dependencies folder beside ForzaPort.exe.
 Resources are detected automatically when supplied in these locations:
@@ -42,11 +43,12 @@ reconvert its original source archive to apply those fixes.
     inventory=[]
     for p in sorted(output.rglob('*')):
         if p.is_file():inventory.append(dict(path=p.relative_to(output).as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),size=p.stat().st_size))
-    (deps/'MANIFEST.json').write_text(json.dumps(dict(privateResourcesIncluded=private,files=inventory),indent=2))
+    (deps/'MANIFEST.json').write_text(json.dumps(dict(privateResourcesIncluded=private,preparedToolsIncluded=tools or private,files=inventory),indent=2))
     return output
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ['app','resources','output']:parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--include-private-resources',action='store_true')
-    args=parser.parse_args();print(package(args.app,args.resources,args.output,args.include_private_resources))
+    parser.add_argument('--include-prepared-tools',action='store_true',help='Include maintainer-cleared helper/texture tools, excluding user game database/materials')
+    args=parser.parse_args();print(package(args.app,args.resources,args.output,args.include_private_resources,args.include_prepared_tools))

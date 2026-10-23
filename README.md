@@ -1,4 +1,4 @@
-# ForzaPort 0.10.15
+# ForzaPort 0.10.16 experimental RC
 
 Windows evaluation converter for user-owned FH6 vehicle assets into FH2/Azimuth packages. Building and installing are separate operations. Arbitrary-car compatibility and complete interior animations are not guaranteed.
 
@@ -41,14 +41,18 @@ Keep the supplied dependency notices and credits. Source game archives, database
 
 Source and tests: this repository. Maintainer entry point: docs/CODEBASE_MAP.md. Windows build instructions: scripts/README.md.
 
-## 0.10.15 instrument checkpoint
+## Instruments
 
 History tables now use readable dark/light colours. Compatible analogue needles are split from static geometry, bound to native telemetry bones and placed with a checked pivot compensation. Native clips/binds stay unchanged; incompatible axes, skins or missing controllers are reported. Digital screen materials can use the donor digital-gauge shader and existing XAML/resources; the donor UI is a fallback, not the source screen design. Geometry/UV preservation is checked offline; rendered layout and readings require testing.
 
 Selectable source spacers and rear-steering physics are not implemented. Widebody geometry does not prove either. No third-party wheel-mod source or runtime is bundled or installed.
 
-## Suspension and the next release
+## Experimental suspension / steering
 
-Existing compatible donor suspension choices receive supported source calibration. A source-only drift suspension choice is not automatically added, and FH6 drift steering limits/response are not generically implemented. Historical experimental drift hooks are not part of the supplied official runtime.
+Off by default. To try it, close FH2, open Settings, tick **Experimental suspension / steering**, then click **Prepare / update runtime** and accept the experimental runtime prompt. This installs a guarded ForzaPort overlay built from current Extra Options 0.2.98 source. It is distinct from the standard official DLL and has its own backup receipt.
 
-Four-wheel steering is the primary 0.10.16 development target. It is not a 0.10.15 feature. A release candidate must distinguish rear-wheel visual animation from rear-wheel physics and verify both before claiming support.
+Reconvert the original FH6 archive with the option enabled. Existing converted ZIPs do not gain this feature. Supported source drift suspension is added as an **additional Race suspension** in the upgrade menu, using the source price and compatible spring/damper calibration. Source per-selection steering limits are applied, including explicit normal-limit restoration when drift is removed. Source response rates and hand/steering-wheel animation travel are not retargeted by this experiment.
+
+Experimental ZIPs require the matching runtime on the recipient. Add Car rebases the steering maps to recipient IDs. Undo removes their car-owned sidecar and database rows; no loose model folder is installed. Undo experimental imports before switching back to the standard runtime. Never delete receipts to bypass that guard.
+
+**Four-wheel steering is not implemented.** Stock and optional source rear-steering profiles are retained in the experimental report. There is no verified FH2 rear-wheel orientation/tyre-force hook, so neither visual nor physical rear steering is applied. This RC is experimental, not a claim of full vehicle parity.

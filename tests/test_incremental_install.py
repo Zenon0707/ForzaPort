@@ -226,4 +226,32 @@ class IncrementalTests(unittest.TestCase):
         self.assertFalse((self.mount/'mediapc/cars/car_a').exists());self.install(p)
         self.assertEqual([name for _,name in self.cars()],['native','CAR_A'])
 
+    def test_experimental_runtime_map_rebases_with_collision_and_undo_preserves_later_import(self):
+        from experimental_steering import publish,NAME,sidecar
+        import struct
+        with contextlib.closing(sqlite3.connect(self.native)) as c,c:
+            c.executescript('CREATE TABLE List_UpgradeSpringDamper(Id INTEGER PRIMARY KEY,Ordinal INT,Level INT,IsStock INT);INSERT INTO List_UpgradeSpringDamper VALUES(2000,11,0,1);CREATE TABLE Upgrades(id INTEGER PRIMARY KEY,TypeId INT,Level INT);INSERT INTO Upgrades VALUES(1,13,0);')
+        self.native_bytes=self.native.read_bytes()
+        original_seal=delta.seal
+        def add_experiment(package,baseline,mount):
+            own=package/'files/mediapc/cars/car_a';db=package/'files'/delta.DB
+            with contextlib.closing(sqlite3.connect(db)) as c,c:
+                c.execute('INSERT INTO List_UpgradeSpringDamper VALUES(1,12,0,1)')
+            meta=json.loads((package/'package.json').read_text())
+            report=dict(version=1,entries=[dict(carId=12,partId=1,maximumDegrees=53.0,filteredDegrees=31.0)],choices=[],runtimeVerified=False)
+            meta['experimentalSteering']=report;publish(own,report);sidecar(package/'files','CAR_A',report)
+            (package/'package.json').write_text(json.dumps(meta));finalize(package/'files','CAR_A','native');delta.reseal(package)
+            return original_seal(package,baseline,mount)
+        with patch('registration_delta.seal',side_effect=add_experiment):p=self.package('CAR_A')
+        original=(p/'files/mediapc/cars/car_a'/NAME).read_bytes()
+        other=self.package('CAR_B');self.install(other)
+        with patch('game_runtime.require_experimental',return_value={}):receipt=self.install(p)
+        self.install(self.package('CAR_C'))
+        binary=(self.mount/'mediapc/cars/car_a.fpsteering').read_bytes()
+        self.assertEqual(struct.unpack_from('<ii',binary,12),(13,2001))
+        self.assertEqual((p/'files/mediapc/cars/car_a'/NAME).read_bytes(),original)
+        installer.undo(receipt,self.root,self.mount,True)
+        self.assertEqual([name for _,name in self.cars()],['native','CAR_B','CAR_C'])
+        self.assertFalse((self.mount/'mediapc/cars/car_a.fpsteering').exists());self.assertFalse((self.mount/'mediapc/cars/car_a').exists())
+
 if __name__=='__main__':unittest.main()

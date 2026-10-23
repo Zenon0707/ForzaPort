@@ -48,6 +48,8 @@ def validate(package):
  if meta.get('packageFormat')=='incremental-car-v1':
   from registration_delta import load,validate_delta
   delta=load(package);validate_delta(delta)
+  from experimental_steering import validate as validate_steering
+  validate_steering(own,meta.get('experimentalSteering'),cid,[r['Id'] for r in delta['rows'].get('List_UpgradeSpringDamper',[]) if r['Ordinal']==cid],files/'mediapc/cars'/(media.lower()+'.fpsteering'))
   for row in rows:
    if row['path'].replace('\\','/').lower().startswith('mediapc/cars/'):
     from model_contract import validate_payload_model
@@ -57,6 +59,8 @@ def validate(package):
  with closing(sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True)) as c:
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity failed')
   if c.execute('select MediaName from Data_Car where Id=?',(cid,)).fetchall()!=[(media,)]:raise ValueError('Database identity differs')
+  from experimental_steering import validate as validate_steering
+  validate_steering(own,meta.get('experimentalSteering'),cid,[r[0] for r in c.execute('select Id from List_UpgradeSpringDamper where Ordinal=?',(cid,))] if meta.get('experimentalSteering') else [],files/'mediapc/cars'/(media.lower()+'.fpsteering'))
   from conversion_contracts import audit as audit_contracts
   audit_contracts(meta,c,files/'mediapc/cars'/media.lower())
   tables={r[0] for r in c.execute("select name from sqlite_master where type='table'")}

@@ -29,7 +29,7 @@ shutil.copy2(dist.locate_file(notice),licenses/'PyInstaller.txt')
 shutil.copy2(root/'CREDITS.md',out/'CREDITS.md')
 shutil.copy2(root/'scripts/licenses/Python-ThirdParty.html',licenses/'Python-ThirdParty.html')
 shutil.copy2(root/'docs/RELEASE_CANDIDATE.md',out/'RELEASE_CANDIDATE.md')
-(out/'README.txt').write_text("""ForzaPort 0.10.15 - instruments and readable undo history
+(out/'README.txt').write_text("""ForzaPort 0.10.16 - experimental suspension and steering RC
 
 Double-click ForzaPort.exe. Python is included.
 

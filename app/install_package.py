@@ -69,6 +69,7 @@ def allowed(path,media,cid):
  p=Path(path);v=p.as_posix().lower()
  if p.is_absolute() or '..' in p.parts or ':' in v:raise ValueError('Unsafe payload path')
  if v.startswith('mediapc/cars/'+media.lower()+'/'):return
+ if v=='mediapc/cars/'+media.lower()+'.fpsteering':return
  if v in ('mediapc/cars/'+media.lower()+'.zip','mediapc/cars/_library/scene/wheels/'+media.lower()+'.zip'):return
  if v in ('media/cars/'+media.lower()+'.zip','media/cars/_library/scene/wheels/'+media.lower()+'.zip'):return
  if v=='mediapc/zipmanifest.xml':return

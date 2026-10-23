@@ -1,17 +1,21 @@
-# 0.10.15 instrument evaluation
+# ForzaPort 0.10.16 experimental RC
 
-Generic analogue needle adapter detects intrinsic gauge bones, requires a corresponding native controller/track, rigid source meshes and aligned axes. It splits animated needle draws from static geometry, rebases to native bones and compensates pivots in the scene. Native controller clips and binds remain unchanged. Rest geometry, indexed buffers and serialized metadata are checked; native dial ranges remain approximations.
+The normal conversion and incremental installer retain the instrument, wheel, materials, UV, driver-consistency and Undo-history work from 0.10.15. Conversion, structural validation and gameplay acceptance remain distinct.
 
-Digital fallback detects the exact source digital-screen shader role and requires a valid donor digital material and XAML. It replaces material bindings using the native donor display, preserving source geometry/UVs. It does not reproduce source XAML design, fonts, artwork or all units. Unsupported cases remain explicit.
+## Optional suspension experiment
 
-Dark/light history table colours are explicit. 29 focused Python tests passed; C# analogue mesh/pivot/axis and digital role/layout tests pass. Additional GUI, UV and AO regressions are recorded locally. No source-car conversion, game launch or installed-car modification performed by the agent.
+Settings exposes Experimental suspension / steering, off by default. Prepare / update runtime explicitly offers a ForzaPort steering overlay built against pinned current Extra Options 0.2.98 source. The official standard runtime remains available. Known host/proxy signatures, backups and rollback guards remain enforced; vendor Azimuth files and saves are not replaced.
 
-Source rear-steering suspension settings have no equivalent native table/link; visual rear-wheel steering is also unimplemented. Source spacers remain reported but not selectable. The linked external wheels mod requires both database changes and its own runtime; no integration or source copying is included.
+The converter detects Drift by the source steering profile's semantic name, creates a missing drift choice using the native Race menu presentation and translates compatible physics through the regular upgrade adapter. Its source angle limits are stored per suspension, including normal-limit restoration. Native response rates and animation travel remain approximations. Missing or ambiguous native templates are reported/refused, not guessed.
 
-Use the matching EXE/helper and retain the supplied dependency notices and credits. Source game resources are user-supplied. Real conversion and gameplay tests are user-operated.
+Steering maps are validated, sealed and rebased during recipient Add Car. The runtime reads narrowly scoped car-owned .fpsteering sidecars. Loose car geometry folders remain staging-only. Undo removes only receipt-owned files/rows. Returning to the standard runtime is refused while active experimental imports depend on it.
 
-## RC acceptance
+## Four-wheel steering boundary
 
-0.10.16 is the intended release-candidate milestone, with four-wheel steering as its primary development target. This 0.10.15 checkpoint does not implement rear steering. A verified connection to native rear-wheel orientation and tyre-force calculation is still required; extracting source curves alone does not meet that requirement.
+Source stock and optional suspension rear-steering profiles are preserved in reports. Physical rear steering and rear-wheel steering animation are NOT implemented: their native force/orientation integration points are unverified. No front-angle approximation is called four-wheel steering.
 
-Drift suspension is partial: compatible existing native choices are calibrated, but missing source drift choices and source-specific drift steering behaviour are not automatically supplied. The historical custom drift hook is excluded from the official runtime.
+## Acceptance
+
+Test using original source archives through the GUI. Compare stock, experimental additional Race suspension, then stock again; check turning circle, steering movement, both camera views and retention after returning to the garage. Rear steering is not expected to appear. Analogue/digital displays, AO, dirt/vinyl and arbitrary-car compatibility still need gameplay acceptance.
+
+All supplied dependency credits/notices and runtime corresponding source are retained. The EXE is unsigned. The maintainer confirms dependency licences/permissions; each tester supplies their own source game resources. Agent checks use synthetic targets; no real conversion, game launch or installed-car modification is part of this checkpoint.

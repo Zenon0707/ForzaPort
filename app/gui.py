@@ -19,7 +19,7 @@ class App:
         self.home=Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'ForzaPort'
         self.home.mkdir(parents=True,exist_ok=True);self.settings_file=self.home/'settings.json'
         defaults=dict(archive='',game='',database='',materials='',tool='',runtime='',thumbnails='',sourceGame='FH6',
-                      builds=str(Path.home()/'Documents/ForzaPort Builds'),name='',media='',resources='')
+                      builds=str(Path.home()/'Documents/ForzaPort Builds'),name='',media='',resources='',experimentalSteering='0')
         saved={}
         if self.settings_file.is_file():
             try:
@@ -68,6 +68,7 @@ class App:
         for title,key in [('Readable source database','database'),('Source Materials.zip','materials'),('ModelProbe.dll','tool'),('Texture runtime folder','runtime'),('Optional thumbnails','thumbnails')]:
             self.field(self.advanced,title,key,'folder' if key=='runtime' else 'file')
         ttk.Checkbutton(settings,text='Dark mode',variable=self.dark,command=self.theme).pack(anchor='w',pady=4)
+        ttk.Checkbutton(settings,text='Experimental suspension / steering (requires runtime preparation)',variable=self.values['experimentalSteering'],onvalue='1',offvalue='0').pack(anchor='w',pady=4)
         self.activity=ttk.Progressbar(shell,mode='indeterminate');self.activity.pack(fill='x',pady=(10,4))
         ttk.Label(shell,text='Activity').pack(anchor='w');self.log=tk.Text(shell,height=8,wrap='word',font=('Consolas',9));self.log.pack(fill='both',expand=False)
         for value in self.values.values():value.trace_add('write',self.invalidate)
@@ -122,24 +123,27 @@ class App:
     def prepare_runtime(self):
         from game_runtime import bundled_folder,supported,install
         target=supported(self.values['game'].get())
-        try:payload=bundled_folder()
+        experimental=self.values['experimentalSteering'].get()=='1'
+        try:payload=bundled_folder(experimental)
         except ValueError:
             chosen=filedialog.askdirectory(title='Choose the supplied Runtime folder')
             if not chosen:return
             payload=Path(chosen)
-        if messagebox.askyesno('Prepare runtime',f'Prepare official Extra Options for {target}? Close FH2 first. Known legacy proxies can be upgraded with a backup; unknown mods are refused. Game executables and saves are preserved.'):
-            result=install(target,payload);self.write(json.dumps(result,indent=2));return result
+        label='the experimental ForzaPort steering overlay on Extra Options 0.2.98' if experimental else 'official Extra Options 0.2.98'
+        if messagebox.askyesno('Prepare runtime',f'Prepare {label} for {target}? Close FH2 first. Experimental steering is not gameplay-verified and does not add rear steering. Known runtimes have backup/undo; unknown mods are refused. Game executables and saves are preserved.'):
+            result=install(target,payload,experimental=experimental);self.write(json.dumps(result,indent=2));return result
         return None
 
     def ensure_runtime(self):
-        from game_runtime import check,PROXY_SHA256,supported
+        from game_runtime import check,PROXY_SHA256,supported,experimental_hash
         game=supported(self.values['game'].get())
         from roster_plan import MOUNT
         from zip_manifest import check_shared_routes
         check_shared_routes(game/MOUNT)
         try:
             result=check(game)
-            if result['proxySHA256']==PROXY_SHA256:return
+            wanted=experimental_hash() if self.values['experimentalSteering'].get()=='1' else PROXY_SHA256
+            if result['proxySHA256']==wanted:return
         except ValueError:pass
         if not self.prepare_runtime():raise ValueError('Runtime preparation was cancelled; no import will start')
 

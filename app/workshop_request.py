@@ -23,6 +23,7 @@ def prepare(values):
     if values.get('mode')=='inspect':
         return dict(module='archive_inspect',args=['--source-game',source_game,'--archive',str(archive),'--tool',str(tool),'--output',str(output)],output=str(output),package=None,summary='Inspect and convert archive models in staging. No car registration, playable package or installation.')
     if values.get('mode')!='build':raise ValueError('Choose inspection or package build')
+    if source_game=='FH5' and values.get('experimentalSteering')=='1':raise ValueError('Experimental source suspension requires FH6 and its readable database. Disable the experiment for FH5 preview.')
     if source_game=='FH5':
         game=locate(values.get('game',''));name=values.get('name','').strip();media=values.get('media','').strip()
         if not name or not re.fullmatch('[A-Za-z][A-Za-z0-9_]{1,63}',media):raise ValueError('Review the name and generated car identity')
@@ -51,6 +52,7 @@ def prepare(values):
     args=['--source-database',str(source),'--source-zip',str(archive),'--test-root',str(game),'--output',str(output),'--media-name',media,'--name',name,'--source-materials',str(materials),'--texture-runtime',str(runtime),'--tool',str(tool),'--all-supported']
     donor=values.get('donor')
     if donor is not None:args+=['--donor-id',str(int(donor))]
+    if values.get('experimentalSteering')=='1':args+=['--experimental-steering']
     if values.get('thumbnails'):args+=['--thumbnail-archive',str(file(values['thumbnails'],'the source thumbnail ZIP'))]
     return dict(module='convert_car',args=args,output=str(output),package=str(output/'package'),summary='Build supported FH6 features into a staged package. Missing features are reported. Installation is a separate step.')
 

@@ -16,6 +16,7 @@
 | Recipient ZIP import/transaction/undo/recovery | `app/portable_import.py`, `app/install_package.py`, `app/incremental_install.py` |
 | Archive metadata and physical locale ownership | `app/zip_manifest.py`, `app/locale_layout.py` |
 | Known runtime setup/config/undo | `app/game_runtime.py`, `app/runtime_config.py` |
+| Opt-in generic suspension limits | `app/experimental_steering.py`, `runtime/steering/`, `scripts/build_steering_runtime.py`; independent from historical fixture hooks |
 | Bounded console/report formatting | `app/build_feedback.py`, `app/json_digest.py`, `tools/json_digest.py` |
 | Synthetic regressions | `tests/`; excluded from application module discovery |
 | Reproducible EXE / curated folders | `scripts/build_windows.py`, `scripts/package_portable.py` |

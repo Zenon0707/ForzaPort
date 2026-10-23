@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.15-evaluation'
+VERSION='0.10.16-experimental'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -18,6 +18,7 @@ def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
 def build(a):
  from conversion_pipeline import configure
  configure(a)
+ if getattr(a,'experimental_steering',False) and not getattr(a,'auto_upgrades',False):raise ValueError('Experimental steering requires automatic upgrade calibration')
  tool=Path(getattr(a,"tool",None) or Path(__file__).parent/"tool/ModelProbe.dll").resolve()
  if not tool.is_file():raise FileNotFoundError("Built ModelProbe tool missing; supply --tool or build the application bundle")
  from resource_preflight import check as check_resources
@@ -135,7 +136,20 @@ def build(a):
  if getattr(a,'auto_upgrades',False):
   from upgrade_adapter import adapt as upgrades
   with closing(sqlite3.connect(a.source_database.resolve().as_uri()+'?mode=ro',uri=True)) as source,closing(sqlite3.connect(staged)) as target,target:
-   profile['upgradeCalibration']=upgrades(source,target,car['Id'],meta['newCarId'])
+   experimental=bool(getattr(a,'experimental_steering',False));suspension_parts={};extra=[]
+   if experimental:
+    from experimental_steering import add_drift
+    suspension_parts,extra=add_drift(source,target,car['Id'],meta['newCarId'])
+   profile['upgradeCalibration']=upgrades(source,target,car['Id'],meta['newCarId'],suspension_parts)
+   if experimental:
+    from experimental_steering import contract,publish,sidecar
+    report=contract(source,target,car['Id'],meta['newCarId'],profile['upgradeCalibration'],extra)
+    publish(package/'files/mediapc/cars'/a.media_name.lower(),report)
+    sidecar(package/'files',a.media_name,report)
+    profile['experimentalSteering']=meta['experimentalSteering']=report
+    (out/'experimental-steering-report.json').write_text(json.dumps(report,indent=2))
+    for choice in extra:
+     if choice['status']=='EXPERIMENTAL_DRIFT_CHOICE':print('Experimental source drift suspension: additional Race suspension, price '+str(choice['price'])+'. Steering limits require the experimental runtime; rear steering is not implemented.')
   meta['upgradeCalibration']=profile['upgradeCalibration'];meta['limitations']+=profile['upgradeCalibration']['limits']
   (out/'upgrade-report.json').write_text(json.dumps(profile['upgradeCalibration'],indent=2));(out/'port-plan.json').write_text(json.dumps(profile,indent=2))
  if getattr(a,'auto_visual_upgrades',False):
@@ -263,6 +277,7 @@ if __name__=='__main__':
  p.add_argument('--thumbnail-archive',type=Path,help='Optional source RC0 image archive; exact tiled source thumbnail conversion requires texture-runtime')
  p.add_argument('--thumbnail-hires-archive',type=Path,help='Optional source RC0HiRes archive; falls back to source RC0')
  p.add_argument('--auto-upgrades',action='store_true',help='Adapt representable existing mechanical/tyre choices, preserving installed IDs; missing source tiers reported')
+ p.add_argument('--experimental-steering',action='store_true',help='Opt-in source drift choice and steering-limit maps; requires experimental runtime, no rear-steer emulation')
  p.add_argument('--auto-audio',action='store_true',help='Apply a native bank-backed stock engine sound approximation; EV native motor sound retained')
  p.add_argument('--auto-lights',action='store_true',help='Automatically match source projected-beam RGB onto the native profile; rejects unknown/ambiguous layouts')
  p.add_argument('--auto-stock',action='store_true',help='Automatically choose a compatible native powertrain donor and stage supported source stock geometry, power and gears; fails on unsupported topology')
