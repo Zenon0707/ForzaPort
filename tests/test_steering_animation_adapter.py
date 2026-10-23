@@ -17,3 +17,10 @@ class SteeringAnimationTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'Ambiguous'):stage(archive,base/'native.zip',own,out,base/'ModelProbe.dll')
    self.assertFalse(out.exists())
 if __name__=='__main__':unittest.main()
+
+class WheelPathTests(unittest.TestCase):
+ def test_library_and_nonstandard_cabin_paths_remain_exact(self):
+  from steering_animation_adapter import source_wheel_path
+  own=Path('own');entry='scene/_library/custom/interior/steeringwheel_a.modelbin'
+  self.assertEqual(source_wheel_path(own,entry),own/'source_shell'/entry)
+  with self.assertRaises(ValueError):source_wheel_path(own,'../steeringwheel_a.modelbin')

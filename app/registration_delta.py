@@ -150,7 +150,7 @@ def validate_delta(delta):
         if table!='CarPartPositions' and len({json.dumps(r,sort_keys=True) for r in items})!=len(items):raise ValueError('Duplicate complete registration rows')
         if table not in delta['schema']:raise ValueError('Unknown registration table')
 
-def apply_database(delta,current,destination,string_tokens=None):
+def apply_database(delta,current,destination,string_tokens=None,reserved_ids=None):
     """Allocate every owned namespace, then append within one SQLite transaction."""
     validate_delta(delta)
     with closing(connect(current)) as src,closing(sqlite3.connect(destination)) as dst:
@@ -173,7 +173,9 @@ def apply_database(delta,current,destination,string_tokens=None):
         for table,items in delta['rows'].items():
             pk=delta['keys'][table];values=[r[pk] for r in rows(src,table)]
             if any(not isinstance(v,int) for v in values+[r[pk] for r in items]):raise ValueError('Noninteger identity requires adapter: '+table)
-            start=max(values+[0])+1;maps[table]={}
+            reserved=list((reserved_ids or {}).get(table,[]))
+            if any(type(v) is not int or v<0 for v in reserved):raise ValueError('Invalid reserved identity namespace')
+            start=max(values+reserved+[0])+1;maps[table]={}
             for row in items:
                 old=row[pk]
                 if str(old) in maps[table]:

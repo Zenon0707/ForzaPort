@@ -65,6 +65,12 @@ def memberships(db,cid):
     return [dict(bucket=r[0],hero=r[1]) for r in cursor]
 
 
+def compatible_identity(name,ancestors):
+    identity=(name.strip().casefold(),tuple(v.strip().casefold() for v in ancestors))
+    # Native era grouping is a documented approximation, never a numeric-ID copy.
+    return ('90s rally',('iconic rally',)) if identity==('retro rally',('iconic rally',)) else identity
+
+
 def adapt(source,target,sid,tid,source_locale,native_locale):
     if source.execute('SELECT count(*) FROM Data_Car WHERE Id=?',(sid,)).fetchone()[0]!=1 or target.execute('SELECT count(*) FROM Data_Car WHERE Id=?',(tid,)).fetchone()[0]!=1:
         raise ValueError("Category vehicle identity missing/ambiguous")
@@ -80,6 +86,7 @@ def adapt(source,target,sid,tid,source_locale,native_locale):
     for member in original:
         if member['bucket'] not in src:raise ValueError("Orphan source category membership")
         row=src[member['bucket']];matches=[r for r in dst.values() if identity(r)==identity(row)]
+        if not matches:matches=[r for r in dst.values() if identity(r)==compatible_identity(row['name'],row['ancestors'])]
         if len(matches)>1:raise ValueError("Ambiguous semantic target category")
         if not matches:
             report['reason']="No exact localized hierarchy match for "+row['name']+"; donor category explicitly retained";return report
@@ -89,19 +96,20 @@ def adapt(source,target,sid,tid,source_locale,native_locale):
     if len({r['targetBucket'] for r in mapping})!=len(mapping):raise ValueError("Duplicate translated bucket membership")
     target.execute('DELETE FROM Data_Car_Buckets WHERE CarId=?',(tid,))
     target.executemany('INSERT INTO Data_Car_Buckets(CarId,CarBucket,BucketHero) VALUES(?,?,0)',[(tid,r['targetBucket']) for r in mapping])
-    report.update(status="SOURCE_CATEGORY_TRANSLATED_RUNTIME_UNPROVEN",sourceAccurate=True,translated=sorted(mapping,key=lambda r:r['targetBucket']),after=memberships(target,tid),policy="Exact English localized label and ancestor labels; native dependencies retained. Source hero roles are not portable; BucketHero=0.")
+    exact=all(r["sourceName"].casefold()==r["targetName"].casefold() and r["sourceAncestors"]==r["targetAncestors"] for r in mapping)
+    report.update(status="SOURCE_CATEGORY_TRANSLATED_RUNTIME_UNPROVEN" if exact else "SOURCE_CATEGORY_NATIVE_COMPATIBILITY_APPROXIMATION",sourceAccurate=exact,translated=sorted(mapping,key=lambda r:r['targetBucket']),after=memberships(target,tid),policy="Exact localized hierarchy preferred; Retro Rally maps to native 90s Rally as an era-group approximation; native dependencies retained. Source hero roles are not portable; BucketHero=0.")
     return report
 
 
 def audit(target,report,tid):
     if report.get('targetCar')!=tid:raise ValueError("Category report target differs")
-    expected=report.get('after') if report.get('sourceAccurate') else report.get('before')
-    if report.get('sourceAccurate'):
+    expected=report.get('after') if report.get('translated') else report.get('before')
+    if report.get('translated'):
         translated=report.get('translated',[])
         projected=sorted([dict(bucket=r['targetBucket'],hero=0) for r in translated],key=lambda r:r['bucket'])
-        if not translated or report.get('status')!='SOURCE_CATEGORY_TRANSLATED_RUNTIME_UNPROVEN' or projected!=expected:raise ValueError('Incomplete semantic category evidence')
+        if not translated or report.get('status') not in ('SOURCE_CATEGORY_TRANSLATED_RUNTIME_UNPROVEN','SOURCE_CATEGORY_NATIVE_COMPATIBILITY_APPROXIMATION') or projected!=expected:raise ValueError('Incomplete semantic category evidence')
         for row in translated:
-            if row['sourceName'].casefold()!=row['targetName'].casefold() or [v.casefold() for v in row['sourceAncestors']]!=[v.casefold() for v in row['targetAncestors']]:raise ValueError('Category labels/hierarchy differ')
+            if compatible_identity(row['sourceName'],row['sourceAncestors'])!=(row['targetName'].casefold(),tuple(v.casefold() for v in row['targetAncestors'])) and (row['sourceName'].casefold(),tuple(v.casefold() for v in row['sourceAncestors']))!=(row['targetName'].casefold(),tuple(v.casefold() for v in row['targetAncestors'])):raise ValueError('Category labels/hierarchy differ')
             actual=target.execute('SELECT Name,ParentBucketId FROM CarBuckets WHERE Id=?',(row['targetBucket'],)).fetchall()
             if [tuple(r) for r in actual]!=[(row['targetToken'],row['targetParent'])]:raise ValueError('Native category identity dependency changed')
     if memberships(target,tid)!=expected:raise ValueError("Category contract differs; donor category leaked or membership changed")

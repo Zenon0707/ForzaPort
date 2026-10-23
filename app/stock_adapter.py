@@ -25,7 +25,8 @@ def adapt(s,t,sid,tid):
   if t.execute('select count(distinct Ordinal) from List_Upgrade'+group+' where '+key+'=?',(tr[key],)).fetchone()[0]!=1:raise ValueError('Shared target '+group+' owner; isolate first')
   return sr,tr
  sb,tb=owner('CarBody','CarBodyID');body=one(s,'select * from Data_CarBody where Id=?',(sb['CarBodyID'],))
- if not (0.5<body['Wheelbase']<12 and 0.5<body['ModelFrontTrackOuter']<5 and 0.5<body['ModelRearTrackOuter']<5):raise ValueError('Unproven geometry units/range')
+ from geometry_adapter import validate_body_dimensions
+ validate_body_dimensions(body)
  update('Data_CarBody','Id',tb['CarBodyID'],{k:v for k,v in body.items() if k in columns(t,'Data_CarBody') and k!='Id'})
  from geometry_adapter import adapt as geometry
  geometry_report=geometry(s,t,sid,tid,sb['CarBodyID'],tb['CarBodyID'])

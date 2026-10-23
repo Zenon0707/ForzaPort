@@ -9,7 +9,7 @@ def stage(source,target,sid,tid,inventory,converted):
     so,to=owner(source,sid),owner(target,tid)
     if len(so)!=1 or len(to)!=1:raise ValueError('Ambiguous body owner')
     if target.execute('SELECT count(distinct Ordinal) FROM List_UpgradeCarBody WHERE CarBodyID=?',(to[0][0],)).fetchone()[0]!=1:raise ValueError('Shared target body owner')
-    additions=[];bindings=[]
+    additions=[];bindings=[];menu_fallbacks=[]
     def insert(table,row):
         if any(isinstance(v,float) and not math.isfinite(v) for v in row.values()):raise ValueError('Nonfinite visual physics')
         target.execute('INSERT INTO "'+table+'"('+','.join('"'+k+'"'for k in row)+') VALUES('+','.join('?'for k in row)+')',list(row.values()));additions.append(dict(table=table,row=row))
@@ -25,10 +25,14 @@ def stage(source,target,sid,tid,inventory,converted):
             rows=source.execute('SELECT * FROM "'+table+'" WHERE Id=? AND "'+key+'"=? AND IsStock=0',(upgrade['Id'],source_owner)).fetchall()
             if len(rows)!=1:raise ValueError('Source visual ownership mismatch')
             src=dict(rows[0]);templates=target.execute('SELECT * FROM "'+table+'" WHERE Level=? AND ManufacturerId=? AND IsStock=0 ORDER BY Id',(src['Level'],src['ManufacturerId'])).fetchall()
-            if not templates:raise ValueError('Native menu template absent')
+            if not templates:
+                # Menu presentation is native; geometry and aero remain source-owned.
+                templates=target.execute('SELECT * FROM "'+table+'" WHERE IsStock=0 ORDER BY CASE WHEN Level=? THEN 0 ELSE 1 END,abs(Level-?),Id',(src['Level'],src['Level'])).fetchall()
+                if not templates:raise ValueError('Native menu template absent')
+                menu_fallbacks.append(dict(category=part['type'],sourcePart=src['Id'],sourceLevel=src['Level'],sourceManufacturer=src['ManufacturerId'],nativeTemplate=templates[0]['Id'],nativeLevel=templates[0]['Level'],nativeManufacturer=templates[0]['ManufacturerId'],policy='Native menu presentation fallback only; source geometry and common aero values retained'))
             row=dict(templates[0]);new=target.execute('SELECT max(Id)+1 FROM "'+table+'"').fetchone()[0]
             for field in row:
-                if field in src and field not in ('Id',key,'PartsStringId','AeroPhysicsID'):row[field]=src[field]
+                if field in src and field not in ('Id',key,'PartsStringId','AeroPhysicsID','ManufacturerId','Level'):row[field]=src[field]
             row.update(Id=new,**{key:target_owner})
             aero=dict(target.execute('SELECT * FROM List_AeroPhysics WHERE AeroPhysicsID=?',(row['AeroPhysicsID'],)).fetchone());sa=dict(source.execute('SELECT * FROM List_AeroPhysics WHERE AeroPhysicsID=?',(src['AeroPhysicsID'],)).fetchone())
             aero['AeroPhysicsID']=target.execute('SELECT max(AeroPhysicsID)+1 FROM List_AeroPhysics').fetchone()[0]
@@ -37,8 +41,8 @@ def stage(source,target,sid,tid,inventory,converted):
             insert('List_AeroPhysics',aero);row['AeroPhysicsID']=aero['AeroPhysicsID'];insert(table,row)
             native_stock=target.execute('SELECT Id,Level FROM "'+table+'" WHERE "'+key+'"=? AND IsStock=1',(target_owner,)).fetchall()
             if len(native_stock)!=1:raise ValueError('Unique native stock visual default required')
-            bindings.append(dict(type=part['type'],sourcePart=src['Id'],targetPart=new,targetStockPart=native_stock[0][0],targetStockLevel=native_stock[0][1],carBodyId=to[0][0] if key!='Ordinal' else -1,models=[dict(source=p,converted=converted[p.lower()])for p in paths],unrepresentedAeroFields=sorted(set(sa)-set(aero))))
-    return dict(status='STAGED_SOURCE_VISUAL_CHOICES_RUNTIME_UNPROVEN',selectionGeometryVersion=2,bindings=bindings,additions=additions,limits=['Compatible native menus and source common aero fields; additional source aero behavior is not emulated.','Each choice selects its complete source geometry, including removal-only choices; stock geometry must remain unchanged.'])
+            bindings.append(dict(type=part['type'],sourcePart=src['Id'],targetPart=new,targetLevel=row['Level'],targetStockPart=native_stock[0][0],targetStockLevel=native_stock[0][1],carBodyId=to[0][0] if key!='Ordinal' else -1,models=[dict(source=p,converted=converted[p.lower()])for p in paths],unrepresentedAeroFields=sorted(set(sa)-set(aero))))
+    return dict(status='STAGED_SOURCE_VISUAL_CHOICES_RUNTIME_UNPROVEN',selectionGeometryVersion=2,menuFallbacks=menu_fallbacks,bindings=bindings,additions=additions,limits=['Compatible native menus and source common aero fields; additional source aero behavior is not emulated.','Each choice selects its complete source geometry, including removal-only choices; stock geometry must remain unchanged.'])
 
 def audit(before,after,report,tid):
     allowed={'List_AeroPhysics','List_UpgradeRearWing','List_UpgradeCarBodyFrontBumper'}

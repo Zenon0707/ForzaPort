@@ -82,12 +82,22 @@ def body(db, car):
     return dict(rows[0])
 
 
+def layout_identity(db,car):
+    result={}
+    for field,table,column in [('EnginePlacementID','List_EnginePlacement','EnginePlacement'),('DriveTypeID','List_DriveType','DriveType')]:
+        rows=db.execute('SELECT "'+column+'" FROM "'+table+'" WHERE ID=?',(car[field],)).fetchall()
+        if len(rows)!=1 or not isinstance(rows[0][0],str) or not rows[0][0].strip():raise ValueError('Missing semantic native layout: '+field)
+        result[field]=rows[0][0].strip().casefold()
+    return result
+
+
 def choose(source, native, car, archives, source_zip, override=None):
     source.row_factory = native.row_factory = sqlite3.Row
     src = dict(car) | body(source, car['Id'])
     electric = source.execute('SELECT EngineConfig FROM List_EngineConfig WHERE ConfigID=?',
                               (car['EngineConfigID'],)).fetchone()[0] == 'E'
     engine = None if electric else stock_engine(source, car['Id'])
+    source_layout=layout_identity(source,car)
     requirements = archive_capabilities(source_zip)
     accepted, rejected = [], []
     for raw in native.execute('SELECT * FROM Data_Car ORDER BY Id').fetchall():
@@ -95,6 +105,8 @@ def choose(source, native, car, archives, source_zip, override=None):
         if override is not None and row['Id'] != override:
             continue
         try:
+            candidate_layout=layout_identity(native,row)
+            if candidate_layout!=source_layout:raise ValueError('Engine placement/driven axle semantic foundation mismatch')
             config = native.execute('SELECT EngineConfig FROM List_EngineConfig WHERE ConfigID=?',
                                     (row['EngineConfigID'],)).fetchone()[0]
             if (config == 'E') != electric:

@@ -104,6 +104,16 @@ class IncrementalTests(unittest.TestCase):
         self.install(packages[3]);self.assertEqual([n for _,n in self.cars()],['native','GR_FIXTURE','OTHER_FIXTURE','FOURTH_FIXTURE'])
         self.assertEqual(self.native.read_bytes(),self.native_bytes)
 
+    def test_removed_car_and_part_identities_are_not_recycled(self):
+        a=self.package('REMOVED');self.install(a)
+        receipt=next((self.root/'_forzaport-backups').glob('incremental-*/receipt.json'))
+        first=json.loads(receipt.read_text());installer.undo(receipt,self.root,self.mount,True)
+        self.install(self.package('NEXT'))
+        current=installer.registry(self.root)['imports']['FH6:source_next']
+        self.assertGreater(current['carId'],first['carId'])
+        with contextlib.closing(delta.connect(self.mount/delta.DB)) as c:
+            self.assertGreater(c.execute('SELECT max(Id) FROM List_UpgradeRearWing').fetchone()[0],max(first['idMaps']['List_UpgradeRearWing'].values()))
+
     def test_duplicate_source_refused_and_package_has_no_database(self):
         p=self.package('CAR_A');self.install(p)
         with self.assertRaisesRegex(ValueError,'already imported'):self.install(p)
@@ -255,3 +265,10 @@ class IncrementalTests(unittest.TestCase):
         self.assertFalse((self.mount/'mediapc/cars/car_a.fpsteering').exists());self.assertFalse((self.mount/'mediapc/cars/car_a').exists())
 
 if __name__=='__main__':unittest.main()
+
+class HistoricalIdentityTests(unittest.TestCase):
+ def test_undone_import_ids_remain_reserved_without_reading_saves(self):
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp).resolve();p=root/'_forzaport-backups/incremental-1/receipt.json';p.parent.mkdir(parents=True)
+   p.write_text(json.dumps(dict(format='incremental-car-v1',root=str(root),status='UNDONE',carId=2502,idMaps={'Data_Car':{'12':2502},'List_UpgradeRearWing':{'1':998}})))
+   self.assertEqual(installer.historical_ids(root),{'Data_Car':{2502},'List_UpgradeRearWing':{998}})

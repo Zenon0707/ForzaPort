@@ -27,7 +27,7 @@ public static class SelectionVisualGraph {
     var original=source.Upgrades.Single(u=>u.Id==row.GetProperty("sourcePart").GetInt32());if(!original.ParentIsStock)throw new InvalidDataException("Body-dependent visual choice needs body graph adapter");
     var selected=Models(source,original);var records=row.GetProperty("models").EnumerateArray().ToArray();
     if(!selected.Select(m=>Norm(m.Path)).SequenceEqual(records.Select(r=>Norm(r.GetProperty("source").GetString()))))throw new InvalidDataException("Complete visual selection geometry differs");
-    part.Upgrades.Add(new Upgrade{Version=2,Id=row.GetProperty("targetPart").GetInt32(),CarBodyId=body,Level=original.Level,IsStock=false,ParentIsStock=true,Bounds=original.Bounds,Models=selected.Select(m=>convert(m,false)).ToList()});
+    part.Upgrades.Add(new Upgrade{Version=2,Id=row.GetProperty("targetPart").GetInt32(),CarBodyId=body,Level=row.TryGetProperty("targetLevel",out var targetLevel)?checked((byte)targetLevel.GetInt32()):original.Level,IsStock=false,ParentIsStock=true,Bounds=original.Bounds,Models=selected.Select(m=>convert(m,false)).ToList()});
    }
    replacements.Add(part);
   }

@@ -33,6 +33,22 @@ def registry(root):
     p=Path(root)/'_forzaport-incremental.json'
     return json.loads(p.read_text()) if p.exists() else dict(version=1,imports={})
 
+def historical_ids(root):
+    """Do not recycle receipt-owned identities: saves survive import Undo."""
+    root=Path(root).resolve();reserved={}
+    paths=sorted((root/'_forzaport-backups').glob('incremental-*/receipt.json'))
+    if len(paths)>10000:raise ValueError('Import history exceeds bounded identity scan')
+    for path in paths:
+        if path.stat().st_size>16*1024*1024:raise ValueError('Oversized import receipt')
+        receipt=json.loads(path.read_text())
+        if receipt.get('format')!='incremental-car-v1' or Path(receipt.get('root','')).resolve()!=root:continue
+        for table,mapping in receipt.get('idMaps',{}).items():
+            if not isinstance(mapping,dict) or any(type(v) is not int or v<0 for v in mapping.values()):raise ValueError('Invalid historical identity map')
+            reserved.setdefault(table,set()).update(mapping.values())
+        if type(receipt.get('carId')) is int:reserved.setdefault('Data_Car',set()).add(receipt['carId'])
+    return reserved
+
+
 def shared_snapshots(root,mount):
     from install_package import sha
     paths=[root/'_forzaport-incremental.json',mount/manifests.BASE_MANIFEST,mount/manifests.OVERLAY_MANIFEST]
@@ -76,7 +92,7 @@ def prepare(package,root,mount,work,tool):
         require_experimental(root)
     tokens,strings=merge_strings(delta,mount,files)
     db=files/DB;db.parent.mkdir(parents=True,exist_ok=True)
-    result=apply_database(delta,effective(mount,DB),db,tokens)
+    result=apply_database(delta,effective(mount,DB),db,tokens,reserved_ids=historical_ids(root))
     cid=result['carId'];oldid=delta['carId'];media=delta['mediaName'];own=files/'mediapc/cars'/media.lower()
     rebind_scene(own,delta,result,tool,work)
     experimental=None

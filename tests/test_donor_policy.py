@@ -7,6 +7,8 @@ class DonorTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
   self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close)
   self.db.executescript("""CREATE TABLE List_EngineConfig(ConfigID INT,EngineConfig TEXT);INSERT INTO List_EngineConfig VALUES(1,'I'),(2,'E');
+  CREATE TABLE List_EnginePlacement(ID INT,EnginePlacement TEXT);INSERT INTO List_EnginePlacement VALUES(1,'Front'),(2,'Mid');
+  CREATE TABLE List_DriveType(ID INT,DriveType TEXT);INSERT INTO List_DriveType VALUES(1,'AWD'),(2,'RWD');
   CREATE TABLE Data_Car(Id INT,MediaName TEXT,EngineConfigID INT,CurbWeight REAL,DriveTypeID INT,EnginePlacementID INT,IsOpenWheel INT,IsOpenCockpit INT);
   CREATE TABLE Data_Engine(EngineID INT,ConfigID INT,CylinderID INT,AspirationID_Stock INT,VariableTimingID INT);
   CREATE TABLE List_UpgradeEngine(Ordinal INT,EngineID INT,IsStock INT);
@@ -68,3 +70,9 @@ class DonorTests(unittest.TestCase):
   row=dict(self.db.execute('SELECT * FROM Data_Car WHERE Id=1').fetchone())
   r=choose(self.db,self.db,row,self.root,self.root/'UNFAMILIAR.zip')
   self.assertEqual(r['id'],3);self.assertEqual(r['controllerCompatibility']['unmappedControllers'],[])
+
+ def test_layout_is_a_requirement_not_a_scoring_penalty(self):
+  self.db.execute('UPDATE Data_Car SET EnginePlacementID=2 WHERE Id=3')
+  with self.assertRaisesRegex(ValueError,'foundation mismatch'):self.select(1,3)
+  self.db.execute('UPDATE Data_Car SET EnginePlacementID=1,DriveTypeID=2 WHERE Id=3')
+  with self.assertRaisesRegex(ValueError,'foundation mismatch'):self.select(1,3)

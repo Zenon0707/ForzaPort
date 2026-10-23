@@ -9,7 +9,7 @@ from audio_adapter import choose_sound
 from import_registry import assert_new_source
 from worker_process import run as run_python
 
-VERSION='0.10.16.4-experimental'
+VERSION='0.10.16.5-experimental'
 
 def choose_donor(source,target,car,override=None,archives=None,source_zip=None):
  from donor_selection import choose
@@ -237,6 +237,14 @@ def build(a):
    profile['analogGauges']=stage_gauges(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'analog-gauges',tool);meta['analogGauges']=profile['analogGauges']
    profile['digitalGauges']=stage_gauges(a.source_zip,native,package/'files/mediapc/cars'/a.media_name.lower(),out/'digital-gauges',tool,command='--stage-digital-gauges');meta['digitalGauges']=profile['digitalGauges']
   (out/'port-plan.json').write_text(json.dumps(profile,indent=2),encoding='utf-8')
+  from asset_package import finalize
+  finalize(package/'files',a.media_name,donor['media'])
+ if a.rigid_shell and getattr(a,'auto_lights',False):
+  own=package/'files/mediapc/cars'/a.media_name.lower();lamp_output=out/'lamp-materials'
+  run_process(['dotnet',str(tool),'--stage-automatic-lamps',str(a.source_zip),str(native),str(own),str(lamp_output)],check=True)
+  profile['lampMaterials']=json.loads((lamp_output/'report.json').read_text());meta['lampMaterials']=profile['lampMaterials']
+  for path in lamp_output.rglob('*.modelbin'):
+   target=own/path.relative_to(lamp_output);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
   from asset_package import finalize
   finalize(package/'files',a.media_name,donor['media'])
  if 'automaticBuildState' in meta:meta['automaticBuildState']='COMPLETE'

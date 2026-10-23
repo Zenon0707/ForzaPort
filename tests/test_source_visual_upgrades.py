@@ -26,6 +26,6 @@ class SourceVisualAuditTests(unittest.TestCase):
    if not source:db.execute('UPDATE List_UpgradeRearWing SET Ordinal=9');db.execute('UPDATE List_UpgradeCarBody SET Ordinal=9')
    return db
   inventory=dict(parts=[dict(type='RearWing',upgrades=[dict(Id=1,IsStock=True,models=[]),dict(Id=2,IsStock=False,models=[]),dict(Id=3,IsStock=False,models=[])],shared=[dict(Path='shared',UpgradeIds=[1,2])])])
-  s,t=fixture(True),fixture(False);r=stage(s,t,1,9,inventory,{'shared':'proof'})
-  self.assertEqual(r['selectionGeometryVersion'],2);self.assertEqual([len(b['models']) for b in r['bindings']],[1,0])
+  s,t=fixture(True),fixture(False);s.execute('UPDATE List_UpgradeRearWing SET ManufacturerId=999,Level=4 WHERE IsStock=0');r=stage(s,t,1,9,inventory,{'shared':'proof'})
+  self.assertEqual(len(r['menuFallbacks']),2);self.assertEqual(r['selectionGeometryVersion'],2);self.assertEqual([len(b['models']) for b in r['bindings']],[1,0])
   with self.assertRaisesRegex(ValueError,'validated conversion'):stage(s,t,1,9,inventory,{})

@@ -32,3 +32,11 @@ class GeometryTests(unittest.TestCase):
    self.assertEqual(t.execute('select Mass from List_UpgradeCarBodyWeight').fetchone()[0],1450)
 
 if __name__=='__main__':unittest.main()
+
+class DimensionTests(unittest.TestCase):
+ def test_single_wheel_axle_supported_and_invalid_units_refused(self):
+  from geometry_adapter import validate_body_dimensions
+  body=dict(Wheelbase=1.27,ModelFrontTrackOuter=1.03,ModelRearTrackOuter=.146)
+  validate_body_dimensions(body)
+  for value in [0,-1,float('nan'),1030]:
+   with self.assertRaises(ValueError):validate_body_dimensions(dict(body,ModelRearTrackOuter=value))

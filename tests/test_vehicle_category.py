@@ -63,3 +63,14 @@ class CategoryTests(unittest.TestCase):
   raw=compact([(100,'IDS_Name_2','GT Cars')])
   for data in [raw[:-1],raw+b'extra']:
    with self.assertRaises(ValueError):compact_strings(data)
+
+ def test_retro_rally_native_era_approximation_is_explicit(self):
+  from vehicle_category import compatible_identity
+  self.assertEqual(compatible_identity('Retro Rally',['Iconic Rally']),('90s rally',('iconic rally',)))
+  self.assertEqual(compatible_identity('Rally Monsters',['Iconic Rally']),('rally monsters',('iconic rally',)))
+
+ def test_compatible_rally_mapping_replaces_donor_and_passes_audit(self):
+  self.source('Retro Rally')
+  with zipfile.ZipFile(self.source_locale,'w') as z:z.writestr('CarBuckets.str',compact([(100,'IDS_Name_2','Iconic Rally'),(200,'IDS_Name_37','Retro Rally')]))
+  self.native([(9,'Iconic Rally',0),(19,'Rally Monsters',9),(62,'90s Rally',9)])
+  r=self.run_adapt();self.assertEqual(r['status'],'SOURCE_CATEGORY_NATIVE_COMPATIBILITY_APPROXIMATION');self.assertFalse(r['sourceAccurate']);self.assertEqual(r['after'],[dict(bucket=62,hero=0)]);audit(self.t,r,2)

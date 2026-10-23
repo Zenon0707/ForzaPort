@@ -24,7 +24,7 @@ def coverage(profile,meta):
     mark('thumbnails','Source thumbnail archive absent; donor image retained. This is not source model fidelity.','DONOR_RETAINED')
     mark('autoshow','Native donor registration; progression eligibility remains donor-derived','PARTIAL')
     category=profile.get('categoryTranslation',{})
-    mark('category',category,'STAGED_RUNTIME_UNPROVEN' if category.get('sourceAccurate') else 'DONOR_RETAINED')
+    mark('category',category,'STAGED_RUNTIME_UNPROVEN' if category.get('sourceAccurate') else 'APPROXIMATION' if category.get('translated') else 'DONOR_RETAINED')
     for feature,key in [('geometry','requiredGeometry'),('powertrain','automaticStock'),('factoryColours','factoryPaints'),('audio','stockAudio'),('thumbnails','sourceThumbnails'),('mechanicalUpgrades','upgradeCalibration')]:
         if profile.get(key):mark(feature,key,'PARTIAL' if feature=='mechanicalUpgrades' else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('factoryPaints',{}).get('recipeRequired') is False:mark('factoryColours',profile['factoryPaints'],'APPROXIMATION')
@@ -39,6 +39,7 @@ def coverage(profile,meta):
     if profile.get('projectorColour'):
         if profile['projectorColour'].get('status')=='NATIVE_BEAM_PROFILE_RETAINED_UNSUPPORTED_SOURCE_MATCH':mark('lights','Native projected beams retained; source RGB and visible lamp mappings unverified','APPROXIMATION')
         else:mark('lights','Projected beam colour only; lamp channels/masks require independent mapping','PARTIAL')
+    if profile.get('lampMaterials'):mark('lights',profile['lampMaterials'],'PARTIAL')
     report['dirtMapping']['evidence']='No dedicated source dirt shader/UV adaptation; native material defaults are not source dirt fidelity'
     if profile.get('automaticLivery'):mark('vinylMasks',profile['automaticLivery'],'APPROXIMATION' if profile['automaticLivery']['status']=='ADAPTED_WITH_EMPTY_SOURCE_MASK_APPROXIMATION' else 'STAGED_RUNTIME_UNPROVEN')
     if profile.get('adapters',{}).get('features',{}).get('livery'):mark('vinylMasks','adapters.features.livery')

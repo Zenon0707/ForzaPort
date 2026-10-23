@@ -3,6 +3,13 @@ import math
 import sqlite3
 from stock_adapter import columns,one
 
+def validate_body_dimensions(body):
+ """Metre-valued dimensions include narrow single-wheel axles; zero is unknown."""
+ values=[body[k] for k in ('Wheelbase','ModelFrontTrackOuter','ModelRearTrackOuter')]
+ if any(not isinstance(v,(int,float)) or not math.isfinite(v) for v in values):raise ValueError('Nonfinite body dimensions')
+ if not (.5<values[0]<12 and .05<values[1]<5 and .05<values[2]<5):raise ValueError('Unproven geometry units/range')
+
+
 def adapt_car(s,t,sid,tid):
  """Required geometry/mass step for complete source-shell conversions, independent of engine support."""
  s.row_factory=t.row_factory=sqlite3.Row
@@ -12,7 +19,7 @@ def adapt_car(s,t,sid,tid):
  tb=one(t,'select * from List_UpgradeCarBody where Ordinal=? and IsStock=1',(tid,))
  if t.execute('select count(distinct Ordinal) from List_UpgradeCarBody where CarBodyID=?',(tb['CarBodyID'],)).fetchone()[0]!=1:raise ValueError('Shared target body; isolate before geometry adaptation')
  body=one(s,'select * from Data_CarBody where Id=?',(sb['CarBodyID'],))
- if not (.5<body['Wheelbase']<12 and .5<body['ModelFrontTrackOuter']<5 and .5<body['ModelRearTrackOuter']<5):raise ValueError('Unproven geometry units/range')
+ validate_body_dimensions(body)
  vals={k:v for k,v in body.items() if k in columns(t,'Data_CarBody') and k!='Id'}
  if any(isinstance(v,float) and not math.isfinite(v) for v in vals.values()):raise ValueError('Nonfinite geometry')
  t.execute('update Data_CarBody set '+','.join('"'+k+'"=?' for k in vals)+' where Id=?',list(vals.values())+[tb['CarBodyID']])

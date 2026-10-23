@@ -23,10 +23,12 @@ if(args.Length==4 && args[0]=="--validate-driver-clip"){DriverAlignmentPass.Vali
 if(args.Length==1 && args[0]=="--test-driver-alignment"){DriverAlignmentPass.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-wheel-material-roles"){StockWheelPreview.TestMaterialRoles();return 0;}
 if(args.Length==1 && args[0]=="--test-source-palettes"){SourcePaletteCodec.Test();return 0;}
+if(args.Length==1 && args[0]=="--test-automatic-lamps"){AutomaticLampMaterials.Test();return 0;}
+if(args.Length==5 && args[0]=="--stage-automatic-lamps"){AutomaticLampMaterials.Stage(args[1],args[2],args[3],args[4]);return 0;}
 if(args.Length==1 && args[0]=="--test-visual-selections"){SelectionVisualGraph.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-source-visual-part"){SourceVisualGraph.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-owned-references"){NativeSceneClone.TestOwnedReferences();return 0;}
-if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true,driverHipsTranslation=true,bodyKitGraph=true,bodyKitStockAlias=true,sourceAoAlpha=true,sourceAoScalar=true,sourceUvChannels=true,sourceSurfaceParticipation=true,nativeAnalogGauges=true,nativeDigitalGauges=true,completeVisualSelections=true}));return 0;}
+if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true,driverHipsTranslation=true,bodyKitGraph=true,bodyKitStockAlias=true,sourceAoAlpha=true,sourceAoScalar=true,sourceUvChannels=true,sourceSurfaceParticipation=true,nativeAnalogGauges=true,nativeDigitalGauges=true,completeVisualSelections=true,automaticLampMaterials=true}));return 0;}
 if(args.Length==4 && args[0]=="--interior-material-delta"){Fh5MaterialRepair.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==1 && args[0]=="--test-surface-semantics"){SurfaceSemantics.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-native-material-lookup"){NativeMaterialLookup.Test();return 0;}
@@ -43,7 +45,8 @@ if(args.Length==4 && args[0]=="--add-source-steering"){
  if(body.Part.Models.Any(m=>m.Path.EndsWith("steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase)))throw new InvalidDataException("Steering model already registered");
  using var z=ZipFile.OpenRead(args[2]);var source=new CarbinFile();using(var f=z.Entries.Single(e=>e.FullName.EndsWith(".carbin",StringComparison.OrdinalIgnoreCase)).Open())source.Load(f);
  var sourceModel=source.Scene.NonUpgradableParts.SelectMany(p=>p.Part.Models).Concat(source.Scene.UpgradableParts.SelectMany(p=>p.Upgrades.SelectMany(u=>u.Models))).Single(m=>m.Path.EndsWith("steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase));
- foreach(var pair in new[]{(prefix:"source_shell/",draw:sourceModel.DrawGroups.Value&~34),(prefix:"cockpit_detail/source_shell/",draw:sourceModel.DrawGroups.Value&34)})if(pair.draw!=0){body.Part.Models.Add(new CarRenderModel{Version=15,Path=@"game:\media\cars\"+media.ToLowerInvariant()+"\\"+pair.prefix.Replace('/','\\')+@"scene\interior\dash\steeringwheel_a.modelbin",Transform=System.Numerics.Matrix4x4.Identity,LODDetails=new LODFlags(127),DrawGroups=new DrawGroups(pair.draw),BoneName="<root>",BoneId=0});}
+ string wheelRelative=NativeWindowRecovery.SafeRelative(z.Entries.Single(e=>e.FullName.EndsWith("/steeringwheel_a.modelbin",StringComparison.OrdinalIgnoreCase)).FullName);
+ foreach(var pair in new[]{(prefix:"source_shell/",draw:sourceModel.DrawGroups.Value&~34),(prefix:"cockpit_detail/source_shell/",draw:sourceModel.DrawGroups.Value&34)})if(pair.draw!=0){body.Part.Models.Add(new CarRenderModel{Version=15,Path=@"game:\media\cars\"+media.ToLowerInvariant()+"\\"+pair.prefix.Replace('/','\\')+wheelRelative.Replace('/','\\'),Transform=System.Numerics.Matrix4x4.Identity,LODDetails=new LODFlags(127),DrawGroups=new DrawGroups(pair.draw),BoneName="<root>",BoneId=0});}
  using(var f=File.Create(args[3]))c.Save(f);return 0;
 }
 if(args.Length==6 && args[0]=="--steering-recovery"){SteeringRecovery.Stage(args[1],args[2],args[3],args[4],args[5]);return 0;}

@@ -4,6 +4,12 @@ import json,shutil,zipfile
 from process_runner import run_process
 from granny_bind_adapter import stage as bind
 
+def source_wheel_path(own,entry):
+ relative=entry.replace('\\','/')
+ if relative.startswith('/') or any(p in ('..','') or ':' in p for p in relative.split('/')):raise ValueError('Unsafe source wheel path')
+ return Path(own)/'source_shell'/relative
+
+
 def stage(source,native,own,output,tool):
  source,native,own,output,tool=map(Path,(source,native,own,output,tool));media=next(own.glob('*.carbin')).stem
  if output.exists():raise FileExistsError(output)
@@ -12,7 +18,7 @@ def stage(source,native,own,output,tool):
  if len(entries)!=1:raise ValueError('Ambiguous source steering wheel')
  dll=tool.with_name('granny2_x64.dll')
  if not dll.is_file():raise ValueError('Native steering requires granny2_x64.dll beside ModelProbe')
- output.mkdir(parents=True);wheel=own/'source_shell/scene/interior/dash/steeringwheel_a.modelbin';missing=not wheel.is_file();input_wheel=wheel
+ output.mkdir(parents=True);wheel=source_wheel_path(own,entries[0]);missing=not wheel.is_file();input_wheel=wheel
  if missing:
   probe=output/'source-wheel';run_process(['dotnet',str(tool),'--skin-bindpose-probe',str(source),str(native),entries[0],str(probe)],check=True,capture_output=True);input_wheel=probe/Path(entries[0].replace('\\','/')).name
  flat=own/'scene'/(media+'_skeleton.modelbin');granny=own/'scene'/(media+'_skeleton.gr2');binding=output/'binding'
@@ -27,7 +33,7 @@ def stage(source,native,own,output,tool):
  if missing:
   scene=own/(media+'.carbin');temp=output/scene.name;run_process(['dotnet',str(tool),'--add-source-steering',str(scene),str(source),str(temp)],check=True,capture_output=True);shutil.copy2(temp,scene)
  # Populate newly declared variants and refresh an existing cockpit copy after retargeting.
- variant=own/'cockpit_detail/source_shell/scene/interior/dash/steeringwheel_a.modelbin'
+ variant=own/'cockpit_detail'/wheel.relative_to(own)
  if missing or variant.is_file():
   variant.parent.mkdir(parents=True,exist_ok=True);run_process(['dotnet',str(tool),'--steering-cockpit',str(wheel),str(variant)],check=True,capture_output=True)
- report=json.loads((binding/'report.json').read_text());report.update(nativeBind=proof,addedOmittedWheel=missing,status='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN');return report
+ report=json.loads((binding/'report.json').read_text());report.update(sourceEntry=entries[0],boundModel=str(wheel.relative_to(own)),nativeBind=proof,addedOmittedWheel=missing,status='PARTIAL_NATIVE_STEERING_RUNTIME_UNPROVEN');return report
