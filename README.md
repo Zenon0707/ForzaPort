@@ -1,4 +1,4 @@
-# ForzaPort 0.10.14
+# ForzaPort 0.10.15
 
 Windows evaluation converter for user-owned FH6 vehicle assets into FH2/Azimuth packages. Building and installing are separate operations. Arbitrary-car compatibility and complete interior animations are not guaranteed.
 
@@ -36,7 +36,13 @@ Game data and vendor libraries without redistribution clearance must be supplied
 - Source geometry, textures, wheels and supported attachments are converted through generic passes; structural validation is separate from gameplay acceptance.
 - Source colours use glossy native solid paint by default. Source special finishes, material appearance and AO rendering still need testing.
 - Unsupported engine/country data uses explicit native approximations where supported. Stock tyre selection uses exact part identity, including stock slick/off-road choices.
-- Driver translation requires a consistent complete native pose set. Hand IK, arbitrary cabin controllers, digital screens and dial animation mapping remain incomplete.
-- New builds report source/native instrument declarations and candidate models. Name matches are not claimed as working telemetry bindings.
+- Driver translation requires a consistent complete native pose set. Hand IK and arbitrary cabin controllers remain incomplete. Compatible rigid needles can use native telemetry clips; digital surfaces can use a complete native donor display layout. Both require gameplay testing.
+- New builds report source/native instrument declarations and candidate models. Name matches alone are not treated as runtime bindings. Source screen design and dial calibration are not reproduced by native fallbacks.
 
 Source and tests: this repository. Maintainer entry point: docs/CODEBASE_MAP.md. Windows build instructions: scripts/README.md.
+
+## 0.10.15 instrument checkpoint
+
+History tables now use readable dark/light colours. Compatible analogue needles are split from static geometry, bound to native telemetry bones and placed with a checked pivot compensation. Native clips/binds stay unchanged; incompatible axes, skins or missing controllers are reported. Digital screen materials can use the donor digital-gauge shader and existing XAML/resources; the donor UI is a fallback, not the source screen design. Geometry/UV preservation is checked offline; rendered layout and readings require testing.
+
+Selectable source spacers and rear-steering physics are not implemented. Widebody geometry does not prove either. No third-party wheel-mod source or runtime is bundled or installed.

@@ -182,7 +182,7 @@ class App:
     def choose_undo_receipt(self,game):
         from receipt_history import history
         rows=history(game);choice=[]
-        window=tk.Toplevel(self.root);window.title('Installed cars and undo history');window.geometry('1000x440');window.transient(self.root)
+        window=tk.Toplevel(self.root);window.configure(background='#202124' if self.dark.get() else '#f0f0f0');window.title('Installed cars and undo history');window.geometry('1000x440');window.transient(self.root)
         ttk.Label(window,text='Select an installed car to undo. Removed cars and Undo records are history only.',padding=12).pack(anchor='w')
         tree=ttk.Treeview(window,columns=('number','date','vehicle','status'),show='headings',selectmode='browse')
         for key,title,width in [('number','Operation #',90),('date','Date / time',205),('vehicle','Vehicle',280),('status','Status',360)]:
@@ -275,6 +275,10 @@ class App:
         bg,fg,field=('#202124','#eeeeee','#303238') if self.dark.get() else ('#f0f0f0','#202124','#ffffff')
         style=ttk.Style(self.root);style.theme_use('clam');style.configure('.',background=bg,foreground=fg,fieldbackground=field)
         style.map('TCombobox',fieldbackground=[('readonly',field)],foreground=[('readonly',fg)])
+        style.configure('Treeview',background=field,fieldbackground=field,foreground=fg,rowheight=24)
+        style.configure('Treeview.Heading',background=bg,foreground=fg)
+        style.map('Treeview',background=[('selected','#355779' if self.dark.get() else '#cce5ff')],foreground=[('selected','#ffffff' if self.dark.get() else '#101010')])
+        style.map('Treeview.Heading',background=[('active',field)],foreground=[('active',fg)])
         self.root.configure(background=bg);self.log.configure(background=field,foreground=fg,insertbackground=fg)
     def close(self):
         if self.busy:messagebox.showinfo('Operation running','Let the active operation finish before closing.');return

@@ -31,6 +31,7 @@ def check(tool, runtime=None, source_cabin=True):
         raise ValueError('ModelProbe is too old for this app; select the matching prepared helper')
     if not caps.get('bodyKitGraph') or not caps.get('bodyKitStockAlias'):
         raise ValueError('ModelProbe is too old for automatic body kits; select the updated Dependencies folder')
+    if not caps.get('nativeAnalogGauges') or not caps.get('nativeDigitalGauges'):raise ValueError('ModelProbe is too old for analogue telemetry; use the matching updated helper')
     if not caps.get('sourceAoAlpha') or not caps.get('sourceAoScalar'):
         raise ValueError('ModelProbe is too old for source AO adaptation; select the matching updated Dependencies folder')
     if not caps.get('sourceUvChannels') or not caps.get('sourceSurfaceParticipation'):

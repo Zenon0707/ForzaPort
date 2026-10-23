@@ -48,10 +48,10 @@ def adapt(s,t,sid,tid,sbody,tbody):
  for side in ['Front','Rear']:
   table='List_UpgradeCarBodyTrackSpacing'+side
   if table in st:choices[side]=[dict(r) for r in s.execute('select Level,IsStock,Spacing,Price from '+table+' where CarBodyId=? order by Level',(sbody,))]
- report['spacers']=dict(status='REPORTED_NOT_SELECTABLE_IN_FH2',choices=choices,reason='FH2 lacks the separate source spacer upgrade tables/menu types. Native offsets do not reproduce selectable source tiers.')
+ report['spacers']=dict(status='REPORTED_NOT_SELECTABLE_IN_FH2',choices=choices,runtimeExtensionInstalled=False,reason='FH2 lacks the separate source spacer upgrade tables/menu types. Native offsets do not reproduce selectable source tiers.')
  table='List_UpgradeSpringDamper'
  if table in st and 'RearSteeringSettingsID' in columns(s,table):
   ids={r[0] for r in s.execute('select RearSteeringSettingsID from '+table+' where Ordinal=? and IsStock=1',(sid,))}
   profiles=[one(s,'select * from List_RearSteeringSettings where Id=?',(i,)) for i in sorted(ids) if i]
-  report['rearSteering']=dict(status='SOURCE_PROFILE_REPORTED_NATIVE_SUPPORT_UNCONFIRMED' if profiles else 'NO_SOURCE_STOCK_REAR_STEERING',profiles=profiles,reason='FH2 database has no rear-steering profile table or suspension link; no runtime emulation applied.')
+  report['rearSteering']=dict(status='SOURCE_PROFILE_REPORTED_NATIVE_SUPPORT_UNCONFIRMED' if profiles else 'NO_SOURCE_STOCK_REAR_STEERING',profiles=profiles,physicalSteeringConverted=False,rearWheelAnimationConverted=False,reason='FH2 database has no rear-steering profile table or suspension link; no runtime emulation applied.')
  return report

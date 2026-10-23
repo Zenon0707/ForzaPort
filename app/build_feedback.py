@@ -5,6 +5,8 @@ from pathlib import Path
 from json_digest import summarise,short
 
 PROGRESS_REPORTS={
+    "digital-gauges/report.json":"Native digital-layout fallback report available; source UI design not reproduced",
+    "analog-gauges/report.json":"Native analogue telemetry adaptation report available; digital displays separate",
     "instruments/report.json":"Dial/screen declarations analysed; runtime mapping is not yet implemented",
     "surface-mapping/report.json":"Source dirt/splatter participation report available",
     "ambient-occlusion/report.json":"Source AO adaptation report available",

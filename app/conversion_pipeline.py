@@ -52,6 +52,7 @@ def coverage(profile,meta):
         if report[feature]['status']!='UNIMPLEMENTED':continue
         if report[feature]['evidence']:continue
         report[feature]['evidence']='Dedicated conversion and validation still required; donor retention is not source conversion'
+    if any(profile.get(k,{}).get('bindings') for k in ('analogGauges','digitalGauges')):mark('displays',{k:profile.get(k) for k in ('analogGauges','digitalGauges')},'PARTIAL')
     if profile.get('piTranslation'):mark('pi',profile['piTranslation'],'APPROXIMATION')
     if profile.get('ambientOcclusion'):mark('materials',dict(materialPolicy='Native finish approximations',ambientOcclusion=profile['ambientOcclusion']),'PARTIAL')
     if profile.get('surfaceMapping'):mark('dirtMapping',profile['surfaceMapping'],'PARTIAL')

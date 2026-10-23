@@ -1,9 +1,11 @@
-# 0.10.14 evaluation checkpoint
+# 0.10.15 instrument evaluation
 
-Undo now lists installed cars and history with operation numbers, local timestamps and readable status. Existing receipts are not renamed or rewritten; active eligibility is checked against the registry. New receipts record creation time, operation number and vehicle display name. Original backend guards and saved-car confirmation remain.
+Generic analogue needle adapter detects intrinsic gauge bones, requires a corresponding native controller/track, rigid source meshes and aligned axes. It splits animated needle draws from static geometry, rebases to native bones and compensates pivots in the scene. Native controller clips and binds remain unchanged. Rest geometry, indexed buffers and serialized metadata are checked; native dial ranges remain approximations.
 
-31 focused regressions cover receipt history, isolated Add Car/Undo, explicit source tyre identity and instrument declaration analysis. The instrument pass is read-only analysis in the normal build; it does not map runtime screen telemetry or needle animation. Glossy native solid paint remains the default source-colour approximation.
+Digital fallback detects the exact source digital-screen shader role and requires a valid donor digital material and XAML. It replaces material bindings using the native donor display, preserving source geometry/UVs. It does not reproduce source XAML design, fonts, artwork or all units. Unsupported cases remain explicit.
 
-Build with scripts/build_windows.py and package with scripts/package_portable.py. Prepared external dependencies are required. Owner-populated resources are not publicly cleared.
+Dark/light history table colours are explicit. 29 focused Python tests passed; C# analogue mesh/pivot/axis and digital role/layout tests pass. Additional GUI, UV and AO regressions are recorded locally. No source-car conversion, game launch or installed-car modification performed by the agent.
 
-No live game, installed car, save or rollback receipt was changed during this development pass. Real fresh conversion and gameplay remain user tests.
+Source rear-steering suspension settings have no equivalent native table/link; visual rear-wheel steering is also unimplemented. Source spacers remain reported but not selectable. The linked external wheels mod requires both database changes and its own runtime; no integration or source copying is included.
+
+Use the matching EXE/helper. Game assets and vendor dependencies remain external/private until their redistribution rights are cleared. Real conversion and gameplay tests are user-operated.

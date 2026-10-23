@@ -5,6 +5,11 @@ using ForzaTools.Bundles;
 using ForzaTools.Bundles.Blobs;
 using ForzaTechStudio.Services;
 using ForzaTools.CarScene;
+if(args.Length==5 && args[0]=="--stage-digital-gauges"){DigitalGaugePass.Stage(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==1 && args[0]=="--test-digital-gauges"){DigitalGaugePass.Test();return 0;}
+if(args.Length==3 && args[0]=="--instrument-material-audit"){GaugeControllerPass.MaterialAudit(args[1],args[2]);return 0;}
+if(args.Length==5 && args[0]=="--stage-gauge-controllers"){GaugeControllerPass.Stage(args[1],args[2],args[3],args[4]);return 0;}
+if(args.Length==1 && args[0]=="--test-gauge-controllers"){GaugeControllerPass.Test();return 0;}
 if(args.Length==3 && args[0]=="--uv-layout-audit"){UvPreservation.Survey(args[1],args[2]);return 0;}
 if(args.Length==4 && args[0]=="--stage-surface-participation"){SceneSurfacePass.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==1 && args[0]=="--test-surface-participation"){SceneSurfacePass.Test();return 0;}
@@ -20,7 +25,7 @@ if(args.Length==1 && args[0]=="--test-wheel-material-roles"){StockWheelPreview.T
 if(args.Length==1 && args[0]=="--test-source-palettes"){SourcePaletteCodec.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-source-visual-part"){SourceVisualGraph.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-owned-references"){NativeSceneClone.TestOwnedReferences();return 0;}
-if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true,driverHipsTranslation=true,bodyKitGraph=true,bodyKitStockAlias=true,sourceAoAlpha=true,sourceAoScalar=true,sourceUvChannels=true,sourceSurfaceParticipation=true}));return 0;}
+if(args.Length==1 && args[0]=="--conversion-capabilities"){Console.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,automaticParts=true,sourceStockWheels=true,staticSkinApproximation=true,driverHipsTranslation=true,bodyKitGraph=true,bodyKitStockAlias=true,sourceAoAlpha=true,sourceAoScalar=true,sourceUvChannels=true,sourceSurfaceParticipation=true,nativeAnalogGauges=true,nativeDigitalGauges=true}));return 0;}
 if(args.Length==4 && args[0]=="--interior-material-delta"){Fh5MaterialRepair.Stage(args[1],args[2],args[3]);return 0;}
 if(args.Length==1 && args[0]=="--test-surface-semantics"){SurfaceSemantics.Test();return 0;}
 if(args.Length==1 && args[0]=="--test-native-material-lookup"){NativeMaterialLookup.Test();return 0;}
