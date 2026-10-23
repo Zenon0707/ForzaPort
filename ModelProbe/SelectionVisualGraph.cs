@@ -10,7 +10,7 @@ public static class SelectionVisualGraph {
   var stock=p.Upgrades.Where(u=>u.IsStock&&u.ParentIsStock).ToArray();var ids=stock.Select(u=>u.Id).ToHashSet();
   return stock.SelectMany(u=>u.Models).Concat(p.SharedModels.Where(s=>s.UpgradeIds.Any(ids.Contains)).Select(s=>s.Model));
  }));
- static string Key(CarRenderModel m)=>JsonSerializer.Serialize(new{path=Norm(m.Path),m.Transform,lod=m.LODDetails.Value,draw=m.DrawGroups.Value,m.BoneId,m.BoneName,m.SnapToParent,m.AOSwatchPath,m.ReceivesDirt,m.ReceivesSplatter,materials=m.MaterialIndexes},new JsonSerializerOptions{IncludeFields=true});
+ static string Key(CarRenderModel m)=>JsonSerializer.Serialize(new{path=Norm(m.Path),m.Transform,lod=m.LODDetails.Value,draw=m.DrawGroups.Value,m.BoneId,m.BoneName,m.SnapToParent,aoSwatch=m.Version<9?m.AOSwatchPath??"":null,aoMaps=m.AOMapInfos,m.ReceivesDirt,m.ReceivesSplatter,materials=m.MaterialIndexes},new JsonSerializerOptions{IncludeFields=true});
  static CarRenderModel[] Models(UpgradablePart p,Upgrade u)=>u.Models.Concat(p.SharedModels.Where(s=>s.UpgradeIds.Contains(u.Id)).Select(s=>s.Model)).ToArray();
  public static int Assemble(CarbinFile src,CarbinFile dst,JsonElement plan,Func<CarRenderModel,bool,CarRenderModel> convert){
   var before=Selected(dst).Select(Key).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
@@ -77,7 +77,7 @@ public static class SelectionVisualGraph {
   var dst=new CarbinFile{Scene=new Scene{Version=5,Series=GameSeries.Horizon,MediaName="TARGET",SkeletonPath=""}};var fixedBody=new Part{Version=2,Type=CCarParts.CarBody};fixedBody.Models.AddRange(new[]{common,lights});dst.Scene.NonUpgradableParts.Add(new PartEntry{Type=CCarParts.CarBody,Part=fixedBody});
   using var plan=JsonDocument.Parse("{\"bindings\":[{\"type\":\"FrontBumper\",\"sourcePart\":11,\"targetPart\":21,\"targetStockPart\":20,\"targetStockLevel\":0,\"carBodyId\":8,\"models\":[{\"source\":\"game:/media/cars/SOURCE/scene/bumper.modelbin\"}]},{\"type\":\"FrontBumper\",\"sourcePart\":12,\"targetPart\":22,\"targetStockPart\":20,\"targetStockLevel\":0,\"carBodyId\":8,\"models\":[]}]}");
   if(Assemble(src,dst,plan.RootElement,(m,s)=>m)!=2)throw new Exception("Stock models not moved");var p=dst.Scene.UpgradableParts.Single();if(p.Upgrades.Single(u=>u.Id==21).Models.Count!=1||p.Upgrades.Single(u=>u.Id==22).Models.Count!=0||dst.Scene.NonUpgradableParts.Single().Part.Models.Count!=0||Selected(dst).Count()!=2)throw new Exception("Removal-only source selection not preserved");
-  using var buffer=new MemoryStream();dst.Save(buffer);using var input=new MemoryStream(buffer.ToArray());var parsed=new CarbinFile();parsed.Load(input);if(parsed.Scene.UpgradableParts.Single().Upgrades.Single(u=>u.Id==22).Models.Count!=0)throw new Exception("Empty selection serialization");
+  using var buffer=new MemoryStream();dst.Save(buffer);using var input=new MemoryStream(buffer.ToArray());var parsed=new CarbinFile();parsed.Load(input);if(!Selected(dst).Select(Key).OrderBy(x=>x).SequenceEqual(Selected(parsed).Select(Key).OrderBy(x=>x))||!dst.Scene.UpgradableParts.Single().Upgrades.SelectMany(u=>u.Models).Select(Key).SequenceEqual(parsed.Scene.UpgradableParts.Single().Upgrades.SelectMany(u=>u.Models).Select(Key)))throw new Exception("Render bindings changed during roundtrip");if(parsed.Scene.UpgradableParts.Single().Upgrades.Single(u=>u.Id==22).Models.Count!=0)throw new Exception("Empty selection serialization");
   Console.WriteLine("PASS: shared stock geometry moves into conditional choices; removal-only/empty branches and stock multiset survive serialization");
  }
 }
