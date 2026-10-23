@@ -6,6 +6,20 @@ from manufacturer_adapter import text
 from thumbnail_adapter import bucket
 
 
+def model_label(label, manufacturer, year):
+    """FH2 renders make/year separately; remove only exact metadata prefixes."""
+    value=re.sub(r'\s+', ' ', label).strip()
+    make=re.sub(r'\s+', ' ', manufacturer).strip()
+    # Both source full-name orders occur. Never replace internal model words.
+    for _ in range(2):
+        previous=value
+        value=re.sub(r'^'+re.escape(str(year))+r'\s+', '', value, count=1)
+        if make:value=re.sub(r'^'+re.escape(make)+r'\s+', '', value, count=1, flags=re.IGNORECASE)
+        if not value:raise ValueError('Source model label empty after metadata separation')
+        if value==previous:break
+    return value
+
+
 def resolve(source, car, archive, materials=None, requested_name=None):
     archive = Path(archive)
     roots = [archive.parent.parent]
@@ -30,12 +44,8 @@ def resolve(source, car, archive, materials=None, requested_name=None):
             make = text(locale, 'List_CarMake', make_row[0]).strip()
             if not model or not make:
                 raise ValueError('Empty source vehicle label')
-            # Do not repeat make/year if a localized label already includes them.
-            year = str(car['Year'])
-            words = re.sub(r'\s+', ' ', model).casefold()
-            without_year = re.sub(r'^' + re.escape(year) + r'\s+', '', words)
-            label = model if without_year == make.casefold() or without_year.startswith(make.casefold() + ' ') else make + ' ' + model
-            report.update(name=label if re.search(r'(?<!\d)' + re.escape(year) + r'(?!\d)', label) else year + ' ' + label,
+            report.update(name=model_label(model,make,car['Year']),
+                          sourceFullLabel=model,sourceManufacturer=make,sourceYear=car['Year'],
                           nameOrigin='SOURCE_LOCALIZATION', locale=str(locale))
         else:
             report['limitations'].append('Source English localization unavailable; archive-derived label used.')

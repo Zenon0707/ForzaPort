@@ -1,4 +1,4 @@
-# ForzaPort 0.10.16.2 experimental RC
+# ForzaPort 0.10.16.3 experimental RC
 
 The normal conversion and incremental installer retain the instrument, wheel, materials, UV, driver-consistency and Undo-history work from 0.10.15. Conversion, structural validation and gameplay acceptance remain distinct.
 
@@ -20,10 +20,14 @@ Test using original source archives through the GUI. Compare stock, experimental
 
 All supplied dependency credits/notices and runtime corresponding source are retained. The EXE is unsigned. The maintainer confirms dependency licences/permissions; each tester supplies their own source game resources. Agent checks use synthetic targets; no real conversion, game launch or installed-car modification is part of this checkpoint.
 
-## 0.10.16.2 corrections
+## 0.10.16.3 corrections
 
 Supported source class badges now retain their semantic identity and relative raw-band position. Preserving absolute source display scores previously demoted source S1 to native A because the games use different display ceilings. Source-only classes retain an explicitly reported numeric fallback; runtime physics PI remains unmeasured.
 
 Supported aero choices select complete source geometry, including shared stock models and removal-only/empty selections. Stock render-model multiplicity and bindings must remain unchanged after migration and serialization. Category-owned database evidence may remove inactive shared selectors; reachable geometry is unchanged and live database choices missing scene branches still fail. A matching helper capability is required.
 
 The user confirmed the earlier Lamborghini output operates in game; AO remains unconfirmed. These new corrections have offline regression coverage, not gameplay acceptance. Reconvert the original source in the GUI; old exported ZIPs retain their previous conversion.
+
+## 0.10.16.3 naming
+
+Source localization now supplies the model-only label. Exact source manufacturer/year prefixes are separated using database metadata because FH2 displays these separately. Internal model words/numbers and explicit custom labels are preserved. Original localized label and identity metadata remain in the conversion report. Existing ZIPs retain their previous labels; reconvert the original archive in the GUI. This release does not upgrade offline validation to gameplay verification; AO and experimental features retain their stated test limits.

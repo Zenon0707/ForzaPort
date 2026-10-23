@@ -26,7 +26,7 @@ class PresentationTests(unittest.TestCase):
 
     def test_gui_generated_label_replaced_by_source(self):
         r=self.call(self.archive.stem.replace('_',' '))
-        self.assertEqual(r['name'],'2025 Example Coupe RS')
+        self.assertEqual(r['name'],'Coupe RS')
         self.assertEqual(r['nameOrigin'],'SOURCE_LOCALIZATION')
 
     def test_explicit_label_preserved(self):
@@ -59,4 +59,12 @@ class PresentationTests(unittest.TestCase):
     def test_make_and_year_not_duplicated(self):
         with patch('source_presentation.text',side_effect=lambda p,t,k: {'model':'2025 Example Coupe','make':'Example'}[k]):
             r=resolve(self.db,self.car,self.archive)
-        self.assertEqual(r['name'],'2025 Example Coupe')
+        self.assertEqual(r['name'],'Coupe')
+
+    def test_metadata_prefix_orders_and_internal_model_words(self):
+        from source_presentation import model_label
+        for label in ['2025 Example Coupe RS','Example 2025 Coupe RS','Coupe RS']:
+            self.assertEqual(model_label(label,'Example',2025),'Coupe RS')
+        self.assertEqual(model_label('Example 2000 Edition','Example',2025),'2000 Edition')
+        self.assertEqual(model_label('Exampleton Coupe','Example',2025),'Exampleton Coupe')
+        self.assertEqual(model_label('Coupe Example Edition','Example',2025),'Coupe Example Edition')
