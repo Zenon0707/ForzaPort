@@ -21,6 +21,7 @@ jobs:
         with:
           name: validation-${{ matrix.os }}
           path: validation-results/regressions.json
+          retention-days: 7
   desktop:
     runs-on: windows-latest
     steps:
@@ -39,3 +40,4 @@ jobs:
         with:
           name: windows-desktop-build
           path: dist/
+          retention-days: 14
